@@ -15,8 +15,6 @@ namespace sqlpp
 class Database
 {
 public:
-    // Don't allow null handles;
-    // Database() = default;
     /** @brief Database connections cannot be copied. */
     Database(const Database&) = delete;
 

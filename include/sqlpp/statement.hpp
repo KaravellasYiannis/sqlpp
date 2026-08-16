@@ -36,9 +36,6 @@ NamedArg<T> arg(std::string_view name, const T& value)
 class Statement
 {
 public:
-    // Don't allow null handles
-    // Statement() = default;
-
     /** @brief Prepared statements cannot be copied. */
     Statement(const Statement&) = delete;
 

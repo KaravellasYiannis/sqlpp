@@ -41,8 +41,12 @@ Statement::make_error(int code, std::string_view operation) const
 
     return {
         .code = code,
-        .extended_code = database ? sqlite3_extended_errcode(database) : code,
-        .message = database ? sqlite3_errmsg(database) : sqlite3_errstr(code),
+        .extended_code = database
+            ? sqlite3_extended_errcode(database)
+            : code,
+        .message = database
+            ? sqlite3_errmsg(database)
+            : sqlite3_errstr(code),
         .operation = std::string{operation},
         .sql = sql ? sql : "",
     };
@@ -162,7 +166,7 @@ Statement::reset()
     const int clear_result = sqlite3_clear_bindings(statement_);
     if (clear_result != SQLITE_OK)
     {
-        return std::unexpected(make_error(clear_result, "reset"));
+        return std::unexpected(make_error(clear_result, "clear bindings"));
     }
     return {};
 }
