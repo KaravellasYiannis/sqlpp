@@ -1,0 +1,4 @@
+build/
+build-release/
+*.MD
+compile_commands.json

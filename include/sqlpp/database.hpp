@@ -1,0 +1,161 @@
+#pragma once
+
+#include <sqlpp/error.hpp>
+#include <sqlpp/statement.hpp>
+
+#include <sqlite3.h>
+
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace sqlpp
+{
+
+class Database
+{
+public:
+    // Don't allow null handles;
+    // Database() = default;
+    /** @brief Database connections cannot be copied. */
+    Database(const Database&) = delete;
+
+    /** @brief Database connections cannot be copy-assigned. */
+    Database& operator=(const Database&) = delete;
+
+    /**
+     * @brief Transfers ownership of an open SQLite connection.
+     * @param other Connection to move from; it is left without a handle.
+     */
+    Database(Database&& other) noexcept;
+
+    /**
+     * @brief Replaces this connection with one owned by another object.
+     * @param other Connection to move from; it is left without a handle.
+     * @return This object.
+     */
+    Database& operator=(Database&& other) noexcept;
+
+    /** @brief Closes the owned SQLite connection. */
+    ~Database();
+
+    /**
+     * @brief Opens or creates a SQLite database.
+     *
+     * The connection is opened for serialized, read-write access.
+     *
+     * @param path Filesystem path accepted by SQLite.
+     * @return The owning database object, or details of the SQLite open error.
+     */
+    [[nodiscard]]
+    static Result<Database> open(std::string_view path);
+
+    /**
+     * @brief Executes SQL without binding parameters or returning rows.
+     * @param sql SQL text to execute.
+     * @return Success, or details of the SQLite execution error.
+     */
+    [[nodiscard]] Result<void> execute(std::string_view sql);
+
+    /**
+     * @brief Compiles the first SQL statement in the supplied text.
+     * @param sql SQL text to compile.
+     * @return An owning prepared statement, or details of the SQLite prepare
+     * error.
+     */
+    [[nodiscard]] Result<Statement> prepare(std::string_view sql);
+
+    /**
+     * @brief Executes one prepared statement with named arguments.
+     *
+     * Each argument must be bindable by Statement::bind, typically by using
+     * arg() or SQLPP_ARG(). Producing a row is treated as an error because this
+     * overload is intended for statements that run to completion immediately.
+     *
+     * @tparam Args Named argument types.
+     * @param sql SQL text containing named parameters.
+     * @param args Values to bind to those parameters.
+     * @return Success, or details of a prepare, bind, or step error.
+     */
+    template <typename... Args>
+    requires(sizeof...(Args) > 0)
+    [[nodiscard]] Result<void> execute(std::string_view sql, Args&&... args)
+    {
+        auto statement = prepare(sql);
+        if (!statement)
+        {
+            return std::unexpected(statement.error());
+        }
+
+        auto bound = statement->bind_all(std::forward<Args>(args)...);
+        if (!bound)
+        {
+            return std::unexpected(bound.error());
+        }
+
+        auto stepped = statement->step();
+        if (!stepped)
+        {
+            return std::unexpected(std::move(stepped.error()));
+        }
+        if (*stepped)
+        {
+            return std::unexpected(Error{
+                .code = SQLITE_MISUSE,
+                .extended_code = SQLITE_MISUSE,
+                .message = "execute() received a statement that produced rows",
+                .operation = "execute",
+                .sql = std::string{sql},
+            });
+        }
+
+        return {};
+    }
+
+    /**
+     * @brief Prepares a query and binds all supplied named arguments.
+     *
+     * The returned statement has not been stepped. Call Statement::step() to
+     * iterate over its rows.
+     *
+     * @tparam Args Named argument types.
+     * @param sql SQL text containing named parameters.
+     * @param args Values to bind to those parameters.
+     * @return The prepared statement, or details of a prepare or bind error.
+     */
+    template <typename... Args>
+    [[nodiscard]] Result<Statement> query(std::string_view sql, Args&&... args)
+    {
+        auto statement = prepare(sql);
+        if (!statement)
+        {
+            return std::unexpected(statement.error());
+        }
+
+        auto bound = statement->bind_all(std::forward<Args>(args)...);
+        if (!bound)
+        {
+            return std::unexpected(bound.error());
+        }
+
+        return std::move(*statement);
+    }
+
+    /**
+     * @brief Returns the underlying SQLite connection handle.
+     * @return A borrowed handle valid until this object is destroyed, moved
+     * from, or move-assigned.
+     */
+    [[nodiscard]] sqlite3* native_handle() noexcept { return handle_; }
+
+private:
+    /**
+     * @brief Takes ownership of an existing SQLite connection handle.
+     * @param handle Non-null handle to own.
+     */
+    explicit Database(sqlite3* handle) noexcept : handle_(handle) {}
+
+    sqlite3* handle_{};
+};
+
+} // namespace sqlpp
