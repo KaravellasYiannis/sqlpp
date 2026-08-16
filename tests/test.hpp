@@ -8,6 +8,12 @@
 namespace sqlpp_test
 {
 
+/**
+ * @brief Terminates the current test when a checked condition is false.
+ * @param condition Result of the expression being checked.
+ * @param expression Source text of the checked expression.
+ * @param location Call site captured for failure diagnostics.
+ */
 inline void check(
     bool condition,
     std::string_view expression,
@@ -31,5 +37,6 @@ inline void check(
 
 } // namespace sqlpp_test
 
+/** @brief Checks an expression and reports its source location on failure. */
 #define SQLPP_CHECK(expression) \
     ::sqlpp_test::check(static_cast<bool>(expression), #expression)
