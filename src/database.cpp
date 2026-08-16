@@ -1,3 +1,4 @@
+#include <expected>
 #include <sqlpp/database.hpp>
 
 #include <sqlite3.h>
@@ -110,18 +111,75 @@ Database::execute(std::string_view sql)
 Result<Statement>
 Database::prepare(std::string_view sql)
 {
+    if (sql.size() > static_cast<size_t>(std::numeric_limits<int>::max()))
+    {
+        // Check if we can handle the size of the sql
+        return std::unexpected(Error{
+            .code = SQLITE_TOOBIG,
+            .extended_code = SQLITE_TOOBIG,
+            .message = "SQL test is too large to prepeare",
+            .operation = "prepare",
+            .sql = {},
+        });
+    }
+
     sqlite3_stmt* statement = nullptr;
+    const char* tail = nullptr;
+
     const int result = sqlite3_prepare_v3(
         handle_,
         sql.data(),
         static_cast<int>(sql.size()),
         0,
         &statement,
-        nullptr);
+        &tail);
 
     if (result != SQLITE_OK)
     {
         return std::unexpected(sqlite_error(handle_, result, "prepare", sql));
+    }
+
+    if (!statement)
+    {
+        return std::unexpected(Error {
+            .code = SQLITE_MISUSE,
+            .extended_code = SQLITE_MISUSE,
+            .message = "SQL doesn't contain a statement",
+            .operation = "prepare",
+            .sql = std::string{sql},
+        });
+    }
+
+    sqlite3_stmt* trailing_stmt = nullptr;
+    const char* trailing_tail = nullptr;
+    const char* end = sql.data() + sql.size();
+
+    const int trailing_result = sqlite3_prepare_v3(
+        handle_,
+        tail,
+        static_cast<int>(end - tail),
+        0,
+        &trailing_stmt,
+        &trailing_tail);
+
+    if (trailing_result != SQLITE_OK)
+    {
+        Error error = sqlite_error(handle_, trailing_result, "prepare", sql);
+        sqlite3_finalize(statement);
+        return std::unexpected(std::move(error));
+    }
+
+    if (trailing_stmt)
+    {
+        sqlite3_finalize(trailing_stmt);
+        sqlite3_finalize(statement);
+        return std::unexpected(Error{
+            .code = SQLITE_MISUSE,
+            .extended_code = SQLITE_MISUSE,
+            .message = "Expected exactly one SQL statement",
+            .operation = "prepare",
+            .sql = std::string{sql},
+        });
     }
 
     return Statement{statement};

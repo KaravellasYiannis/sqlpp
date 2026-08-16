@@ -163,11 +163,18 @@ Statement::reset()
         return std::unexpected(make_error(reset_result, "reset"));
     }
 
+    return {};
+}
+Result<void>
+Statement::clear_bindings()
+{
+
     const int clear_result = sqlite3_clear_bindings(statement_);
     if (clear_result != SQLITE_OK)
     {
         return std::unexpected(make_error(clear_result, "clear bindings"));
     }
+
     return {};
 }
 

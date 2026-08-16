@@ -121,10 +121,16 @@ public:
     [[nodiscard]] Result<bool> step();
 
     /**
-     * @brief Rewinds the statement and clears all bound values.
-     * @return Success, or details of the SQLite reset or clear-bindings error.
+     * @brief Rewinds the statement (Reuse existing bindings).
+     * @return Success, or details of the SQLite reset error.
      */
     [[nodiscard]] Result<void> reset();
+
+    /**
+     * @brief clears all bound values.
+     * @return Success, or details of the SQLite clear-bindings error.
+     */
+    [[nodiscard]] Result<void> clear_bindings();
 
     /**
      * @brief Returns the number of columns in the current result set.

@@ -50,6 +50,7 @@ public:
 
     /**
      * @brief Executes SQL without binding parameters or returning rows.
+     * Accepts exactly one executable SQLite statement
      * @param sql SQL text to execute.
      * @return Success, or details of the SQLite execution error.
      */
