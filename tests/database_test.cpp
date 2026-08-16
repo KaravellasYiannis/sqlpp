@@ -116,6 +116,35 @@ void test_enforce_single_statement()
     SQLPP_CHECK(comment_result);
 }
 
+// Test case: Check if sql returns rows when we are not supposed to get rows
+void test_execute_rejects_rows()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
+
+    auto result = database->execute("SELECT 1");
+    SQLPP_CHECK(!result);
+    SQLPP_CHECK(result.error().code == SQLITE_MISUSE);
+    SQLPP_CHECK(result.error().operation == "execute");
+    SQLPP_CHECK(result.error().sql == "SELECT 1");
+}
+
+// Test case: We should only process one sql item per execute call
+void test_execute_rejects_multiple_statements()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
+
+    auto result = database->execute(
+        "CREATE TABLE first_table(id INTEGER);"
+        "CREATE TABLE second_table(id INTEGER)");
+
+    SQLPP_CHECK(!result);
+    SQLPP_CHECK(
+        result.error().message
+        == "Expected exactly one SQL statement");
+}
+
 static_assert(!std::is_default_constructible_v<sqlpp::Database>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Database>);
 static_assert(std::is_move_constructible_v<sqlpp::Database>);
@@ -135,4 +164,6 @@ int main()
     test_prepare_valid_statement();
     test_reject_missing_statement();
     test_enforce_single_statement();
+    test_execute_rejects_rows();
+    test_execute_rejects_multiple_statements();
 }

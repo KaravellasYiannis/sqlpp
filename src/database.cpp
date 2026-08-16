@@ -89,20 +89,26 @@ Database::open(std::string_view path)
 Result<void>
 Database::execute(std::string_view sql)
 {
-    char* error_message = nullptr;
-    const std::string null_terminated_sql{sql};
-    const int result = sqlite3_exec(handle_, null_terminated_sql.c_str(),
-                                    nullptr, nullptr, &error_message);
-
-    if (result != SQLITE_OK)
+    auto statement = prepare(sql);
+    if (!statement)
     {
-        Error error = sqlite_error(handle_, result, "execute", sql);
-        if (error_message)
-        {
-            error.message = error_message;
-        }
-        sqlite3_free(error_message);
-        return std::unexpected(std::move(error));
+        return std::unexpected(std::move(statement.error()));
+    }
+
+    auto stepped = statement->step();
+    if (!stepped)
+    {
+        return std::unexpected(std::move(stepped.error()));
+    }
+
+    if (*stepped)
+    {
+        return std::unexpected(Error {
+            .code = SQLITE_MISUSE,
+            .extended_code = SQLITE_MISUSE,
+            .message = "execute() recived a statement that produced rows",
+            .operation = "execute",
+            .sql = std::string{sql}});
     }
 
     return {};
