@@ -53,7 +53,7 @@ Statement::make_error(int code, std::string_view operation) const
 }
 
 Result<void>
-Statement::bind(std::string_view name, std::nullptr_t)
+Statement::bind(std::string_view name, std::nullptr_t value)
 {
     auto index = parameter_index(name);
     if (!index)
@@ -61,12 +61,7 @@ Statement::bind(std::string_view name, std::nullptr_t)
         return std::unexpected(index.error());
     }
 
-    const int result = sqlite3_bind_null(statement_, *index);
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-    return {};
+    return bind(*index, value);
 }
 
 Result<void>
@@ -78,12 +73,7 @@ Statement::bind(std::string_view name, std::int32_t value)
         return std::unexpected(index.error());
     }
 
-    const int result = sqlite3_bind_int(statement_, *index, value);
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-    return {};
+    return bind(*index, value);
 }
 
 Result<void>
@@ -95,12 +85,7 @@ Statement::bind(std::string_view name, std::int64_t value)
         return std::unexpected(index.error());
     }
 
-    const int result = sqlite3_bind_int64(statement_, *index, value);
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-    return {};
+    return bind(*index, value);
 }
 
 Result<void>
@@ -112,12 +97,7 @@ Statement::bind(std::string_view name, double value)
         return std::unexpected(index.error());
     }
 
-    const int result = sqlite3_bind_double(statement_, *index, value);
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-    return {};
+    return bind(*index, value);
 }
 
 Result<void>
@@ -129,14 +109,83 @@ Statement::bind(std::string_view name, std::string_view value)
         return std::unexpected(index.error());
     }
 
-    const int result =
-        sqlite3_bind_text(statement_, *index, value.data(),
-                          static_cast<int>(value.size()), SQLITE_TRANSIENT);
+    return bind(*index, value);
+}
+
+Result<void>
+Statement::bind(int index, std::nullptr_t)
+{
+    const int result = sqlite3_bind_null(statement_, index);
+
     if (result != SQLITE_OK)
     {
         return std::unexpected(make_error(result, "bind"));
     }
+
     return {};
+}
+
+Result<void>
+Statement::bind(int index, std::int32_t value)
+{
+    const int result = sqlite3_bind_int(statement_, index, value);
+
+    if (result != SQLITE_OK)
+    {
+        return std::unexpected(make_error(result, "bind"));
+    }
+
+    return {};
+}
+
+Result<void>
+Statement::bind(int index, std::int64_t value)
+{
+    const int result = sqlite3_bind_int64(statement_, index, value);
+
+    if (result != SQLITE_OK)
+    {
+        return std::unexpected(make_error(result, "bind"));
+    }
+
+    return {};
+}
+
+Result<void>
+Statement::bind(int index, double value)
+{
+    const int result = sqlite3_bind_double(statement_, index, value);
+
+    if (result != SQLITE_OK)
+    {
+        return std::unexpected(make_error(result, "bind"));
+    }
+
+    return {};
+}
+
+Result<void>
+Statement::bind(int index, std::string_view value)
+{
+    const int result = sqlite3_bind_text(
+        statement_,
+        index,
+        value.data(),
+        static_cast<int>(value.size()),
+        SQLITE_TRANSIENT);
+
+    if (result != SQLITE_OK)
+    {
+        return std::unexpected(make_error(result, "bind"));
+    }
+
+    return {};
+}
+
+int
+Statement::parameter_count() const noexcept
+{
+    return sqlite3_bind_parameter_count(statement_);
 }
 
 Result<bool>

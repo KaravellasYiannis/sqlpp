@@ -125,6 +125,34 @@ void test_statement_outlives_database()
     SQLPP_CHECK(statement->column_int64(0) == 33);
 }
 
+void test_bind_by_index()
+{
+    auto database = sqlpp::Database::open(":memory:");
+
+    auto statement = database->prepare("SELECT ?, ?");
+    SQLPP_CHECK(statement);
+    SQLPP_CHECK(statement->column_count() == 2);
+
+    auto zero_index = statement->bind(0, std::int64_t{42});
+    SQLPP_CHECK(!zero_index);
+    SQLPP_CHECK(zero_index.error().code == SQLITE_RANGE);
+
+    auto excessive_index = statement->bind(3, std::int64_t{42});
+    SQLPP_CHECK(!excessive_index);
+    SQLPP_CHECK(excessive_index.error().code == SQLITE_RANGE);
+
+
+    SQLPP_CHECK(statement->bind(1, std::int64_t{42}));
+    SQLPP_CHECK(statement->bind(2, std::string_view{"indexed"}));
+
+    auto row = statement->step();
+    SQLPP_CHECK(row && *row);
+
+    SQLPP_CHECK(statement->column_int64(0) == 42);
+    SQLPP_CHECK(statement->column_text(1) == "indexed");
+}
+
+
 static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
 static_assert(std::is_move_constructible_v<sqlpp::Statement>);
@@ -141,4 +169,5 @@ int main()
     test_step_completion_and_reset();
     test_bind_unknown_parameter();
     test_statement_outlives_database();
+    test_bind_by_index();
 }

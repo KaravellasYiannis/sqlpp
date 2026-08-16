@@ -102,6 +102,51 @@ public:
     [[nodiscard]] Result<void> bind(std::string_view name, std::string_view value);
 
     /**
+     * @brief Binds SQL NULL to an index.
+     * @param index Parameter index. 
+     * @param value Value to bind.
+     * @return Success, or details of an unknown parameter or SQLite bind error.
+     */
+    [[nodiscard]] Result<void> bind(int index, std::nullptr_t);
+
+    /**
+     * @brief Binds a 32-bit integer to an index.
+     * @param index Parameter index. 
+     * @return Success, or details of an unknown parameter or SQLite bind error.
+     */
+    [[nodiscard]] Result<void> bind(int index, std::int32_t value);
+
+    /** 
+     * @brief Binds a 64-bit integer to an index.
+     * @param index Parameter index. 
+     * @param value Value to bind.
+     * @return Success, or details of an unknown parameter or SQLite bind error.
+     */
+    [[nodiscard]] Result<void> bind(int index, std::int64_t value);
+
+    /** 
+     * @brief Binds a floating-point value to an index.
+     * @param index Parameter index. 
+     * @param value Value to bind.
+     * @return Success, or details of an unknown parameter or SQLite bind error.
+     */
+    [[nodiscard]] Result<void> bind(int index, double value);
+
+    /** 
+     * @brief Binds a string value to an index.
+     * @param index Parameter index. 
+     * @param value Value to bind.
+     * @return Success, or details of an unknown parameter or SQLite bind error.
+     */
+    [[nodiscard]] Result<void> bind(int index, std::string_view value);
+
+    /**
+     * @brief Get how many parameters the sql statement holds
+     * @return Count of the parametrs the sql statement holds
+     */
+    int parameter_count() const noexcept;
+
+    /**
      * @brief Binds a NamedArg using the matching typed bind overload.
      * @tparam T Bound value type.
      * @param argument Parameter name and value to bind.
