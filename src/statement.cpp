@@ -1,5 +1,4 @@
 #include <sqlpp/statement.hpp>
-
 #include <sqlite3.h>
 
 #include <string>
@@ -110,76 +109,6 @@ Statement::bind(std::string_view name, std::string_view value)
     }
 
     return bind(*index, value);
-}
-
-Result<void>
-Statement::bind(int index, std::nullptr_t)
-{
-    const int result = sqlite3_bind_null(statement_, index);
-
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-
-    return {};
-}
-
-Result<void>
-Statement::bind(int index, std::int32_t value)
-{
-    const int result = sqlite3_bind_int(statement_, index, value);
-
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-
-    return {};
-}
-
-Result<void>
-Statement::bind(int index, std::int64_t value)
-{
-    const int result = sqlite3_bind_int64(statement_, index, value);
-
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-
-    return {};
-}
-
-Result<void>
-Statement::bind(int index, double value)
-{
-    const int result = sqlite3_bind_double(statement_, index, value);
-
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-
-    return {};
-}
-
-Result<void>
-Statement::bind(int index, std::string_view value)
-{
-    const int result = sqlite3_bind_text(
-        statement_,
-        index,
-        value.data(),
-        static_cast<int>(value.size()),
-        SQLITE_TRANSIENT);
-
-    if (result != SQLITE_OK)
-    {
-        return std::unexpected(make_error(result, "bind"));
-    }
-
-    return {};
 }
 
 int

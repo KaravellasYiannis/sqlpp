@@ -157,6 +157,10 @@ static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
 static_assert(std::is_move_constructible_v<sqlpp::Statement>);
 
+struct unsupported_type{};
+static_assert(sqlpp::bindable<std::int64_t>);
+static_assert(!sqlpp::bindable<unsupported_type>);
+
 } // namespace
 
 /**

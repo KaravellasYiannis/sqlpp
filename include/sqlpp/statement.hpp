@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sqlpp/sqlite_adapter.hpp"
 #include <sqlpp/error.hpp>
 
 #include <sqlite3.h>
@@ -101,44 +102,69 @@ public:
      */
     [[nodiscard]] Result<void> bind(std::string_view name, std::string_view value);
 
+    /** 
+     * @brief Binds a generic type into an index
+     * @param index Parameter index. 
+     * @param value Value to bind.
+     * @return Success, or details of an unknown parameter or SQLite bind error.
+     */
+    template <bindable T>
+    [[nodiscard]]
+    Result<void> bind(int index, T&& value)
+    {
+        using value_type = std::remove_cvref_t<T>;
+        const int result = sqlite_adapter<value_type>::bind(
+            statement_, index, std::forward<T>(value));
+
+        if (result != SQLITE_OK)
+        {
+            return std::unexpected(make_error(result, "bind"));
+        }
+
+        return {};
+    }
+
     /**
-     * @brief Binds SQL NULL to an index.
-     * @param index Parameter index. 
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
+     * Fallback function to a type that is not bindable so we have user friendly messages
      */
-    [[nodiscard]] Result<void> bind(int index, std::nullptr_t);
+    template<typename T>
+    requires (!bindable<T>)
+    [[nodiscard]]
+    Result<void> bind(int, T&&)
+    {
+        static_assert(
+        bindable<T>,
+        "\n\n"
+        "\n------- SQLPP Compilation Error: -------\n"
+        "Unsupported SQL binding type. "
+        "Built-in bindable types are:\n"
+        " std::nullptr_t\n std::int32_t\n std::int64_t\n "
+        "double\n std::string_view.\n"
+        "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
+
+        return {};
+    }
 
     /**
-     * @brief Binds a 32-bit integer to an index.
-     * @param index Parameter index. 
-     * @return Success, or details of an unknown parameter or SQLite bind error.
+     * Fallback function to a type that is not bindable so we have user friendly messages
      */
-    [[nodiscard]] Result<void> bind(int index, std::int32_t value);
+    template<typename T>
+    requires (!bindable<T>)
+    [[nodiscard]]
+    Result<void> bind(std::string_view, T&&)
+    {
+        static_assert(
+        bindable<T>,
+        "\n\n"
+        "\n------- SQLPP Compilation Error: -------\n"
+        "Unsupported SQL binding type. "
+        "Built-in bindable types are:\n"
+        " std::nullptr_t\n std::int32_t\n std::int64_t\n "
+        "double\n std::string_view.\n"
+        "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
 
-    /** 
-     * @brief Binds a 64-bit integer to an index.
-     * @param index Parameter index. 
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(int index, std::int64_t value);
-
-    /** 
-     * @brief Binds a floating-point value to an index.
-     * @param index Parameter index. 
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(int index, double value);
-
-    /** 
-     * @brief Binds a string value to an index.
-     * @param index Parameter index. 
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(int index, std::string_view value);
+        return {};
+    }
 
     /**
      * @brief Get how many parameters the sql statement holds
