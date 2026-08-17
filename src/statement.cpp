@@ -51,66 +51,6 @@ Statement::make_error(int code, std::string_view operation) const
     };
 }
 
-Result<void>
-Statement::bind(std::string_view name, std::nullptr_t value)
-{
-    auto index = parameter_index(name);
-    if (!index)
-    {
-        return std::unexpected(index.error());
-    }
-
-    return bind(*index, value);
-}
-
-Result<void>
-Statement::bind(std::string_view name, std::int32_t value)
-{
-    auto index = parameter_index(name);
-    if (!index)
-    {
-        return std::unexpected(index.error());
-    }
-
-    return bind(*index, value);
-}
-
-Result<void>
-Statement::bind(std::string_view name, std::int64_t value)
-{
-    auto index = parameter_index(name);
-    if (!index)
-    {
-        return std::unexpected(index.error());
-    }
-
-    return bind(*index, value);
-}
-
-Result<void>
-Statement::bind(std::string_view name, double value)
-{
-    auto index = parameter_index(name);
-    if (!index)
-    {
-        return std::unexpected(index.error());
-    }
-
-    return bind(*index, value);
-}
-
-Result<void>
-Statement::bind(std::string_view name, std::string_view value)
-{
-    auto index = parameter_index(name);
-    if (!index)
-    {
-        return std::unexpected(index.error());
-    }
-
-    return bind(*index, value);
-}
-
 int
 Statement::parameter_count() const noexcept
 {

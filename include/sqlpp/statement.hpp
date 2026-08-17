@@ -59,49 +59,6 @@ public:
     /** @brief Finalizes the owned SQLite statement. */
     ~Statement();
 
-    /**
-     * @brief Binds SQL NULL to a named parameter.
-     * @param name Parameter name, with or without `:`, `@`, or `$` prefix.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(std::string_view name, std::nullptr_t);
-
-    /**
-     * @brief Binds a 32-bit integer to a named parameter.
-     * @param name Parameter name, with or without `:`, `@`, or `$` prefix.
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(std::string_view name, std::int32_t value);
-
-    /**
-     * @brief Binds a 64-bit integer to a named parameter.
-     * @param name Parameter name, with or without `:`, `@`, or `$` prefix.
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(std::string_view name, std::int64_t value);
-
-    /**
-     * @brief Binds a floating-point value to a named parameter.
-     * @param name Parameter name, with or without `:`, `@`, or `$` prefix.
-     * @param value Value to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(std::string_view name, double value);
-
-    /**
-     * @brief Binds text to a named parameter.
-     *
-     * SQLite receives its own copy of the text, so the input need not outlive
-     * this call.
-     *
-     * @param name Parameter name, with or without `:`, `@`, or `$` prefix.
-     * @param value Text to bind.
-     * @return Success, or details of an unknown parameter or SQLite bind error.
-     */
-    [[nodiscard]] Result<void> bind(std::string_view name, std::string_view value);
-
     /** 
      * @brief Binds a generic type into an index
      * @param index Parameter index. 
@@ -164,6 +121,18 @@ public:
         "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
 
         return {};
+    }
+
+    template <bindable T>
+    [[nodiscard]]
+    Result<void> bind(std::string_view name, T&& value)
+    {
+        auto index = parameter_index(name);
+        if (!index)
+        {
+            return std::unexpected(std::move(index.error()));
+        }
+        return bind(*index, std::forward<T>(value));
     }
 
     /**
