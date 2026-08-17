@@ -5,6 +5,8 @@
 #include <sqlite3.h>
 #include <type_traits>
 #include <concepts>
+#include <string>
+#include <string_view>
 
 namespace sqlpp
 {
@@ -61,14 +63,20 @@ struct sqlite_adapter<std::string_view>
     }
 };
 
+// type trait that normalizes types before selecting and adapter
+template <typename T>
+using adapter_value_t = std::conditional_t<
+    std::convertible_to<T, std::string_view>,
+    std::string_view,
+    std::remove_cvref_t<T>>;
+
 
 template<typename T>
-concept bindable = requires(
-    sqlite3_stmt* statement,
-    int index,
-    const std::remove_cvref_t<T>& value)
+concept bindable = requires(sqlite3_stmt* statement, int index, T&& value)
 {
-    { sqlite_adapter<std::remove_cvref_t<T>>::bind(statement, index, value) } -> std::same_as<int>;
+    {
+        sqlite_adapter<adapter_value_t<T>>::bind(statement, index, std::forward<T>(value))
+    } -> std::same_as<int>;
 };
 
 } // namespace sqlpp

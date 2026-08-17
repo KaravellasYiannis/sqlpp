@@ -69,7 +69,7 @@ public:
     [[nodiscard]]
     Result<void> bind(int index, T&& value)
     {
-        using value_type = std::remove_cvref_t<T>;
+        using value_type = adapter_value_t<T>;
         const int result = sqlite_adapter<value_type>::bind(
             statement_, index, std::forward<T>(value));
 
