@@ -152,7 +152,7 @@ void test_bind_by_index()
     SQLPP_CHECK(statement->column_text(1) == "indexed");
 }
 
-void test_runtime_type_check()
+void test_runtime_string_type_check()
 {
 
     auto database = sqlpp::Database::open(":memory:");
@@ -175,6 +175,25 @@ void test_runtime_type_check()
     SQLPP_CHECK(text_statement->column_text(2) == "literal");
 }
 
+void test_runtime_bool()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
+
+    auto statement = database->prepare("SELECT ?, ?");
+
+    SQLPP_CHECK(statement);
+
+    SQLPP_CHECK(statement->bind(1, true));
+    SQLPP_CHECK(statement->bind(2, false));
+
+    auto row = statement->step();
+    SQLPP_CHECK(row && *row);
+
+    SQLPP_CHECK(statement->column_int64(0) == 1);
+    SQLPP_CHECK(statement->column_int64(1) == 0);
+}
+
 static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
 static_assert(std::is_move_constructible_v<sqlpp::Statement>);
@@ -186,6 +205,7 @@ static_assert(sqlpp::bindable<std::string>);
 static_assert(sqlpp::bindable<std::string_view>);
 static_assert(sqlpp::bindable<const char*>);
 static_assert(sqlpp::bindable<decltype("Alice")>);
+static_assert(sqlpp::bindable<bool>);
 
 } // namespace
 
@@ -200,5 +220,6 @@ int main()
     test_bind_unknown_parameter();
     test_statement_outlives_database();
     test_bind_by_index();
-    test_runtime_type_check();
+    test_runtime_string_type_check();
+    test_runtime_bool();
 }

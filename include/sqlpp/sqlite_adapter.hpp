@@ -63,6 +63,15 @@ struct sqlite_adapter<std::string_view>
     }
 };
 
+template<>
+struct sqlite_adapter<bool>
+{
+    static int bind(sqlite3_stmt* statement, int index, bool value) noexcept
+    {
+        return sqlite3_bind_int(statement, index, value ? 1 : 0);
+    }
+};
+
 // type trait that normalizes types before selecting and adapter
 template <typename T>
 using adapter_value_t = std::conditional_t<
