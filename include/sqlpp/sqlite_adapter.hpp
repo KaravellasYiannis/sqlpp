@@ -23,15 +23,6 @@ struct sqlite_adapter<std::nullptr_t>
 };
 
 template<>
-struct sqlite_adapter<std::int32_t>
-{
-    static int bind(sqlite3_stmt* statement, int index, std::int32_t value) noexcept
-    {
-        return sqlite3_bind_int(statement, index, value);
-    }
-};
-
-template<>
 struct sqlite_adapter<std::int64_t>
 {
     static int bind(sqlite3_stmt* statement, int index, std::int64_t value) noexcept

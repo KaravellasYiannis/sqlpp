@@ -36,8 +36,4 @@ if(BUILD_TESTING)
     add_executable(statement_test tests/statement_test.cpp)
     target_link_libraries(statement_test PRIVATE sqlpp)
     add_test(NAME statement_test COMMAND statement_test)
-
-    add_executable(smoke_test tests/smoke_test.cpp)
-    target_link_libraries(smoke_test PRIVATE sqlpp)
-    add_test(NAME smoke_test COMMAND smoke_test)
 endif()

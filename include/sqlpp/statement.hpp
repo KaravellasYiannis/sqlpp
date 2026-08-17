@@ -34,6 +34,15 @@ NamedArg<T> arg(std::string_view name, const T& value)
 
 #define SQLPP_ARG(x) ::sqlpp::arg(#x, x)
 
+template <typename T>
+inline constexpr bool is_named_argument_v = false;
+
+template <typename T>
+inline constexpr bool is_named_argument_v<NamedArg<T>> = true;
+
+template <typename T>
+concept named_argument = is_named_argument_v<std::remove_cvref_t<T>>;
+
 class Statement
 {
 public:
@@ -58,7 +67,6 @@ public:
 
     /** @brief Finalizes the owned SQLite statement. */
     ~Statement();
-
     /** 
      * @brief Binds a generic type into an index
      * @param index Parameter index. 
@@ -260,26 +268,99 @@ private:
     [[nodiscard]] Result<int> parameter_index(std::string_view name) const;
 
     /**
-     * @brief Binds arguments in order and stops after the first error.
+     * @brief Binds indexed arguments in order and stops after the first error.
      * @tparam Args Named argument types.
      * @param args Arguments to bind.
      * @return Success, or details of the first bind error.
      */
     template <typename... Args>
-    [[nodiscard]] Result<void> bind_all(Args&&... args)
+    [[nodiscard]]
+    Result<void> bind_positional_all(Args&&... args)
     {
+        auto count_result = validate_parameter_count(sizeof...(Args));
+
+        if (!count_result)
+        {
+            return count_result;
+        }
+
+        Result<void> result{};
+        int index = 1;
+
+        auto bind_one = [&](auto&& value)
+        {
+            if (result)
+            {
+                result = bind(index, std::forward<decltype(value)>(value));
+            }
+
+            ++index;
+        };
+
+        (bind_one(std::forward<Args>(args)), ...);
+
+        return result;
+    }
+
+    /**
+     * @brief Binds named arguments in order and stops after the first error.
+     * @tparam Args Named argument types.
+     * @param args Arguments to bind.
+     * @return Success, or details of the first bind error.
+     */
+    template <typename... Args>
+    [[nodiscard]]
+    Result<void> bind_named_all(Args&&... args)
+    {
+        auto count_result = validate_parameter_count(sizeof...(Args));
+
+        if (!count_result)
+        {
+            return count_result;
+        }
+
         Result<void> result{};
 
-        auto bind_one = [&](auto&& argument) {
+        auto bind_one = [&](auto&& argument)
+        {
             if (result)
             {
                 result = bind(std::forward<decltype(argument)>(argument));
             }
         };
 
-        (bind_one(std::forward<Args>(args)), ...);
+        (bind_one(std::forward<Args>(args)),...);
+
         return result;
     }
+
+    template <typename... Args>
+    [[nodiscard]]
+    Result<void> bind_all(Args&&... args)
+    {
+        if constexpr (sizeof...(Args) == 0)
+        {
+            return validate_parameter_count(0);
+        }
+        else if constexpr ((named_argument<Args> && ...))
+        {
+            return bind_named_all(std::forward<Args>(args)...);
+        }
+        else if constexpr ((named_argument<Args> || ...))
+        {
+            static_assert((named_argument<Args> && ...),
+                          "Cannot mix positional values and sqlpp::arg() naemd "
+                          "arguments in one call");
+
+            return {};
+        }
+        else
+        {
+            return bind_positional_all(std::forward<Args>(args)...);
+        }
+    }
+
+    [[nodiscard]] Result<void> validate_parameter_count(std::size_t supplied) const;
 
     sqlite3_stmt* statement_{};
 };

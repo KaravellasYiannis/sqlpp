@@ -238,32 +238,64 @@ void test_reject_oversized_unsigned_integer()
         == "Value is too large for an SQLite INTEGER");
 }
 
-static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
-static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
-static_assert(std::is_move_constructible_v<sqlpp::Statement>);
+void test_execute_with_positional_arguments()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
 
-struct unsupported_type{};
-static_assert(sqlpp::bindable<std::int64_t>);
-static_assert(!sqlpp::bindable<unsupported_type>);
-static_assert(sqlpp::bindable<std::string>);
-static_assert(sqlpp::bindable<std::string_view>);
-static_assert(sqlpp::bindable<const char*>);
-static_assert(sqlpp::bindable<decltype("Alice")>);
-static_assert(sqlpp::bindable<bool>);
+    SQLPP_CHECK(database->execute(
+        "CREATE TABLE users ("
+        "name TEXT, "
+        "age INTEGER, "
+        "active INTEGER)"));
 
-static_assert(sqlpp::bindable<short>);
-static_assert(sqlpp::bindable<int>);
-static_assert(sqlpp::bindable<long>);
-static_assert(sqlpp::bindable<long long>);
+    auto inserted = database->execute(
+        "INSERT INTO users(name, age, active) "
+        "VALUES (?, ?, ?)",
+        "Alice",
+        28,
+        true);
 
-static_assert(sqlpp::bindable<float>);
-static_assert(sqlpp::bindable<double>);
-static_assert(sqlpp::bindable<long double>);
+    SQLPP_CHECK(inserted);
 
-static_assert(sqlpp::bindable<bool>);
+    auto query = database->query(
+        "SELECT name, age, active "
+        "FROM users WHERE name = ?",
+        "Alice");
 
-static_assert(sqlpp::bindable<unsigned int>);
-static_assert(sqlpp::bindable<std::uint64_t>);
+    SQLPP_CHECK(query);
+
+    auto row = query->step();
+    SQLPP_CHECK(row && *row);
+
+    SQLPP_CHECK(query->column_text(0) == "Alice");
+    SQLPP_CHECK(query->column_int64(1) == 28);
+    SQLPP_CHECK(query->column_int64(2) == 1);
+    
+}
+
+void test_reject_wrong_positional_argument_count()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
+
+    auto too_few = database->execute(
+        "SELECT ?, ?",
+        1);
+
+    SQLPP_CHECK(!too_few);
+    SQLPP_CHECK(too_few.error().code == SQLITE_RANGE);
+    SQLPP_CHECK(too_few.error().message == "Expected: 2 SQL parameter(s), recieved: 1");
+
+    auto too_many = database->execute(
+        "SELECT ?",
+        1,
+        2);
+
+    SQLPP_CHECK(!too_many);
+    SQLPP_CHECK(too_many.error().code == SQLITE_RANGE);
+}
+
 
 } // namespace
 
@@ -282,4 +314,33 @@ int main()
     test_runtime_bool();
     test_reject_oversized_unsigned_integer();
     test_bind_unsigned_integer();
+    test_execute_with_positional_arguments();
+    test_reject_wrong_positional_argument_count();
+
+    static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
+    static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
+    static_assert(std::is_move_constructible_v<sqlpp::Statement>);
+
+    struct unsupported_type{};
+    static_assert(sqlpp::bindable<std::int64_t>);
+    static_assert(!sqlpp::bindable<unsupported_type>);
+    static_assert(sqlpp::bindable<std::string>);
+    static_assert(sqlpp::bindable<std::string_view>);
+    static_assert(sqlpp::bindable<const char*>);
+    static_assert(sqlpp::bindable<decltype("Alice")>);
+    static_assert(sqlpp::bindable<bool>);
+
+    static_assert(sqlpp::bindable<short>);
+    static_assert(sqlpp::bindable<int>);
+    static_assert(sqlpp::bindable<long>);
+    static_assert(sqlpp::bindable<long long>);
+
+    static_assert(sqlpp::bindable<float>);
+    static_assert(sqlpp::bindable<double>);
+    static_assert(sqlpp::bindable<long double>);
+
+    static_assert(sqlpp::bindable<bool>);
+
+    static_assert(sqlpp::bindable<unsigned int>);
+    static_assert(sqlpp::bindable<std::uint64_t>);
 }

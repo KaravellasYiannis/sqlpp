@@ -172,4 +172,25 @@ Statement::parameter_index(std::string_view name) const
     return index;
 }
 
+Result<void>
+Statement::validate_parameter_count(std::size_t supplied) const
+{
+    const auto expected = static_cast<std::size_t>(parameter_count());
+    if (supplied == expected)
+    {
+        return {};
+    }
+
+    const char* sql = sqlite3_sql(statement_);
+
+    return std::unexpected(Error{
+        .code = SQLITE_RANGE,
+        .extended_code = SQLITE_RANGE,
+        .message = "Expected: " + std::to_string(expected) +
+                   " SQL parameter(s), recieved: " + std::to_string(supplied),
+        .operation = "bind",
+        .sql = sql ? sql : "",
+    });
+}
+
 } // namespace sqlpp
