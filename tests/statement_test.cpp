@@ -194,6 +194,50 @@ void test_runtime_bool()
     SQLPP_CHECK(statement->column_int64(1) == 0);
 }
 
+void test_bind_unsigned_integer()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
+
+    auto statement = database->prepare("SELECT ?");
+    SQLPP_CHECK(statement);
+
+    const auto maximum =
+        static_cast<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max());
+
+    SQLPP_CHECK(statement->bind(1, maximum));
+
+    auto row = statement->step();
+    SQLPP_CHECK(row && *row);
+
+    SQLPP_CHECK(
+        statement->column_int64(0)
+        == std::numeric_limits<std::int64_t>::max());
+}
+
+void test_reject_oversized_unsigned_integer()
+{
+    auto database = sqlpp::Database::open(":memory:");
+    SQLPP_CHECK(database);
+
+    auto statement = database->prepare("SELECT ?");
+    SQLPP_CHECK(statement);
+
+    const std::uint64_t oversized =
+        static_cast<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max())
+        + 1;
+
+    auto result = statement->bind(1, oversized);
+
+    SQLPP_CHECK(!result);
+    SQLPP_CHECK(result.error().code == SQLITE_TOOBIG);
+    SQLPP_CHECK(
+        result.error().message
+        == "Value is too large for an SQLite INTEGER");
+}
+
 static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
 static_assert(std::is_move_constructible_v<sqlpp::Statement>);
@@ -206,6 +250,20 @@ static_assert(sqlpp::bindable<std::string_view>);
 static_assert(sqlpp::bindable<const char*>);
 static_assert(sqlpp::bindable<decltype("Alice")>);
 static_assert(sqlpp::bindable<bool>);
+
+static_assert(sqlpp::bindable<short>);
+static_assert(sqlpp::bindable<int>);
+static_assert(sqlpp::bindable<long>);
+static_assert(sqlpp::bindable<long long>);
+
+static_assert(sqlpp::bindable<float>);
+static_assert(sqlpp::bindable<double>);
+static_assert(sqlpp::bindable<long double>);
+
+static_assert(sqlpp::bindable<bool>);
+
+static_assert(sqlpp::bindable<unsigned int>);
+static_assert(sqlpp::bindable<std::uint64_t>);
 
 } // namespace
 
@@ -222,4 +280,6 @@ int main()
     test_bind_by_index();
     test_runtime_string_type_check();
     test_runtime_bool();
+    test_reject_oversized_unsigned_integer();
+    test_bind_unsigned_integer();
 }

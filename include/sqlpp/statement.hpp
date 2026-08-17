@@ -75,7 +75,13 @@ public:
 
         if (result != SQLITE_OK)
         {
-            return std::unexpected(make_error(result, "bind"));
+            Error error = make_error(result, "bind");
+            if (result == SQLITE_TOOBIG)
+            {
+                error.extended_code = SQLITE_TOOBIG;
+                error.message = "Value is too large for an SQLite INTEGER";
+            }
+            return std::unexpected(std::move(error));
         }
 
         return {};
