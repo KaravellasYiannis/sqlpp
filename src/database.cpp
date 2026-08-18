@@ -1,8 +1,9 @@
-#include <expected>
 #include <sqlpp/database.hpp>
 
 #include <sqlite3.h>
 
+#include <expected>
+#include <limits>
 #include <string>
 #include <utility>
 
@@ -95,7 +96,30 @@ Database::execute(std::string_view sql)
         return std::unexpected(std::move(statement.error()));
     }
 
-    auto stepped = statement->step();
+    auto bound = statement->bind_all();
+    if (!bound)
+    {
+        return std::unexpected(std::move(bound.error()));
+    }
+
+    return execute_prepared(*statement, sql);
+}
+
+Result<void>
+Database::execute_prepared(Statement& statement, std::string_view sql)
+{
+    if (sqlite3_column_count(statement.statement_) != 0)
+    {
+        return std::unexpected(Error{
+            .code = SQLITE_MISUSE,
+            .extended_code = SQLITE_MISUSE,
+            .message = "execute() received a statement that produces rows",
+            .operation = "execute",
+            .sql = std::string{sql},
+        });
+    }
+
+    auto stepped = statement.step();
     if (!stepped)
     {
         return std::unexpected(std::move(stepped.error()));
@@ -103,12 +127,13 @@ Database::execute(std::string_view sql)
 
     if (*stepped)
     {
-        return std::unexpected(Error {
+        return std::unexpected(Error{
             .code = SQLITE_MISUSE,
             .extended_code = SQLITE_MISUSE,
-            .message = "execute() recived a statement that produced rows",
+            .message = "execute() unexpectedly produced a row",
             .operation = "execute",
-            .sql = std::string{sql}});
+            .sql = std::string{sql},
+        });
     }
 
     return {};
@@ -117,13 +142,12 @@ Database::execute(std::string_view sql)
 Result<Statement>
 Database::prepare(std::string_view sql)
 {
-    if (sql.size() > static_cast<size_t>(std::numeric_limits<int>::max()))
+    if (sql.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
     {
-        // Check if we can handle the size of the sql
         return std::unexpected(Error{
             .code = SQLITE_TOOBIG,
             .extended_code = SQLITE_TOOBIG,
-            .message = "SQL test is too large to prepeare",
+            .message = "SQL text is too large to prepeare",
             .operation = "prepare",
             .sql = {},
         });
@@ -157,7 +181,6 @@ Database::prepare(std::string_view sql)
     }
 
     sqlite3_stmt* trailing_stmt = nullptr;
-    const char* trailing_tail = nullptr;
     const char* end = sql.data() + sql.size();
 
     const int trailing_result = sqlite3_prepare_v3(
@@ -166,7 +189,7 @@ Database::prepare(std::string_view sql)
         static_cast<int>(end - tail),
         0,
         &trailing_stmt,
-        &trailing_tail);
+        nullptr);
 
     if (trailing_result != SQLITE_OK)
     {

@@ -1,17 +1,19 @@
 #pragma once
 
-#include "sqlpp/sqlite_adapter.hpp"
 #include <sqlpp/error.hpp>
+#include <sqlpp/row_view.hpp>
+#include <sqlpp/sqlite_adapter.hpp>
 
 #include <sqlite3.h>
 
-#include <cstdint>
+#include <cstddef>
 #include <string_view>
 #include <utility>
 
 namespace sqlpp
 {
 
+/** @brief Non-owning association between a parameter name and bound value. */
 template <typename T>
 struct NamedArg
 {
@@ -43,6 +45,7 @@ inline constexpr bool is_named_argument_v<NamedArg<T>> = true;
 template <typename T>
 concept named_argument = is_named_argument_v<std::remove_cvref_t<T>>;
 
+/** @brief Unique owner of a prepared SQLite statement. */
 class Statement
 {
 public:
@@ -67,9 +70,9 @@ public:
 
     /** @brief Finalizes the owned SQLite statement. */
     ~Statement();
-    /** 
-     * @brief Binds a generic type into an index
-     * @param index Parameter index. 
+    /**
+     * @brief Binds a supported C++ value to a one-based parameter index.
+     * @param index Parameter index.
      * @param value Value to bind.
      * @return Success, or details of an unknown parameter or SQLite bind error.
      */
@@ -96,7 +99,7 @@ public:
     }
 
     /**
-     * Fallback function to a type that is not bindable so we have user friendly messages
+     * @brief Produces a focused diagnostic for unsupported indexed values.
      */
     template<typename T>
     requires (!bindable<T>)
@@ -108,16 +111,15 @@ public:
         "\n\n"
         "\n------- SQLPP Compilation Error: -------\n"
         "Unsupported SQL binding type. "
-        "Built-in bindable types are:\n"
-        " std::nullptr_t\n std::int32_t\n std::int64_t\n "
-        "double\n std::string_view.\n"
+        "Built-in bindable categories are null, bool, integral, floating-point, "
+        "text, Blob, and std::optional<T>.\n"
         "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
 
         return {};
     }
 
     /**
-     * Fallback function to a type that is not bindable so we have user friendly messages
+     * @brief Produces a focused diagnostic for unsupported named values.
      */
     template<typename T>
     requires (!bindable<T>)
@@ -129,9 +131,8 @@ public:
         "\n\n"
         "\n------- SQLPP Compilation Error: -------\n"
         "Unsupported SQL binding type. "
-        "Built-in bindable types are:\n"
-        " std::nullptr_t\n std::int32_t\n std::int64_t\n "
-        "double\n std::string_view.\n"
+        "Built-in bindable categories are null, bool, integral, floating-point, "
+        "text, Blob, and std::optional<T>.\n"
         "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
 
         return {};
@@ -150,10 +151,10 @@ public:
     }
 
     /**
-     * @brief Get how many parameters the sql statement holds
-     * @return Count of the parametrs the sql statement holds
+     * @brief Returns the number of bind parameters in the statement.
+     * @return SQLite bind parameter count.
      */
-    int parameter_count() const noexcept;
+    [[nodiscard]] int parameter_count() const noexcept;
 
     /**
      * @brief Binds a NamedArg using the matching typed bind overload.
@@ -175,63 +176,27 @@ public:
     [[nodiscard]] Result<bool> step();
 
     /**
-     * @brief Rewinds the statement (Reuse existing bindings).
+     * @brief Returns a borrowed view of the current result row.
+     *
+     * A row is available only after step() returns true. The view is
+     * invalidated by another step(), reset(), move, assignment, or destruction.
+     * Invalidated views must not be used.
+     *
+     * @return A borrowed row view, or an error when no row is available.
+     */
+    [[nodiscard]] Result<RowView> current_row() const;
+
+    /**
+     * @brief Rewinds the statement while preserving existing bindings.
      * @return Success, or details of the SQLite reset error.
      */
     [[nodiscard]] Result<void> reset();
 
     /**
-     * @brief clears all bound values.
+     * @brief Replaces every bound parameter value with SQL NULL.
      * @return Success, or details of the SQLite clear-bindings error.
      */
     [[nodiscard]] Result<void> clear_bindings();
-
-    /**
-     * @brief Returns the number of columns in the current result set.
-     * @return Result column count.
-     */
-    [[nodiscard]] int column_count() const noexcept;
-
-    /**
-     * @brief Tests whether a column in the current row contains SQL NULL.
-     * @param index Zero-based column index.
-     * @return `true` when the column is SQL NULL.
-     */
-    [[nodiscard]] bool column_is_null(int index) const noexcept;
-
-    /**
-     * @brief Reads a column in the current row as a 64-bit integer.
-     * @param index Zero-based column index.
-     * @return Value converted according to SQLite's conversion rules.
-     */
-    [[nodiscard]] std::int64_t column_int64(int index) const noexcept;
-
-    /**
-     * @brief Reads a column in the current row as a floating-point value.
-     * @param index Zero-based column index.
-     * @return Value converted according to SQLite's conversion rules.
-     */
-    [[nodiscard]] double column_double(int index) const noexcept;
-
-    /**
-     * @brief Reads a column in the current row as text.
-     *
-     * The returned view refers to SQLite-managed storage and remains valid only
-     * until the statement is stepped, reset, finalized, or the value is read
-     * through an API that performs a conversion.
-     *
-     * @param index Zero-based column index.
-     * @return Borrowed text view, or an empty view for SQL NULL.
-     */
-    [[nodiscard]] std::string_view column_text(int index) const noexcept;
-
-    /**
-     * @brief Returns a result column's name.
-     * @param index Zero-based column index.
-     * @return A borrowed name valid until the statement is finalized, or an
-     * empty view when SQLite provides no name.
-     */
-    [[nodiscard]] std::string_view column_name(int index) const noexcept;
 
     /**
      * @brief Returns the underlying prepared-statement handle.
@@ -269,7 +234,7 @@ private:
 
     /**
      * @brief Binds indexed arguments in order and stops after the first error.
-     * @tparam Args Named argument types.
+     * @tparam Args Positional argument types.
      * @param args Arguments to bind.
      * @return Success, or details of the first bind error.
      */
@@ -349,7 +314,7 @@ private:
         else if constexpr ((named_argument<Args> || ...))
         {
             static_assert((named_argument<Args> && ...),
-                          "Cannot mix positional values and sqlpp::arg() naemd "
+                           "Cannot mix positional values and sqlpp::arg() naemd "
                           "arguments in one call");
 
             return {};

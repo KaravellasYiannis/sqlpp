@@ -6,6 +6,7 @@
 namespace sqlpp
 {
 
+/** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
 struct Error
 {
     int code{};

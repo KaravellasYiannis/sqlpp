@@ -1,15 +1,27 @@
 #pragma once
 
-#include <cstdint>
-#include <string_view>
 #include <sqlite3.h>
-#include <type_traits>
+
 #include <concepts>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <string>
 #include <string_view>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace sqlpp
 {
+
+/**
+ * @brief Customization point for binding and reading C++ values.
+ *
+ * A specialization may provide bind(), read(), or both. The bindable and
+ * readable concepts expose only operations supplied by the specialization.
+ */
 template <typename T>
 struct sqlite_adapter;
 
@@ -28,6 +40,11 @@ struct sqlite_adapter<std::int64_t>
     static int bind(sqlite3_stmt* statement, int index, std::int64_t value) noexcept
     {
         return sqlite3_bind_int64(statement, index, value);
+    }
+
+    static std::int64_t read(sqlite3_stmt* statement, int column) noexcept
+    {
+        return sqlite3_column_int64(statement, column);
     }
 };
 
@@ -54,6 +71,11 @@ struct sqlite_adapter<double>
     {
         return sqlite3_bind_double(statement, index, value);
     }
+
+    static double read(sqlite3_stmt* statement, int column) noexcept
+    {
+        return sqlite3_column_double(statement, column);
+    }
 };
 
 template<>
@@ -61,12 +83,15 @@ struct sqlite_adapter<std::string_view>
 {
     static int bind(sqlite3_stmt* statement, int index, std::string_view value) noexcept
     {
-        return sqlite3_bind_text(
+        const char* data = value.empty() ? "" : value.data();
+
+        return sqlite3_bind_text64(
             statement,
             index,
-            value.data(),
-            static_cast<int>(value.size()),
-            SQLITE_TRANSIENT);
+            data,
+            static_cast<sqlite3_uint64>(value.size()),
+            SQLITE_TRANSIENT,
+            SQLITE_UTF8);
     }
 };
 
@@ -77,27 +102,118 @@ struct sqlite_adapter<bool>
     {
         return sqlite3_bind_int(statement, index, value ? 1 : 0);
     }
+
+    static bool read(sqlite3_stmt* statement, int column) noexcept
+    {
+        return sqlite3_column_int(statement, column) != 0;
+    }
 };
 
-// type trait that normalizes types before selecting and adapter
+template<>
+struct sqlite_adapter<std::string>
+{
+    static std::string read(sqlite3_stmt* statement, int column)
+    {
+        const auto* text = sqlite3_column_text(statement, column);
+        if (!text)
+        {
+            return {};
+        }
+
+        const int size = sqlite3_column_bytes(statement, column);
+        return {
+            reinterpret_cast<const char*>(text),
+            static_cast<std::size_t>(size),
+        };
+    }
+};
+
+/** @brief Owned sequence of bytes used for SQLite BLOB values. */
+using Blob = std::vector<std::byte>;
+
+template<>
+struct sqlite_adapter<Blob>
+{
+    static int bind(sqlite3_stmt* statement, int index, const Blob& value) noexcept
+    {
+        // SQLite interprets a null pointer as SQL NULL regardless of size.
+        static constexpr std::byte empty{};
+
+        const void* data = value.empty()
+            ? static_cast<const void*>(&empty)
+            : static_cast<const void*>(value.data());
+
+        return sqlite3_bind_blob64(
+            statement,
+            index,
+            data,
+            static_cast<sqlite3_uint64>(value.size()),
+            SQLITE_TRANSIENT);
+    }
+
+    static Blob read(sqlite3_stmt* statement, int column)
+    {
+        const int size = sqlite3_column_bytes(statement, column);
+        if (size == 0)
+        {
+            return {};
+        }
+
+        const void* data = sqlite3_column_blob(statement, column);
+        if (!data)
+        {
+            return {};
+        }
+
+        const auto* first = static_cast<const std::byte*>(data);
+        return Blob{first, first + static_cast<std::size_t>(size)};
+    }
+};
+
 template<typename T>
 using raw_value_t = std::remove_cvref_t<T>;
 
 template<typename T>
-auto adapter_value_type()
+inline constexpr bool is_character_array_v =
+    std::is_array_v<std::remove_reference_t<T>>
+    && std::same_as<
+        std::remove_cv_t<
+            std::remove_extent_t<std::remove_reference_t<T>>>,
+        char>;
+
+template<typename T>
+concept text_bindable =
+    std::same_as<raw_value_t<T>, std::string>
+    || std::same_as<raw_value_t<T>, std::string_view>
+    || is_character_array_v<T>;
+
+template<typename T>
+consteval auto adapter_value_type()
 {
-    if constexpr(std::convertible_to<T, std::string_view>)
+    if constexpr (text_bindable<T>)
+    {
         return std::type_identity<std::string_view>{};
-    else if constexpr(std::same_as<raw_value_t<T>, bool>)
+    }
+    else if constexpr (std::same_as<raw_value_t<T>, bool>)
+    {
         return std::type_identity<bool>{};
-    else if constexpr(std::signed_integral<raw_value_t<T>>)
+    }
+    else if constexpr (std::signed_integral<raw_value_t<T>>)
+    {
         return std::type_identity<std::int64_t>{};
-    else if constexpr(std::unsigned_integral<raw_value_t<T>>)
+    }
+    else if constexpr (std::unsigned_integral<raw_value_t<T>>)
+    {
         return std::type_identity<std::uint64_t>{};
-    else if constexpr(std::floating_point<raw_value_t<T>>)
+    }
+    else if constexpr (std::floating_point<raw_value_t<T>>)
+    {
         return std::type_identity<double>{};
+    }
     else
+    {
         return std::type_identity<raw_value_t<T>>{};
+    }
 }
 
 template <typename T>
@@ -109,6 +225,56 @@ concept bindable = requires(sqlite3_stmt* statement, int index, T&& value)
     {
         sqlite_adapter<adapter_value_t<T>>::bind(statement, index, std::forward<T>(value))
     } -> std::same_as<int>;
+};
+
+template <typename T>
+concept readable = requires(sqlite3_stmt* statement, int column)
+{
+    {
+        sqlite_adapter<std::remove_cvref_t<T>>::read(statement, column)
+    } -> std::same_as<std::remove_cvref_t<T>>;
+};
+
+template <typename T>
+inline constexpr bool is_optional_v = false;
+
+template <typename T>
+inline constexpr bool is_optional_v<std::optional<T>> = true;
+
+template <typename T>
+struct sqlite_adapter<std::optional<T>>
+{
+    static int bind(sqlite3_stmt* statement, int index, const std::optional<T>& value)
+    requires bindable<const T&>
+    {
+        if (!value)
+        {
+            return sqlite3_bind_null(statement, index);
+        }
+
+        using value_type = adapter_value_t<const T&>;
+
+        return sqlite_adapter<value_type>::bind(statement, index, *value);
+    }
+
+    static std::optional<T> read(sqlite3_stmt* statement, int column)
+    requires readable<T>
+    {
+        if (sqlite3_column_type(statement, column) == SQLITE_NULL)
+        {
+            return std::nullopt;
+        }
+        return sqlite_adapter<T>::read(statement, column);
+    }
+};
+
+template<>
+struct sqlite_adapter<std::nullopt_t>
+{
+    static int bind(sqlite3_stmt* statement, int index, std::nullopt_t) noexcept
+    {
+        return sqlite3_bind_null(statement, index);
+    }
 };
 
 } // namespace sqlpp

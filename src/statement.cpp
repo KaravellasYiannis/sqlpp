@@ -96,52 +96,6 @@ Statement::clear_bindings()
     return {};
 }
 
-int
-Statement::column_count() const noexcept
-{
-    return sqlite3_column_count(statement_);
-}
-
-bool
-Statement::column_is_null(int index) const noexcept
-{
-    return sqlite3_column_type(statement_, index) == SQLITE_NULL;
-}
-
-std::int64_t
-Statement::column_int64(int index) const noexcept
-{
-    return sqlite3_column_int64(statement_, index);
-}
-
-double
-Statement::column_double(int index) const noexcept
-{
-    return sqlite3_column_double(statement_, index);
-}
-
-std::string_view
-Statement::column_text(int index) const noexcept
-{
-    const auto* text = sqlite3_column_text(statement_, index);
-    if (!text)
-    {
-        return {};
-    }
-
-    return {
-        reinterpret_cast<const char*>(text),
-        static_cast<std::size_t>(sqlite3_column_bytes(statement_, index)),
-    };
-}
-
-std::string_view
-Statement::column_name(int index) const noexcept
-{
-    const char* name = sqlite3_column_name(statement_, index);
-    return name ? name : "";
-}
-
 Result<int>
 Statement::parameter_index(std::string_view name) const
 {
@@ -186,11 +140,29 @@ Statement::validate_parameter_count(std::size_t supplied) const
     return std::unexpected(Error{
         .code = SQLITE_RANGE,
         .extended_code = SQLITE_RANGE,
-        .message = "Expected: " + std::to_string(expected) +
-                   " SQL parameter(s), recieved: " + std::to_string(supplied),
+        .message = "Expected " + std::to_string(expected) +
+                   " SQL parameter(s), received " + std::to_string(supplied),
         .operation = "bind",
         .sql = sql ? sql : "",
     });
+}
+
+Result<RowView>
+Statement::current_row() const
+{
+    if (sqlite3_data_count(statement_) == 0)
+    {
+        const char* sql = sqlite3_sql(statement_);
+        return std::unexpected(Error{
+            .code = SQLITE_MISUSE,
+            .extended_code = SQLITE_MISUSE,
+            .message = "No current row is available",
+            .operation = "read",
+            .sql = sql ? sql : "",
+        });
+    }
+
+    return RowView{statement_};
 }
 
 } // namespace sqlpp

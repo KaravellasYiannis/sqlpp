@@ -12,6 +12,7 @@
 namespace sqlpp
 {
 
+/** @brief Unique owner of an SQLite database connection. */
 class Database
 {
 public:
@@ -49,30 +50,40 @@ public:
     static Result<Database> open(std::string_view path);
 
     /**
-     * @brief Executes SQL without binding parameters or returning rows.
-     * Accepts exactly one executable SQLite statement
+     * @brief Executes one SQL statement that has no parameters or result rows.
+     *
+     * Statements with parameters or result columns are rejected before they
+     * are stepped.
+     *
      * @param sql SQL text to execute.
      * @return Success, or details of the SQLite execution error.
      */
     [[nodiscard]] Result<void> execute(std::string_view sql);
 
     /**
-     * @brief Compiles the first SQL statement in the supplied text.
-     * @param sql SQL text to compile.
+     * @brief Compiles exactly one executable SQLite statement.
+     *
+     * Empty SQL and additional executable statements are rejected. Trailing
+     * whitespace and comments are allowed.
+     *
+     * @param sql SQL text to prepare.
      * @return An owning prepared statement, or details of the SQLite prepare
      * error.
      */
     [[nodiscard]] Result<Statement> prepare(std::string_view sql);
 
     /**
-     * @brief Executes one prepared statement with named arguments.
+     * @brief Executes one statement with positional or named arguments.
      *
-     * Each argument must be bindable by Statement::bind, typically by using
-     * arg() or SQLPP_ARG(). Producing a row is treated as an error because this
-     * overload is intended for statements that run to completion immediately.
+     * Ordinary values bind positionally. Calls using arg() bind by name. Named
+     * and positional arguments cannot be mixed. Statements with result columns
+     * are rejected before they are stepped.
      *
-     * @tparam Args Named argument types.
-     * @param sql SQL text containing named parameters.
+     * Named binding currently validates argument count but does not detect a
+     * duplicated supplied name that leaves another parameter unbound.
+     *
+     * @tparam Args Parameter value types.
+     * @param sql SQL text containing parameters.
      * @param args Values to bind to those parameters.
      * @return Success, or details of a prepare, bind, or step error.
      */
@@ -92,33 +103,19 @@ public:
             return std::unexpected(bound.error());
         }
 
-        auto stepped = statement->step();
-        if (!stepped)
-        {
-            return std::unexpected(std::move(stepped.error()));
-        }
-        if (*stepped)
-        {
-            return std::unexpected(Error{
-                .code = SQLITE_MISUSE,
-                .extended_code = SQLITE_MISUSE,
-                .message = "execute() received a statement that produced rows",
-                .operation = "execute",
-                .sql = std::string{sql},
-            });
-        }
-
-        return {};
+        return execute_prepared(*statement, sql);
     }
 
     /**
-     * @brief Prepares a query and binds all supplied named arguments.
+     * @brief Prepares a query and binds positional or named arguments.
      *
      * The returned statement has not been stepped. Call Statement::step() to
      * iterate over its rows.
      *
-     * @tparam Args Named argument types.
-     * @param sql SQL text containing named parameters.
+     * Named binding has the same duplicate-name limitation as execute().
+     *
+     * @tparam Args Parameter value types.
+     * @param sql SQL text containing parameters.
      * @param args Values to bind to those parameters.
      * @return The prepared statement, or details of a prepare or bind error.
      */
@@ -148,6 +145,11 @@ public:
     [[nodiscard]] sqlite3* native_handle() noexcept { return handle_; }
 
 private:
+    [[nodiscard]]
+    Result<void> execute_prepared(
+        Statement& statement,
+        std::string_view sql);
+
     /**
      * @brief Takes ownership of an existing SQLite connection handle.
      * @param handle Non-null handle to own.

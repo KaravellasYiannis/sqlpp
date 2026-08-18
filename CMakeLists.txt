@@ -22,18 +22,23 @@ target_link_libraries(sqlpp PUBLIC
     SQLite3::SQLite3
 )
 
-target_compile_options(sqlpp PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
+add_library(sqlpp_warnings INTERFACE)
+target_compile_options(sqlpp_warnings INTERFACE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>
 )
+target_link_libraries(sqlpp PRIVATE sqlpp_warnings)
 
 if(BUILD_TESTING)
-    add_executable(database_test tests/database_test.cpp)
-    target_link_libraries(database_test PRIVATE sqlpp)
-    add_test(NAME database_test COMMAND database_test)
+    function(add_sqlpp_test test_name)
+        add_executable(${test_name} tests/${test_name}.cpp)
+        target_link_libraries(${test_name} PRIVATE sqlpp sqlpp_warnings)
+        add_test(NAME ${test_name} COMMAND ${test_name})
+    endfunction()
 
-    add_executable(statement_test tests/statement_test.cpp)
-    target_link_libraries(statement_test PRIVATE sqlpp)
-    add_test(NAME statement_test COMMAND statement_test)
+    add_sqlpp_test(adapter_test)
+    add_sqlpp_test(binding_test)
+    add_sqlpp_test(database_test)
+    add_sqlpp_test(row_view_test)
+    add_sqlpp_test(statement_test)
 endif()
