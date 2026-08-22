@@ -34,7 +34,7 @@ static_assert(sqlpp::readable<bool>);
 static_assert(sqlpp::readable<std::string>);
 static_assert(sqlpp::readable<sqlpp::Blob>);
 static_assert(!sqlpp::readable<std::string_view>);
-static_assert(!sqlpp::readable<std::uint64_t>);
+static_assert(sqlpp::readable<std::uint64_t>);
 
 static_assert(sqlpp::bindable<std::optional<std::int64_t>>);
 static_assert(sqlpp::readable<std::optional<std::int64_t>>);
@@ -42,6 +42,11 @@ static_assert(sqlpp::bindable<std::optional<std::string>>);
 static_assert(sqlpp::readable<std::optional<std::string>>);
 static_assert(sqlpp::bindable<std::optional<sqlpp::Blob>>);
 static_assert(sqlpp::readable<std::optional<sqlpp::Blob>>);
+
+static_assert(sqlpp::readable<short>);
+static_assert(sqlpp::readable<int>);
+static_assert(sqlpp::readable<long>);
+static_assert(sqlpp::readable<long long>);
 
 } // namespace
 

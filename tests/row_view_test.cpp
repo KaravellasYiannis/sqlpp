@@ -125,6 +125,46 @@ void test_execute_and_read_optional_values()
         !SQLPP_REQUIRE(second.get<std::optional<std::string>>(1)).has_value());
 }
 
+void test_signed_integer_range_checks()
+{
+    auto database = sqlpp_test::open_memory_database();
+    auto statement = SQLPP_REQUIRE(database.prepare(
+        "SELECT 32767, 32768, -32769"));
+
+    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
+    auto row = SQLPP_REQUIRE(statement.current_row());
+
+    SQLPP_CHECK(
+        SQLPP_REQUIRE(row.get<std::int16_t>(0)) == 32767);
+
+    auto positive_overflow = row.get<std::int16_t>(1);
+    SQLPP_CHECK(!positive_overflow);
+    SQLPP_CHECK(
+        positive_overflow.error().code == SQLITE_MISMATCH);
+
+    auto negative_overflow = row.get<std::int16_t>(2);
+    SQLPP_CHECK(!negative_overflow);
+    SQLPP_CHECK(
+        negative_overflow.error().code == SQLITE_MISMATCH);
+}
+
+void test_floating_point_range_checks()
+{
+    auto database = sqlpp_test::open_memory_database();
+    auto statement = SQLPP_REQUIRE(database.prepare(
+        "SELECT 3.5, 1e100"));
+
+    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
+    auto row = SQLPP_REQUIRE(statement.current_row());
+
+    SQLPP_CHECK(
+        SQLPP_REQUIRE(row.get<float>(0)) == 3.5F);
+
+    auto overflow = row.get<float>(1);
+    SQLPP_CHECK(!overflow);
+    SQLPP_CHECK(overflow.error().code == SQLITE_MISMATCH);
+}
+
 } // namespace
 
 int main()
@@ -133,4 +173,6 @@ int main()
     test_optional_values();
     test_blob_and_empty_blob();
     test_execute_and_read_optional_values();
+    test_signed_integer_range_checks();
+    test_floating_point_range_checks();
 }

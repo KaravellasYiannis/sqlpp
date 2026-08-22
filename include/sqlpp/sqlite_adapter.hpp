@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cmath>
 #include <expected>
+#include <format>
 #include <sqlite3.h>
 
 #include <concepts>
@@ -13,6 +15,28 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+
+namespace
+{
+/** @brief get the typename as text form */
+template <typename T>
+constexpr std::string_view
+type_name()
+{
+    if constexpr (std::same_as<T, char>)                    return "char";
+    else if constexpr (std::same_as<T, signed char>)        return "signed char";
+    else if constexpr (std::same_as<T, unsigned char>)      return "unsigned char";
+    else if constexpr (std::same_as<T, short>)              return "short";
+    else if constexpr (std::same_as<T, unsigned short>)     return "unsigned short";
+    else if constexpr (std::same_as<T, int>)                return "int";
+    else if constexpr (std::same_as<T, unsigned int>)       return "unsigned int";
+    else if constexpr (std::same_as<T, long>)               return "long";
+    else if constexpr (std::same_as<T, unsigned long>)      return "unsigned long";
+    else if constexpr (std::same_as<T, long long>)          return "long long";
+    else if constexpr (std::same_as<T, unsigned long long>) return "unsigned long long";
+    else                                                    return "unknown integer type";
+}
+} // namespace
 
 namespace sqlpp
 {
@@ -79,49 +103,67 @@ struct sqlite_adapter<std::nullptr_t>
     }
 };
 
-template<>
-struct sqlite_adapter<std::int64_t>
+template<std::integral T>
+requires (!std::same_as<T, bool>)
+struct sqlite_adapter<T>
 {
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::int64_t value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, T value)
     {
-        return sqlite_result(sqlite3_bind_int64(statement, index, value));
-    }
-
-    static AdapterResult<std::int64_t> read(sqlite3_stmt* statement, int column) noexcept
-    {
-        return sqlite3_column_int64(statement, column);
-    }
-};
-
-template<>
-struct sqlite_adapter<std::uint64_t>
-{
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::uint64_t value) noexcept
-    {
-        constexpr auto maximum = static_cast<std::uint64_t>(
-            std::numeric_limits<std::int64_t>::max());
-        if (value > maximum)
+        if (!std::in_range<std::int64_t>(value))
         {
             return std::unexpected(AdapterError::conversion_failure(
                 SQLITE_TOOBIG,
-                "Unsigned integer exceeds the  SQLite integer range"));
+                std::format("Value is outside the SQLite integer range of {}",
+                            type_name<T>())));
         }
 
-        return sqlite_result(sqlite3_bind_int64(statement, index, static_cast<std::int64_t>(value)));
+        return sqlite_result(sqlite3_bind_int64(
+            statement, index, static_cast<std::int64_t>(value)));
+    }
+
+    static AdapterResult<T> read(sqlite3_stmt* statement, int column)
+    {
+        const std::int64_t value = sqlite3_column_int64(statement, column);
+
+        if (!std::in_range<T>(value))
+        {
+            return std::unexpected(AdapterError::conversion_failure(
+                SQLITE_MISMATCH,
+                std::format("Sqlite integer is outside the range of {}",
+                            type_name<T>())));
+        }
+
+        return static_cast<T>(value);
     }
 };
 
-template<>
-struct sqlite_adapter<double>
+template <std::floating_point T>
+struct sqlite_adapter<T>
 {
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, double value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, T value) noexcept
     {
-        return sqlite_result(sqlite3_bind_double(statement, index, value));
+        return sqlite_result(sqlite3_bind_double(statement, index, static_cast<double>(value)));
     }
 
-    static AdapterResult<double> read(sqlite3_stmt* statement, int column) noexcept
+    static AdapterResult<T> read(sqlite3_stmt* statement, int column)
     {
-        return sqlite3_column_double(statement, column);
+        const double value = sqlite3_column_double(statement, column);
+        if (std::isfinite(value))
+        {
+            const auto extended = static_cast<long double>(value);
+            const auto minimun = static_cast<long double>(std::numeric_limits<T>::lowest());
+            const auto maximum = static_cast<long double>(std::numeric_limits<T>::max());
+
+            if (extended < minimun || extended > maximum)
+            {
+                return std::unexpected(AdapterError::conversion_failure(
+                    SQLITE_MISMATCH,
+                    std::format("SQLite real is outside the target floating-point range: {}",
+                                type_name<T>())));
+            }
+        }
+
+        return static_cast<T>(value);
     }
 };
 
