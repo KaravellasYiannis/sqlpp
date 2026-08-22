@@ -1,5 +1,6 @@
 #pragma once
 
+#include <expected>
 #include <sqlite3.h>
 
 #include <concepts>
@@ -16,6 +17,50 @@
 namespace sqlpp
 {
 
+/** @brief enum for error source identification */
+enum class AdapterErrorSource
+{
+    sqlite,
+    conversion,
+};
+
+/** @brief Adapter Error representation */
+struct AdapterError
+{
+    AdapterErrorSource source{};
+    int code{};
+    std::string message{};
+
+    static AdapterError sqlite_failure(int code)
+    {
+        return {
+            .source = AdapterErrorSource::sqlite,
+            .code = code,
+            .message = {},
+        };
+    }
+    static AdapterError conversion_failure(int code, std::string message)
+    {
+        return {
+            .source = AdapterErrorSource::conversion,
+            .code = code,
+            .message = std::move(message),
+        };
+    }
+};
+
+template <typename T>
+using AdapterResult = std::expected<T, AdapterError>;
+
+inline AdapterResult<void> sqlite_result(int code) noexcept
+{
+    if (code == SQLITE_OK)
+        return {};
+
+    return std::unexpected(
+        AdapterError::sqlite_failure(code));
+}
+
 /**
  * @brief Customization point for binding and reading C++ values.
  *
@@ -28,21 +73,21 @@ struct sqlite_adapter;
 template<>
 struct sqlite_adapter<std::nullptr_t>
 {
-    static int bind(sqlite3_stmt* statement, int index, std::nullptr_t) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullptr_t) noexcept
     {
-        return sqlite3_bind_null(statement, index);
+        return sqlite_result(sqlite3_bind_null(statement, index));
     }
 };
 
 template<>
 struct sqlite_adapter<std::int64_t>
 {
-    static int bind(sqlite3_stmt* statement, int index, std::int64_t value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::int64_t value) noexcept
     {
-        return sqlite3_bind_int64(statement, index, value);
+        return sqlite_result(sqlite3_bind_int64(statement, index, value));
     }
 
-    static std::int64_t read(sqlite3_stmt* statement, int column) noexcept
+    static AdapterResult<std::int64_t> read(sqlite3_stmt* statement, int column) noexcept
     {
         return sqlite3_column_int64(statement, column);
     }
@@ -51,28 +96,30 @@ struct sqlite_adapter<std::int64_t>
 template<>
 struct sqlite_adapter<std::uint64_t>
 {
-    static int bind(sqlite3_stmt* statement, int index, std::uint64_t value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::uint64_t value) noexcept
     {
         constexpr auto maximum = static_cast<std::uint64_t>(
             std::numeric_limits<std::int64_t>::max());
         if (value > maximum)
         {
-            return SQLITE_TOOBIG;
+            return std::unexpected(AdapterError::conversion_failure(
+                SQLITE_TOOBIG,
+                "Unsigned integer exceeds the  SQLite integer range"));
         }
 
-        return sqlite3_bind_int64(statement, index, static_cast<std::int64_t>(value));
+        return sqlite_result(sqlite3_bind_int64(statement, index, static_cast<std::int64_t>(value)));
     }
 };
 
 template<>
 struct sqlite_adapter<double>
 {
-    static int bind(sqlite3_stmt* statement, int index, double value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, double value) noexcept
     {
-        return sqlite3_bind_double(statement, index, value);
+        return sqlite_result(sqlite3_bind_double(statement, index, value));
     }
 
-    static double read(sqlite3_stmt* statement, int column) noexcept
+    static AdapterResult<double> read(sqlite3_stmt* statement, int column) noexcept
     {
         return sqlite3_column_double(statement, column);
     }
@@ -81,29 +128,25 @@ struct sqlite_adapter<double>
 template<>
 struct sqlite_adapter<std::string_view>
 {
-    static int bind(sqlite3_stmt* statement, int index, std::string_view value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::string_view value)
     {
         const char* data = value.empty() ? "" : value.data();
 
-        return sqlite3_bind_text64(
-            statement,
-            index,
-            data,
-            static_cast<sqlite3_uint64>(value.size()),
-            SQLITE_TRANSIENT,
-            SQLITE_UTF8);
+        return sqlite_result(sqlite3_bind_text64(
+            statement, index, data, static_cast<sqlite3_uint64>(value.size()),
+            SQLITE_TRANSIENT, SQLITE_UTF8));
     }
 };
 
 template<>
 struct sqlite_adapter<bool>
 {
-    static int bind(sqlite3_stmt* statement, int index, bool value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, bool value) noexcept
     {
-        return sqlite3_bind_int(statement, index, value ? 1 : 0);
+        return sqlite_result(sqlite3_bind_int(statement, index, value ? 1 : 0));
     }
 
-    static bool read(sqlite3_stmt* statement, int column) noexcept
+    static AdapterResult<bool> read(sqlite3_stmt* statement, int column) noexcept
     {
         return sqlite3_column_int(statement, column) != 0;
     }
@@ -112,16 +155,23 @@ struct sqlite_adapter<bool>
 template<>
 struct sqlite_adapter<std::string>
 {
-    static std::string read(sqlite3_stmt* statement, int column)
+    static AdapterResult<std::string> read(sqlite3_stmt* statement, int column)
     {
         const auto* text = sqlite3_column_text(statement, column);
         if (!text)
         {
-            return {};
+            sqlite3* database = sqlite3_db_handle(statement);
+
+            if (database && sqlite3_errcode(database) == SQLITE_NOMEM)
+            {
+                return std::unexpected(AdapterError::sqlite_failure(SQLITE_NOMEM));
+            }
+
+            return std::string{};
         }
 
         const int size = sqlite3_column_bytes(statement, column);
-        return {
+        return std::string{
             reinterpret_cast<const char*>(text),
             static_cast<std::size_t>(size),
         };
@@ -134,7 +184,7 @@ using Blob = std::vector<std::byte>;
 template<>
 struct sqlite_adapter<Blob>
 {
-    static int bind(sqlite3_stmt* statement, int index, const Blob& value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, const Blob& value) noexcept
     {
         // SQLite interprets a null pointer as SQL NULL regardless of size.
         static constexpr std::byte empty{};
@@ -143,26 +193,25 @@ struct sqlite_adapter<Blob>
             ? static_cast<const void*>(&empty)
             : static_cast<const void*>(value.data());
 
-        return sqlite3_bind_blob64(
-            statement,
-            index,
-            data,
-            static_cast<sqlite3_uint64>(value.size()),
-            SQLITE_TRANSIENT);
+        return sqlite_result(sqlite3_bind_blob64(
+            statement, index, data, static_cast<sqlite3_uint64>(value.size()),
+            SQLITE_TRANSIENT));
     }
 
-    static Blob read(sqlite3_stmt* statement, int column)
+    static AdapterResult<Blob> read(sqlite3_stmt* statement, int column)
     {
         const int size = sqlite3_column_bytes(statement, column);
         if (size == 0)
         {
-            return {};
+            return Blob{};
         }
 
         const void* data = sqlite3_column_blob(statement, column);
         if (!data)
         {
-            return {};
+            sqlite3* database = sqlite3_db_handle(statement);
+            const int code = database ? sqlite3_errcode(database) : SQLITE_NOMEM;
+            return std::unexpected(AdapterError::sqlite_failure(code));
         }
 
         const auto* first = static_cast<const std::byte*>(data);
@@ -224,7 +273,7 @@ concept bindable = requires(sqlite3_stmt* statement, int index, T&& value)
 {
     {
         sqlite_adapter<adapter_value_t<T>>::bind(statement, index, std::forward<T>(value))
-    } -> std::same_as<int>;
+    } -> std::same_as<AdapterResult<void>>;
 };
 
 template <typename T>
@@ -232,7 +281,7 @@ concept readable = requires(sqlite3_stmt* statement, int column)
 {
     {
         sqlite_adapter<std::remove_cvref_t<T>>::read(statement, column)
-    } -> std::same_as<std::remove_cvref_t<T>>;
+    } -> std::same_as<AdapterResult<std::remove_cvref_t<T>>>;
 };
 
 template <typename T>
@@ -244,12 +293,12 @@ inline constexpr bool is_optional_v<std::optional<T>> = true;
 template <typename T>
 struct sqlite_adapter<std::optional<T>>
 {
-    static int bind(sqlite3_stmt* statement, int index, const std::optional<T>& value)
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, const std::optional<T>& value)
     requires bindable<const T&>
     {
         if (!value)
         {
-            return sqlite3_bind_null(statement, index);
+            return sqlite_result(sqlite3_bind_null(statement, index));
         }
 
         using value_type = adapter_value_t<const T&>;
@@ -257,7 +306,7 @@ struct sqlite_adapter<std::optional<T>>
         return sqlite_adapter<value_type>::bind(statement, index, *value);
     }
 
-    static std::optional<T> read(sqlite3_stmt* statement, int column)
+    static AdapterResult<std::optional<T>> read(sqlite3_stmt* statement, int column)
     requires readable<T>
     {
         if (sqlite3_column_type(statement, column) == SQLITE_NULL)
@@ -271,9 +320,9 @@ struct sqlite_adapter<std::optional<T>>
 template<>
 struct sqlite_adapter<std::nullopt_t>
 {
-    static int bind(sqlite3_stmt* statement, int index, std::nullopt_t) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullopt_t) noexcept
     {
-        return sqlite3_bind_null(statement, index);
+        return sqlite_result(sqlite3_bind_null(statement, index));
     }
 };
 

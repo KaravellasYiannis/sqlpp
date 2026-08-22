@@ -165,4 +165,23 @@ Statement::current_row() const
     return RowView{statement_};
 }
 
+Error
+Statement::make_adapter_error(AdapterError error, std::string_view operation) const
+{
+    if (error.source == AdapterErrorSource::sqlite)
+    {
+        return make_error(error.code, operation);
+    }
+
+    const char* sql = statement_ ? sqlite3_sql(statement_) : nullptr;
+
+    return {
+        .code = error.code,
+        .extended_code = error.code,
+        .message = std::move(error.message),
+        .operation = std::string{operation},
+        .sql = sql ? sql : "",
+    };
+}
+
 } // namespace sqlpp

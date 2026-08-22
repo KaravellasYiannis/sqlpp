@@ -6,19 +6,9 @@
 #include <sqlite3.h>
 
 #include <string>
-#include <utility>
 
-namespace sqlpp
-{
+namespace sqlpp {
 
-/**
- * @brief Non-owning access to the current row of a prepared statement.
- *
- * A view is valid only until its statement is stepped, reset, moved from,
- * move-assigned, or destroyed. Using an invalidated view is a precondition
- * violation. Values returned by get<T>() are owned unless their adapter
- * explicitly documents otherwise.
- */
 class RowView
 {
 public:
@@ -38,7 +28,7 @@ public:
         {
             return std::unexpected(make_error(
                 SQLITE_RANGE,
-                "Column index "
+                "Column index: "
                     + std::to_string(column)
                     + " is outside the valid range"));
         }
@@ -48,11 +38,17 @@ public:
         {
             return std::unexpected(make_error(
                 SQLITE_MISMATCH, "Cannot read SQL NULL into a "
-                                 "non-nullable C++ type. "
+                                 "non-nullable C++ type"
                                  "Use std::optional<T> for nullable columns."));
         }
 
-        return sqlite_adapter<std::remove_cvref_t<T>>::read(statement_, column);
+        auto result = sqlite_adapter<std::remove_cvref_t<T>>::read(statement_, column);
+        if (!result)
+        {
+            return std::unexpected(make_error(std::move(result.error()), column));
+        }
+
+        return std::move(*result);
     }
 
     template<typename T>
@@ -73,24 +69,56 @@ private:
     friend class Statement;
 
     explicit RowView(sqlite3_stmt* statement) noexcept
-        : statement_(statement) {}
+        : statement_(statement){}
+
 
     [[nodiscard]]
-    Error make_error(int code, std::string message) const
+    inline Error make_error(int code, std::string message) const
     {
         const char* sql = statement_ ? sqlite3_sql(statement_) : nullptr;
 
         return {
             .code = code,
             .extended_code = code,
-            .message = std::move(message),
+            .message = message,
+            .operation = "read",
+            .sql = sql ? sql : "",
+        };
+    }
+
+    [[nodiscard]]
+    inline Error make_error(AdapterError error, int column) const
+    {
+        const char* sql = statement_ ? sqlite3_sql(statement_) : nullptr;
+
+        if (error.source == AdapterErrorSource::sqlite)
+        {
+            sqlite3* database =
+                statement_ ? sqlite3_db_handle(statement_) : nullptr;
+
+            return {
+                .code = error.code,
+                .extended_code =
+                    database ? sqlite3_extended_errcode(database) : error.code,
+                .message = database ? sqlite3_errmsg(database)
+                                    : sqlite3_errstr(error.code),
+                .operation = "read",
+                .sql = sql ? sql : "",
+            };
+        }
+
+        return {
+            .code = error.code,
+            .extended_code = error.code,
+            .message = std::move(error.message) + " at column " +
+                       std::to_string(column),
             .operation = "read",
             .sql = sql ? sql : "",
         };
     }
 
     sqlite3_stmt* statement_{};
-
 };
+
 
 } // namespace sqlpp

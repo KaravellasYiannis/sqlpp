@@ -81,18 +81,15 @@ public:
     Result<void> bind(int index, T&& value)
     {
         using value_type = adapter_value_t<T>;
-        const int result = sqlite_adapter<value_type>::bind(
-            statement_, index, std::forward<T>(value));
+        auto result = sqlite_adapter<value_type>::bind(
+            statement_,
+            index,
+            std::forward<T>(value));
 
-        if (result != SQLITE_OK)
+        if (!result)
         {
-            Error error = make_error(result, "bind");
-            if (result == SQLITE_TOOBIG)
-            {
-                error.extended_code = SQLITE_TOOBIG;
-                error.message = "Value is too large for an SQLite INTEGER";
-            }
-            return std::unexpected(std::move(error));
+            return std::unexpected(
+                make_adapter_error(std::move(result.error()), "bind"));
         }
 
         return {};
@@ -326,6 +323,7 @@ private:
     }
 
     [[nodiscard]] Result<void> validate_parameter_count(std::size_t supplied) const;
+    [[nodiscard]] Error make_adapter_error(AdapterError error, std::string_view operation) const;
 
     sqlite3_stmt* statement_{};
 };
