@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <source_location>
 #include <string>
 
 namespace
@@ -137,10 +138,23 @@ void test_signed_integer_range_checks()
     SQLPP_CHECK(
         SQLPP_REQUIRE(row.get<std::int16_t>(0)) == 32767);
 
-    auto positive_overflow = row.get<std::int16_t>(1);
+    const auto location = std::source_location::current();
+    auto positive_overflow = row.get<std::int16_t>(
+        1, {.location = location});
     SQLPP_CHECK(!positive_overflow);
     SQLPP_CHECK(
         positive_overflow.error().code == SQLITE_MISMATCH);
+    SQLPP_CHECK(
+        positive_overflow.error().context.location.line() == location.line());
+    SQLPP_CHECK(positive_overflow.error().context.column == 1);
+    SQLPP_CHECK(
+        positive_overflow.error().message
+        == "SQLite integer value 32768 is outside the range of short");
+
+    const auto formatted = sqlpp::format_error(positive_overflow.error());
+    SQLPP_CHECK(formatted.contains("SQLPP read error"));
+    SQLPP_CHECK(formatted.contains("SQL: SELECT 32767, 32768, -32769"));
+    SQLPP_CHECK(formatted.contains("Column: 1"));
 
     auto negative_overflow = row.get<std::int16_t>(2);
     SQLPP_CHECK(!negative_overflow);

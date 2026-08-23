@@ -53,7 +53,7 @@ T require(
             << ": requirement failed: "
             << expression
             << ": "
-            << result.error().message
+            << sqlpp::format_error(result.error())
             << '\n';
 
         std::exit(EXIT_FAILURE);
@@ -66,7 +66,9 @@ inline sqlpp::Database open_memory_database(
     std::source_location location = std::source_location::current())
 {
     return require(
-        sqlpp::Database::open(":memory:"),
+        sqlpp::Database::open(
+            ":memory:",
+            {.location = location}),
         "Database::open(\":memory:\")",
         location);
 }

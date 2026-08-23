@@ -21,8 +21,15 @@ namespace
  * @return Error containing the available SQLite diagnostics.
  */
 Error
-sqlite_error(sqlite3* database, int code, std::string_view operation, std::string_view sql = {})
+sqlite_error(
+    sqlite3* database,
+    int code,
+    std::string_view operation,
+    ErrorContext context,
+    std::string_view sql = {})
 {
+    context.operation = operation;
+    context.sql = sql;
     return {
         .code = code,
         .extended_code = database
@@ -31,8 +38,7 @@ sqlite_error(sqlite3* database, int code, std::string_view operation, std::strin
         .message = database
             ? sqlite3_errmsg(database)
             : sqlite3_errstr(code),
-        .operation = std::string{operation},
-        .sql = std::string{sql}
+        .context = std::move(context),
     };
 }
 
@@ -64,7 +70,7 @@ Database::~Database()
 }
 
 Result<Database>
-Database::open(std::string_view path)
+Database::open(std::string_view path, ErrorContext context)
 {
     sqlite3* handle = nullptr;
     const std::string null_terminated_path{path};
@@ -76,7 +82,7 @@ Database::open(std::string_view path)
 
     if (result != SQLITE_OK)
     {
-        Error error = sqlite_error(handle, result, "open");
+        Error error = sqlite_error(handle, result, "open", std::move(context));
         if (handle)
         {
             sqlite3_close(handle);
@@ -88,38 +94,42 @@ Database::open(std::string_view path)
 }
 
 Result<void>
-Database::execute(std::string_view sql)
+Database::execute(std::string_view sql, ErrorContext context)
 {
-    auto statement = prepare(sql);
+    auto statement = prepare(sql, context);
     if (!statement)
     {
         return std::unexpected(std::move(statement.error()));
     }
 
-    auto bound = statement->bind_all();
+    auto bound = statement->bind_all(context);
     if (!bound)
     {
         return std::unexpected(std::move(bound.error()));
     }
 
-    return execute_prepared(*statement, sql);
+    return execute_prepared(*statement, sql, std::move(context));
 }
 
 Result<void>
-Database::execute_prepared(Statement& statement, std::string_view sql)
+Database::execute_prepared(
+    Statement& statement,
+    std::string_view sql,
+    ErrorContext context)
 {
+    context.operation = "execute";
+    context.sql = sql;
     if (sqlite3_column_count(statement.statement_) != 0)
     {
         return std::unexpected(Error{
             .code = SQLITE_MISUSE,
             .extended_code = SQLITE_MISUSE,
             .message = "execute() received a statement that produces rows",
-            .operation = "execute",
-            .sql = std::string{sql},
+            .context = std::move(context),
         });
     }
 
-    auto stepped = statement.step();
+    auto stepped = statement.step(context);
     if (!stepped)
     {
         return std::unexpected(std::move(stepped.error()));
@@ -131,8 +141,7 @@ Database::execute_prepared(Statement& statement, std::string_view sql)
             .code = SQLITE_MISUSE,
             .extended_code = SQLITE_MISUSE,
             .message = "execute() unexpectedly produced a row",
-            .operation = "execute",
-            .sql = std::string{sql},
+            .context = std::move(context),
         });
     }
 
@@ -140,16 +149,17 @@ Database::execute_prepared(Statement& statement, std::string_view sql)
 }
 
 Result<Statement>
-Database::prepare(std::string_view sql)
+Database::prepare(std::string_view sql, ErrorContext context)
 {
+    context.operation = "prepare";
+    context.sql = sql;
     if (sql.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
     {
         return std::unexpected(Error{
             .code = SQLITE_TOOBIG,
             .extended_code = SQLITE_TOOBIG,
             .message = "SQL text is too large to prepeare",
-            .operation = "prepare",
-            .sql = {},
+            .context = std::move(context),
         });
     }
 
@@ -166,7 +176,8 @@ Database::prepare(std::string_view sql)
 
     if (result != SQLITE_OK)
     {
-        return std::unexpected(sqlite_error(handle_, result, "prepare", sql));
+        return std::unexpected(
+            sqlite_error(handle_, result, "prepare", std::move(context), sql));
     }
 
     if (!statement)
@@ -175,8 +186,7 @@ Database::prepare(std::string_view sql)
             .code = SQLITE_MISUSE,
             .extended_code = SQLITE_MISUSE,
             .message = "SQL doesn't contain a statement",
-            .operation = "prepare",
-            .sql = std::string{sql},
+            .context = std::move(context),
         });
     }
 
@@ -193,7 +203,8 @@ Database::prepare(std::string_view sql)
 
     if (trailing_result != SQLITE_OK)
     {
-        Error error = sqlite_error(handle_, trailing_result, "prepare", sql);
+        Error error = sqlite_error(
+            handle_, trailing_result, "prepare", std::move(context), sql);
         sqlite3_finalize(statement);
         return std::unexpected(std::move(error));
     }
@@ -206,8 +217,7 @@ Database::prepare(std::string_view sql)
             .code = SQLITE_MISUSE,
             .extended_code = SQLITE_MISUSE,
             .message = "Expected exactly one SQL statement",
-            .operation = "prepare",
-            .sql = std::string{sql},
+            .context = std::move(context),
         });
     }
 

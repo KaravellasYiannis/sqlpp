@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <limits>
+#include <source_location>
 #include <string>
 #include <string_view>
 
@@ -97,9 +98,16 @@ void test_unsigned_integer_boundaries()
         == std::numeric_limits<std::int64_t>::max());
 
     SQLPP_CHECK(statement.reset());
-    auto overflow = statement.bind(1, maximum + 1);
+    const auto location = std::source_location::current();
+    auto overflow = statement.bind(
+        1, maximum + 1, {.location = location});
     SQLPP_CHECK(!overflow);
     SQLPP_CHECK(overflow.error().code == SQLITE_TOOBIG);
+    SQLPP_CHECK(
+        overflow.error().context.location.line() == location.line());
+    SQLPP_CHECK(overflow.error().context.parameter == 1);
+    SQLPP_CHECK(
+        overflow.error().message.contains(std::to_string(maximum + 1)));
 }
 
 void test_positional_execute_and_query()

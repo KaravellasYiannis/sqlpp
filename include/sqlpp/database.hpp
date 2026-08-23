@@ -47,7 +47,10 @@ public:
      * @return The owning database object, or details of the SQLite open error.
      */
     [[nodiscard]]
-    static Result<Database> open(std::string_view path);
+    static Result<Database> open(
+        std::string_view path,
+        ErrorContext context = {
+            .location = std::source_location::current()});
 
     /**
      * @brief Executes one SQL statement that has no parameters or result rows.
@@ -58,7 +61,10 @@ public:
      * @param sql SQL text to execute.
      * @return Success, or details of the SQLite execution error.
      */
-    [[nodiscard]] Result<void> execute(std::string_view sql);
+    [[nodiscard]] Result<void> execute(
+        std::string_view sql,
+        ErrorContext context = {
+            .location = std::source_location::current()});
 
     /**
      * @brief Compiles exactly one executable SQLite statement.
@@ -70,7 +76,10 @@ public:
      * @return An owning prepared statement, or details of the SQLite prepare
      * error.
      */
-    [[nodiscard]] Result<Statement> prepare(std::string_view sql);
+    [[nodiscard]] Result<Statement> prepare(
+        std::string_view sql,
+        ErrorContext context = {
+            .location = std::source_location::current()});
 
     /**
      * @brief Executes one statement with positional or named arguments.
@@ -91,19 +100,22 @@ public:
     requires(sizeof...(Args) > 0)
     [[nodiscard]] Result<void> execute(std::string_view sql, Args&&... args)
     {
-        auto statement = prepare(sql);
+        ErrorContext context{
+            .location = std::source_location::current(),
+        };
+        auto statement = prepare(sql, context);
         if (!statement)
         {
             return std::unexpected(statement.error());
         }
 
-        auto bound = statement->bind_all(std::forward<Args>(args)...);
+        auto bound = statement->bind_all(context, std::forward<Args>(args)...);
         if (!bound)
         {
             return std::unexpected(bound.error());
         }
 
-        return execute_prepared(*statement, sql);
+        return execute_prepared(*statement, sql, std::move(context));
     }
 
     /**
@@ -122,13 +134,16 @@ public:
     template <typename... Args>
     [[nodiscard]] Result<Statement> query(std::string_view sql, Args&&... args)
     {
-        auto statement = prepare(sql);
+        ErrorContext context{
+            .location = std::source_location::current(),
+        };
+        auto statement = prepare(sql, context);
         if (!statement)
         {
             return std::unexpected(statement.error());
         }
 
-        auto bound = statement->bind_all(std::forward<Args>(args)...);
+        auto bound = statement->bind_all(context, std::forward<Args>(args)...);
         if (!bound)
         {
             return std::unexpected(bound.error());
@@ -148,7 +163,8 @@ private:
     [[nodiscard]]
     Result<void> execute_prepared(
         Statement& statement,
-        std::string_view sql);
+        std::string_view sql,
+        ErrorContext context);
 
     /**
      * @brief Takes ownership of an existing SQLite connection handle.

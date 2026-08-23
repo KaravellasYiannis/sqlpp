@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sqlpp/error.hpp"
 #include <cmath>
 #include <expected>
 #include <format>
@@ -15,28 +16,6 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-
-namespace
-{
-/** @brief get the typename as text form */
-template <typename T>
-constexpr std::string_view
-type_name()
-{
-    if constexpr (std::same_as<T, char>)                    return "char";
-    else if constexpr (std::same_as<T, signed char>)        return "signed char";
-    else if constexpr (std::same_as<T, unsigned char>)      return "unsigned char";
-    else if constexpr (std::same_as<T, short>)              return "short";
-    else if constexpr (std::same_as<T, unsigned short>)     return "unsigned short";
-    else if constexpr (std::same_as<T, int>)                return "int";
-    else if constexpr (std::same_as<T, unsigned int>)       return "unsigned int";
-    else if constexpr (std::same_as<T, long>)               return "long";
-    else if constexpr (std::same_as<T, unsigned long>)      return "unsigned long";
-    else if constexpr (std::same_as<T, long long>)          return "long long";
-    else if constexpr (std::same_as<T, unsigned long long>) return "unsigned long long";
-    else                                                    return "unknown integer type";
-}
-} // namespace
 
 namespace sqlpp
 {
@@ -113,8 +92,9 @@ struct sqlite_adapter<T>
         {
             return std::unexpected(AdapterError::conversion_failure(
                 SQLITE_TOOBIG,
-                std::format("Value is outside the SQLite integer range of {}",
-                            type_name<T>())));
+                std::format(
+                    "C++ integer value {} is outside the SQLite integer range",
+                    value)));
         }
 
         return sqlite_result(sqlite3_bind_int64(
@@ -129,8 +109,10 @@ struct sqlite_adapter<T>
         {
             return std::unexpected(AdapterError::conversion_failure(
                 SQLITE_MISMATCH,
-                std::format("Sqlite integer is outside the range of {}",
-                            type_name<T>())));
+                std::format(
+                    "SQLite integer value {} is outside the range of {}",
+                    value,
+                    sqlpp::utils::type_name<T>())));
         }
 
         return static_cast<T>(value);
@@ -159,7 +141,7 @@ struct sqlite_adapter<T>
                 return std::unexpected(AdapterError::conversion_failure(
                     SQLITE_MISMATCH,
                     std::format("SQLite real is outside the target floating-point range: {}",
-                                type_name<T>())));
+                                sqlpp::utils::type_name<T>())));
             }
         }
 

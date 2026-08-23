@@ -8,6 +8,7 @@ find_package(SQLite3 REQUIRED)
 
 add_library(sqlpp
     src/database.cpp
+    src/error.cpp
     src/statement.cpp
 )
 
@@ -36,9 +37,31 @@ if(BUILD_TESTING)
         add_test(NAME ${test_name} COMMAND ${test_name})
     endfunction()
 
+    function(add_sqlpp_runtime_diagnostic scenario_name)
+        set(target_name diagnostic_${scenario_name})
+
+        add_executable(${target_name} EXCLUDE_FROM_ALL diagnostics/runtime/${scenario_name}.cpp)
+        target_link_libraries(${target_name} PRIVATE sqlpp sqlpp_warnings)
+        add_custom_target(
+            run_${target_name}
+            COMMAND $<TARGET_FILE:${target_name}>
+            DEPENDS ${target_name}
+            USES_TERMINAL
+        )
+    endfunction()
+
+    function(add_sqlpp_compile_diagnostic scenario_name)
+        set(target_name diagnostic_${scenario_name})
+        add_executable(${target_name} EXCLUDE_FROM_ALL diagnostics/compile_fail/${scenario_name}.cpp)
+        target_link_libraries(${target_name} PRIVATE sqlpp sqlpp_warnings)
+    endfunction()
+
     add_sqlpp_test(adapter_test)
     add_sqlpp_test(binding_test)
     add_sqlpp_test(database_test)
     add_sqlpp_test(row_view_test)
     add_sqlpp_test(statement_test)
+
+    add_sqlpp_runtime_diagnostic(integral_read_overflow)
+    add_sqlpp_compile_diagnostic(unsupported_row_type)
 endif()

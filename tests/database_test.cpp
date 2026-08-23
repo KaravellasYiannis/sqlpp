@@ -47,7 +47,7 @@ void test_execute_reports_sql_errors()
     SQLPP_CHECK(!invalid);
     SQLPP_CHECK(invalid.error().code != SQLITE_OK);
     SQLPP_CHECK(!invalid.error().message.empty());
-    SQLPP_CHECK(invalid.error().operation == "prepare");
+    SQLPP_CHECK(invalid.error().context.operation == "prepare");
 }
 
 void test_execute_requires_all_parameters()
@@ -58,7 +58,7 @@ void test_execute_requires_all_parameters()
 
     SQLPP_CHECK(!result);
     SQLPP_CHECK(result.error().code == SQLITE_RANGE);
-    SQLPP_CHECK(result.error().operation == "bind");
+    SQLPP_CHECK(result.error().context.operation == "bind");
 }
 
 void test_execute_rejects_rows_before_stepping()
@@ -72,7 +72,7 @@ void test_execute_rejects_rows_before_stepping()
 
     SQLPP_CHECK(!returning);
     SQLPP_CHECK(returning.error().code == SQLITE_MISUSE);
-    SQLPP_CHECK(returning.error().operation == "execute");
+    SQLPP_CHECK(returning.error().context.operation == "execute");
 
     auto count_query = SQLPP_REQUIRE(database.query("SELECT COUNT(*) FROM users"));
     SQLPP_CHECK(SQLPP_REQUIRE(count_query.step()));
