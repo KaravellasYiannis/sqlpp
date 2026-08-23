@@ -12,6 +12,22 @@
 namespace sqlpp
 {
 
+/** @brief SQL text paired with the source location of the calling expression. */
+struct Sql
+{
+    std::string_view text;
+    std::source_location location;
+
+    template<typename T>
+    requires std::constructible_from<std::string_view, T&&>
+    Sql(
+        T&& value,
+        std::source_location source = std::source_location::current())
+        : text(std::forward<T>(value)), location(source)
+    {
+    }
+};
+
 /** @brief Unique owner of an SQLite database connection. */
 class Database
 {
@@ -98,12 +114,10 @@ public:
      */
     template <typename... Args>
     requires(sizeof...(Args) > 0)
-    [[nodiscard]] Result<void> execute(std::string_view sql, Args&&... args)
+    [[nodiscard]] Result<void> execute(Sql sql, Args&&... args)
     {
-        ErrorContext context{
-            .location = std::source_location::current(),
-        };
-        auto statement = prepare(sql, context);
+        ErrorContext context{ .location = sql.location };
+        auto statement = prepare(sql.text, context);
         if (!statement)
         {
             return std::unexpected(statement.error());
@@ -115,7 +129,7 @@ public:
             return std::unexpected(bound.error());
         }
 
-        return execute_prepared(*statement, sql, std::move(context));
+        return execute_prepared(*statement, sql.text, std::move(context));
     }
 
     /**
@@ -132,12 +146,10 @@ public:
      * @return The prepared statement, or details of a prepare or bind error.
      */
     template <typename... Args>
-    [[nodiscard]] Result<Statement> query(std::string_view sql, Args&&... args)
+    [[nodiscard]] Result<Statement> query(Sql sql, Args&&... args)
     {
-        ErrorContext context{
-            .location = std::source_location::current(),
-        };
-        auto statement = prepare(sql, context);
+        ErrorContext context{.location = sql.location};
+        auto statement = prepare(sql.text, context);
         if (!statement)
         {
             return std::unexpected(statement.error());

@@ -66,8 +66,9 @@ TEST(BindingTest, RejectsUnknownNamedParameter)
 
     auto result = statement.bind("missing", 1);
     ASSERT_FALSE(result);
-    EXPECT_EQ(result.error().code, SQLITE_RANGE);
-    EXPECT_EQ(result.error().message, "Unknown SQL parameter: :missing");
+    EXPECT_EQ(result.error().kind, sqlpp::ErrorKind::unknown_parameter);
+    EXPECT_FALSE(result.error().sqlite_code);
+    EXPECT_EQ(result.error().message, "Unknown SQL parameter ':missing'");
 }
 
 // Verifies that supported text views are copied and empty text remains SQL TEXT.
@@ -121,7 +122,8 @@ TEST(BindingTest, ChecksUnsignedIntegerBoundaries)
     const auto location = std::source_location::current();
     auto overflow = statement.bind(1, maximum + 1, {.location = location});
     ASSERT_FALSE(overflow);
-    EXPECT_EQ(overflow.error().code, SQLITE_TOOBIG);
+    EXPECT_EQ(overflow.error().kind, sqlpp::ErrorKind::adapter_conversion);
+    EXPECT_FALSE(overflow.error().sqlite_code);
     EXPECT_EQ(overflow.error().context.location.line(), location.line());
     EXPECT_EQ(overflow.error().context.parameter, 1);
     EXPECT_TRUE(overflow.error().message.contains(std::to_string(maximum + 1)));
@@ -156,13 +158,16 @@ TEST(BindingTest, ValidatesArgumentCount)
 
     auto too_few = database.query("SELECT ?, ?", 1);
     ASSERT_FALSE(too_few);
-    EXPECT_EQ(too_few.error().code, SQLITE_RANGE);
+    EXPECT_EQ(too_few.error().kind,
+              sqlpp::ErrorKind::parameter_count_mismatch);
+    EXPECT_FALSE(too_few.error().sqlite_code);
     EXPECT_EQ(too_few.error().message,
-              "Expected 2 SQL parameter(s), received 1");
+              "Expected 2 SQL parameters, but received 1");
 
     auto too_many = database.query("SELECT ?", 1, 2);
     ASSERT_FALSE(too_many);
-    EXPECT_EQ(too_many.error().code, SQLITE_RANGE);
+    EXPECT_EQ(too_many.error().kind,
+              sqlpp::ErrorKind::parameter_count_mismatch);
 }
 
 } // namespace

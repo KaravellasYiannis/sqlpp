@@ -22,7 +22,7 @@ TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 
     auto before_step = statement.current_row();
     ASSERT_FALSE(before_step);
-    EXPECT_EQ(before_step.error().code, SQLITE_MISUSE);
+    EXPECT_EQ(before_step.error().kind, sqlpp::ErrorKind::no_current_row);
 
     ASSERT_SQLPP_OK(has_row, statement.step());
     ASSERT_TRUE(has_row);
@@ -39,11 +39,12 @@ TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 
     auto null_text = row.get<std::string>(4);
     ASSERT_FALSE(null_text);
-    EXPECT_EQ(null_text.error().code, SQLITE_MISMATCH);
+    EXPECT_EQ(null_text.error().kind, sqlpp::ErrorKind::unexpected_null);
 
     auto invalid_column = row.get<std::int64_t>(5);
     ASSERT_FALSE(invalid_column);
-    EXPECT_EQ(invalid_column.error().code, SQLITE_RANGE);
+    EXPECT_EQ(invalid_column.error().kind,
+              sqlpp::ErrorKind::column_out_of_range);
 
     ASSERT_SQLPP_OK(completed, statement.step());
     EXPECT_FALSE(completed);
@@ -51,7 +52,7 @@ TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 
     auto unavailable = row.get<std::string>(3);
     ASSERT_FALSE(unavailable);
-    EXPECT_EQ(unavailable.error().code, SQLITE_MISUSE);
+    EXPECT_EQ(unavailable.error().kind, sqlpp::ErrorKind::no_current_row);
 }
 
 // Verifies that optional values map bidirectionally between C++ and SQL NULL.
@@ -155,24 +156,28 @@ TEST(RowViewTest, ChecksSignedIntegerRanges)
     EXPECT_EQ(maximum, 32767);
 
     const auto location = std::source_location::current();
-    auto positive_overflow = row.get<std::int16_t>(
-        1, {.location = location});
+    auto positive_overflow = row.get<std::int16_t>( 1, location);
     ASSERT_FALSE(positive_overflow);
-    EXPECT_EQ(positive_overflow.error().code, SQLITE_MISMATCH);
+    EXPECT_EQ(positive_overflow.error().kind,
+              sqlpp::ErrorKind::adapter_conversion);
+    EXPECT_FALSE(positive_overflow.error().sqlite_code);
     EXPECT_EQ(positive_overflow.error().context.location.line(),
               location.line());
     EXPECT_EQ(positive_overflow.error().context.column, 1);
     EXPECT_EQ(positive_overflow.error().message,
-              "SQLite integer value 32768 is outside the range of short");
+              "Integer value 32768 cannot be represented as short");
 
     const auto formatted = sqlpp::format_error(positive_overflow.error());
-    EXPECT_TRUE(formatted.contains("SQLPP read error"));
+    EXPECT_TRUE(formatted.contains("sqlpp: read failed"));
+    EXPECT_TRUE(formatted.contains("Kind: adapter conversion"));
+    EXPECT_FALSE(formatted.contains("SQLite code:"));
     EXPECT_TRUE(formatted.contains("SQL: SELECT 32767, 32768, -32769"));
     EXPECT_TRUE(formatted.contains("Column: 1"));
 
     auto negative_overflow = row.get<std::int16_t>(2);
     ASSERT_FALSE(negative_overflow);
-    EXPECT_EQ(negative_overflow.error().code, SQLITE_MISMATCH);
+    EXPECT_EQ(negative_overflow.error().kind,
+              sqlpp::ErrorKind::adapter_conversion);
 }
 
 // Verifies checked floating-point narrowing instead of silent overflow.
@@ -190,7 +195,9 @@ TEST(RowViewTest, ChecksFloatingPointRanges)
 
     auto overflow = row.get<float>(1);
     ASSERT_FALSE(overflow);
-    EXPECT_EQ(overflow.error().code, SQLITE_MISMATCH);
+    EXPECT_EQ(overflow.error().kind, sqlpp::ErrorKind::adapter_conversion);
+    EXPECT_TRUE(overflow.error().message.contains("float"));
+    EXPECT_FALSE(overflow.error().message.contains("unknown"));
 }
 
 } // namespace

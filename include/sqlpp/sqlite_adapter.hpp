@@ -20,33 +20,33 @@
 namespace sqlpp
 {
 
-/** @brief enum for error source identification */
-enum class AdapterErrorSource
+/** @brief Identifies the kind of failure returned by an adapter. */
+enum class AdapterErrorKind
 {
-    sqlite,
-    conversion,
+    sqlite_failure,
+    conversion_failure,
 };
 
 /** @brief Adapter Error representation */
 struct AdapterError
 {
-    AdapterErrorSource source{};
-    int code{};
+    AdapterErrorKind kind{};
+    std::optional<int> sqlite_code{};
     std::string message{};
 
     static AdapterError sqlite_failure(int code)
     {
         return {
-            .source = AdapterErrorSource::sqlite,
-            .code = code,
+            .kind = AdapterErrorKind::sqlite_failure,
+            .sqlite_code = code,
             .message = {},
         };
     }
-    static AdapterError conversion_failure(int code, std::string message)
+    static AdapterError conversion_failure(std::string message)
     {
         return {
-            .source = AdapterErrorSource::conversion,
-            .code = code,
+            .kind = AdapterErrorKind::conversion_failure,
+            .sqlite_code = std::nullopt,
             .message = std::move(message),
         };
     }
@@ -91,9 +91,8 @@ struct sqlite_adapter<T>
         if (!std::in_range<std::int64_t>(value))
         {
             return std::unexpected(AdapterError::conversion_failure(
-                SQLITE_TOOBIG,
                 std::format(
-                    "C++ integer value {} is outside the SQLite integer range",
+                    "Integer value {} cannot be represented as SQLite INTEGER",
                     value)));
         }
 
@@ -108,9 +107,8 @@ struct sqlite_adapter<T>
         if (!std::in_range<T>(value))
         {
             return std::unexpected(AdapterError::conversion_failure(
-                SQLITE_MISMATCH,
                 std::format(
-                    "SQLite integer value {} is outside the range of {}",
+                    "Integer value {} cannot be represented as {}",
                     value,
                     sqlpp::utils::type_name<T>())));
         }
@@ -133,15 +131,16 @@ struct sqlite_adapter<T>
         if (std::isfinite(value))
         {
             const auto extended = static_cast<long double>(value);
-            const auto minimun = static_cast<long double>(std::numeric_limits<T>::lowest());
+            const auto minimum = static_cast<long double>(std::numeric_limits<T>::lowest());
             const auto maximum = static_cast<long double>(std::numeric_limits<T>::max());
 
-            if (extended < minimun || extended > maximum)
+            if (extended < minimum || extended > maximum)
             {
                 return std::unexpected(AdapterError::conversion_failure(
-                    SQLITE_MISMATCH,
-                    std::format("SQLite real is outside the target floating-point range: {}",
-                                sqlpp::utils::type_name<T>())));
+                    std::format(
+                        "Floating-point value {} cannot be represented as {}",
+                        value,
+                        sqlpp::utils::type_name<T>())));
             }
         }
 

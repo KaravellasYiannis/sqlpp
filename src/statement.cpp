@@ -35,7 +35,7 @@ Statement::~Statement()
 Error
 Statement::make_error(
     int code,
-    std::string_view operation,
+    Operation operation,
     ErrorContext context) const
 {
     sqlite3* database = sqlite3_db_handle(statement_);
@@ -44,10 +44,8 @@ Statement::make_error(
     context.sql = sql ? sql : "";
 
     return {
-        .code = code,
-        .extended_code = database
-            ? sqlite3_extended_errcode(database)
-            : code,
+        .kind = ErrorKind::sqlite_failure,
+        .sqlite_code = code,
         .message = database
             ? sqlite3_errmsg(database)
             : sqlite3_errstr(code),
@@ -73,7 +71,8 @@ Statement::step(ErrorContext context)
     {
         return false;
     }
-    return std::unexpected(make_error(result, "step", std::move(context)));
+    return std::unexpected(
+        make_error(result, Operation::step, std::move(context)));
 }
 
 Result<void>
@@ -83,7 +82,7 @@ Statement::reset(ErrorContext context)
     if (reset_result != SQLITE_OK)
     {
         return std::unexpected(
-            make_error(reset_result, "reset", std::move(context)));
+            make_error(reset_result, Operation::reset, std::move(context)));
     }
 
     return {};
@@ -96,7 +95,8 @@ Statement::clear_bindings(ErrorContext context)
     if (clear_result != SQLITE_OK)
     {
         return std::unexpected(
-            make_error(clear_result, "clear bindings", std::move(context)));
+            make_error(
+                clear_result, Operation::clear_bindings, std::move(context)));
     }
 
     return {};
@@ -123,12 +123,12 @@ Statement::parameter_index(
     if (index == 0)
     {
         const char* sql = sqlite3_sql(statement_);
-        context.operation = "bind";
+        context.operation = Operation::bind;
         context.sql = sql ? sql : "";
         return std::unexpected(Error{
-            .code = SQLITE_RANGE,
-            .extended_code = SQLITE_RANGE,
-            .message = "Unknown SQL parameter: " + parameter,
+            .kind = ErrorKind::unknown_parameter,
+            .sqlite_code = std::nullopt,
+            .message = "Unknown SQL parameter '" + parameter + "'",
             .context = std::move(context),
         });
     }
@@ -147,14 +147,15 @@ Statement::validate_parameter_count(
     }
 
     const char* sql = sqlite3_sql(statement_);
-    context.operation = "bind";
+    context.operation = Operation::bind;
     context.sql = sql ? sql : "";
 
     return std::unexpected(Error{
-        .code = SQLITE_RANGE,
-        .extended_code = SQLITE_RANGE,
-        .message = "Expected " + std::to_string(expected) +
-                   " SQL parameter(s), received " + std::to_string(supplied),
+        .kind = ErrorKind::parameter_count_mismatch,
+        .sqlite_code = std::nullopt,
+        .message = "Expected " + std::to_string(expected) + " SQL " +
+                   (expected == 1 ? "parameter" : "parameters") +
+                   ", but received " + std::to_string(supplied),
         .context = std::move(context),
     });
 }
@@ -165,12 +166,13 @@ Statement::current_row(ErrorContext context) const
     if (sqlite3_data_count(statement_) == 0)
     {
         const char* sql = sqlite3_sql(statement_);
-        context.operation = "read";
+        context.operation = Operation::read;
         context.sql = sql ? sql : "";
         return std::unexpected(Error{
-            .code = SQLITE_MISUSE,
-            .extended_code = SQLITE_MISUSE,
-            .message = "No current row is available",
+            .kind = ErrorKind::no_current_row,
+            .sqlite_code = std::nullopt,
+            .message = "No current row is available; call step() and check "
+                       "that it returned true",
             .context = std::move(context),
         });
     }
@@ -181,14 +183,17 @@ Statement::current_row(ErrorContext context) const
 Error
 Statement::make_adapter_error(
     AdapterError error,
-    std::string_view operation,
+    Operation operation,
     int parameter,
     ErrorContext context) const
 {
     context.parameter = parameter;
-    if (error.source == AdapterErrorSource::sqlite)
+    if (error.kind == AdapterErrorKind::sqlite_failure)
     {
-        return make_error(error.code, operation, std::move(context));
+        return make_error(
+            error.sqlite_code.value_or(SQLITE_ERROR),
+            operation,
+            std::move(context));
     }
 
     const char* sql = statement_ ? sqlite3_sql(statement_) : nullptr;
@@ -196,8 +201,8 @@ Statement::make_adapter_error(
     context.sql = sql ? sql : "";
 
     return {
-        .code = error.code,
-        .extended_code = error.code,
+        .kind = ErrorKind::adapter_conversion,
+        .sqlite_code = std::nullopt,
         .message = std::move(error.message),
         .context = std::move(context),
     };

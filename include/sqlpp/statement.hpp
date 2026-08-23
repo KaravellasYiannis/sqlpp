@@ -90,7 +90,7 @@ public:
         {
             return std::unexpected(
                 make_adapter_error(
-                    std::move(result.error()), "bind", index,
+                    std::move(result.error()), Operation::bind, index,
                     std::move(context)));
         }
 
@@ -111,12 +111,10 @@ public:
     {
         static_assert(
             bindable<T>,
-            "\n\n"
-            "\n------- SQLPP Compilation Error: -------\n"
-            "Unsupported SQL binding type. "
-            "Built-in bindable categories are null, bool, integral, "
-            "floating-point, text, Blob, and std::optional<T>.\n"
-            "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
+            "sqlpp: unsupported binding type; use a supported C++ type or "
+            "specialize sqlpp::sqlite_adapter<T>. Supported text types are "
+            "std::string, std::string_view, and character arrays; convert "
+            "const char* to std::string_view explicitly");
 
         return {};
     }
@@ -135,12 +133,10 @@ public:
     {
         static_assert(
             bindable<T>,
-            "\n\n"
-            "\n------- SQLPP Compilation Error: -------\n"
-            "Unsupported SQL binding type. "
-            "Built-in bindable categories are null, bool, integral, "
-            "floating-point, text, Blob, and std::optional<T>.\n"
-            "Custom types require a sqlpp::sqlite_adapter<T> specialization.");
+            "sqlpp: unsupported binding type; use a supported C++ type or "
+            "specialize sqlpp::sqlite_adapter<T>. Supported text types are "
+            "std::string, std::string_view, and character arrays; convert "
+            "const char* to std::string_view explicitly");
 
         return {};
     }
@@ -247,7 +243,7 @@ private:
      */
     [[nodiscard]] Error make_error(
         int code,
-        std::string_view operation,
+        Operation operation,
         ErrorContext context) const;
 
     /**
@@ -365,7 +361,7 @@ private:
         ErrorContext context) const;
     [[nodiscard]] Error make_adapter_error(
         AdapterError error,
-        std::string_view operation,
+        Operation operation,
         int parameter,
         ErrorContext context) const;
 

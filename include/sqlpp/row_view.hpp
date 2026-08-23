@@ -12,22 +12,24 @@ namespace sqlpp {
 class RowView
 {
 public:
-    template<readable T>
+    template <readable T>
     [[nodiscard]]
-    Result<std::remove_cvref_t<T>> get(
-        int column,
-        ErrorContext context = {
-            .location = std::source_location::current()}) const
+    Result<std::remove_cvref_t<T>>
+    get(int column, std::source_location location = std::source_location::current()) const
     {
-        context.operation = "read";
-        context.column = column;
         const char* sql = statement_ ? sqlite3_sql(statement_) : nullptr;
-        context.sql = sql ? sql : "";
+        sqlpp::ErrorContext context{
+            .operation = Operation::read,
+            .sql = sql ? sql : "",
+            .location = location,
+            .column = column,
+        };
 
         if (!statement_ || sqlite3_data_count(statement_) == 0)
         {
             return std::unexpected(
-                make_error(SQLITE_MISUSE, "The row is no longer available",
+                make_error(ErrorKind::no_current_row,
+                           "The row is no longer available",
                            std::move(context)));
         }
 
@@ -36,10 +38,10 @@ public:
         if (column < 0 || column >= count)
         {
             return std::unexpected(make_error(
-                SQLITE_RANGE,
-                "Column index: "
-                    + std::to_string(column)
-                    + " is outside the valid range",
+                ErrorKind::column_out_of_range,
+                "Column index " + std::to_string(column) +
+                    " is out of range; valid indexes are [0, " +
+                    std::to_string(count) + ")",
                 std::move(context)));
         }
 
@@ -47,9 +49,9 @@ public:
             !is_optional_v<std::remove_cvref_t<T>>)
         {
             return std::unexpected(make_error(
-                SQLITE_MISMATCH, "Cannot read SQL NULL into a "
-                                 "non-nullable C++ type. "
-                                 "Use std::optional<T> for nullable columns.",
+                ErrorKind::unexpected_null,
+                "Cannot read SQL NULL into a non-nullable C++ type; use "
+                "std::optional<T> for nullable columns",
                 std::move(context)));
         }
 
@@ -67,19 +69,12 @@ public:
     requires (!readable<T>)
     [[nodiscard]]
     Result<std::remove_cvref_t<T>> get(
-        int,
-        ErrorContext = {
-            .location = std::source_location::current()}) const
+        int, std::source_location = std::source_location::current()) const
     {
         static_assert(
             readable<T>,
-            "\n\n"
-            "\n------- SQLPP Compilation Error: -------\n"
-            "Unsupported SQL result type. "
-            "Built-in readable types are bool, integral, floating-point, "
-            "std::string, Blob, and std::optional<T>.\n"
-            "Custom types require a readable "
-            "sqlpp::sqlite_adapter<T> specialization.");
+            "sqlpp: unsupported result type; use a supported C++ type or "
+            "provide sqlpp::sqlite_adapter<T>::read()");
 
         return {};
     }
@@ -93,13 +88,13 @@ private:
 
     [[nodiscard]]
     inline Error make_error(
-        int code,
+        ErrorKind kind,
         std::string message,
         ErrorContext context) const
     {
         return {
-            .code = code,
-            .extended_code = code,
+            .kind = kind,
+            .sqlite_code = std::nullopt,
             .message = std::move(message),
             .context = std::move(context),
         };
@@ -110,24 +105,24 @@ private:
         AdapterError error,
         ErrorContext context) const
     {
-        if (error.source == AdapterErrorSource::sqlite)
+        if (error.kind == AdapterErrorKind::sqlite_failure)
         {
             sqlite3* database =
                 statement_ ? sqlite3_db_handle(statement_) : nullptr;
+            const int code = error.sqlite_code.value_or(SQLITE_ERROR);
 
             return {
-                .code = error.code,
-                .extended_code =
-                    database ? sqlite3_extended_errcode(database) : error.code,
+                .kind = ErrorKind::sqlite_failure,
+                .sqlite_code = code,
                 .message = database ? sqlite3_errmsg(database)
-                                    : sqlite3_errstr(error.code),
+                                    : sqlite3_errstr(code),
                 .context = std::move(context),
             };
         }
 
         return {
-            .code = error.code,
-            .extended_code = error.code,
+            .kind = ErrorKind::adapter_conversion,
+            .sqlite_code = std::nullopt,
             .message = std::move(error.message),
             .context = std::move(context),
         };
