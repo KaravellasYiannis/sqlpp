@@ -2,6 +2,8 @@
 
 #include <sqlpp/database.hpp>
 
+#include <gtest/gtest.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -11,71 +13,77 @@
 namespace
 {
 
-void test_typed_row_access_and_errors()
+// Verifies typed reads, column bounds, null handling, and RowView lifetime rules.
+TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 {
-    auto database = sqlpp_test::open_memory_database();
-    auto statement = SQLPP_REQUIRE(database.prepare(
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_SQLPP_OK(statement, database.prepare(
         "SELECT 42, 2.5, 1, 'Alice', NULL"));
 
     auto before_step = statement.current_row();
-    SQLPP_CHECK(!before_step);
-    SQLPP_CHECK(before_step.error().code == SQLITE_MISUSE);
+    ASSERT_FALSE(before_step);
+    EXPECT_EQ(before_step.error().code, SQLITE_MISUSE);
 
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto row = SQLPP_REQUIRE(statement.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<std::int64_t>(0)) == 42);
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<double>(1)) == 2.5);
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<bool>(2)));
+    ASSERT_SQLPP_OK(has_row, statement.step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, statement.current_row());
+    ASSERT_SQLPP_OK(integer, row.get<std::int64_t>(0));
+    ASSERT_SQLPP_OK(real, row.get<double>(1));
+    ASSERT_SQLPP_OK(boolean, row.get<bool>(2));
+    EXPECT_EQ(integer, 42);
+    EXPECT_DOUBLE_EQ(real, 2.5);
+    EXPECT_TRUE(boolean);
 
-    auto text = SQLPP_REQUIRE(row.get<std::string>(3));
-    SQLPP_CHECK(text == "Alice");
+    ASSERT_SQLPP_OK(text, row.get<std::string>(3));
+    EXPECT_EQ(text, "Alice");
 
     auto null_text = row.get<std::string>(4);
-    SQLPP_CHECK(!null_text);
-    SQLPP_CHECK(null_text.error().code == SQLITE_MISMATCH);
+    ASSERT_FALSE(null_text);
+    EXPECT_EQ(null_text.error().code, SQLITE_MISMATCH);
 
     auto invalid_column = row.get<std::int64_t>(5);
-    SQLPP_CHECK(!invalid_column);
-    SQLPP_CHECK(invalid_column.error().code == SQLITE_RANGE);
+    ASSERT_FALSE(invalid_column);
+    EXPECT_EQ(invalid_column.error().code, SQLITE_RANGE);
 
-    SQLPP_CHECK(!SQLPP_REQUIRE(statement.step()));
-    SQLPP_CHECK(text == "Alice");
+    ASSERT_SQLPP_OK(completed, statement.step());
+    EXPECT_FALSE(completed);
+    EXPECT_EQ(text, "Alice");
 
     auto unavailable = row.get<std::string>(3);
-    SQLPP_CHECK(!unavailable);
-    SQLPP_CHECK(unavailable.error().code == SQLITE_MISUSE);
+    ASSERT_FALSE(unavailable);
+    EXPECT_EQ(unavailable.error().code, SQLITE_MISUSE);
 }
 
-void test_optional_values()
+// Verifies that optional values map bidirectionally between C++ and SQL NULL.
+TEST(RowViewTest, ReadsOptionalValues)
 {
-    auto database = sqlpp_test::open_memory_database();
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
     const std::optional<std::int64_t> number = 42;
     const std::optional<std::string> text = "Alice";
     const std::optional<std::string> missing;
 
-    auto query = SQLPP_REQUIRE(database.query(
-        "SELECT ?, ?, ?",
-        number,
-        text,
-        missing));
-    SQLPP_CHECK(SQLPP_REQUIRE(query.step()));
-    auto row = SQLPP_REQUIRE(query.current_row());
+    ASSERT_SQLPP_OK(query,
+                    database.query("SELECT ?, ?, ?", number, text, missing));
+    ASSERT_SQLPP_OK(has_row, query.step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, query.current_row());
 
-    auto read_number = SQLPP_REQUIRE(
-        row.get<std::optional<std::int64_t>>(0));
-    auto read_text = SQLPP_REQUIRE(
-        row.get<std::optional<std::string>>(1));
-    auto read_missing = SQLPP_REQUIRE(
-        row.get<std::optional<std::string>>(2));
+    ASSERT_SQLPP_OK(read_number,
+                    row.get<std::optional<std::int64_t>>(0));
+    ASSERT_SQLPP_OK(read_text,
+                    row.get<std::optional<std::string>>(1));
+    ASSERT_SQLPP_OK(read_missing,
+                    row.get<std::optional<std::string>>(2));
 
-    SQLPP_CHECK(read_number == number);
-    SQLPP_CHECK(read_text == text);
-    SQLPP_CHECK(!read_missing.has_value());
+    EXPECT_EQ(read_number, number);
+    EXPECT_EQ(read_text, text);
+    EXPECT_FALSE(read_missing.has_value());
 }
 
-void test_blob_and_empty_blob()
+// Verifies binary round-trips and that an empty blob remains a SQL BLOB.
+TEST(RowViewTest, ReadsBlobsAndEmptyBlobs)
 {
-    auto database = sqlpp_test::open_memory_database();
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
     const sqlpp::Blob value{
         std::byte{0x00},
         std::byte{0x7F},
@@ -83,110 +91,106 @@ void test_blob_and_empty_blob()
     };
     const sqlpp::Blob empty;
 
-    auto query = SQLPP_REQUIRE(database.query(
-        "SELECT ?, typeof(?), ?",
-        value,
-        empty,
-        empty));
-    SQLPP_CHECK(SQLPP_REQUIRE(query.step()));
-    auto row = SQLPP_REQUIRE(query.current_row());
+    ASSERT_SQLPP_OK(query,
+                    database.query("SELECT ?, typeof(?), ?",
+                                   value, empty, empty));
+    ASSERT_SQLPP_OK(has_row, query.step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, query.current_row());
 
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<sqlpp::Blob>(0)) == value);
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<std::string>(1)) == "blob");
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<sqlpp::Blob>(2)).empty());
+    ASSERT_SQLPP_OK(read_value, row.get<sqlpp::Blob>(0));
+    ASSERT_SQLPP_OK(empty_type, row.get<std::string>(1));
+    ASSERT_SQLPP_OK(read_empty, row.get<sqlpp::Blob>(2));
+    EXPECT_EQ(read_value, value);
+    EXPECT_EQ(empty_type, "blob");
+    EXPECT_TRUE(read_empty.empty());
 }
 
-void test_execute_and_read_optional_values()
+// Verifies nullable values through the complete execute and multi-row query flow.
+TEST(RowViewTest, ExecutesAndReadsOptionalValues)
 {
-    auto database = sqlpp_test::open_memory_database();
-    SQLPP_CHECK(database.execute(
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute(
         "CREATE TABLE contacts (id INTEGER PRIMARY KEY, email TEXT NULL)"));
 
     const std::optional<std::string> email = "alice@example.com";
-    SQLPP_CHECK(database.execute(
+    ASSERT_TRUE(database.execute(
         "INSERT INTO contacts VALUES (?, ?), (?, ?)",
-        1,
-        email,
-        2,
-        std::nullopt));
+        1, email, 2, std::nullopt));
 
-    auto query = SQLPP_REQUIRE(database.query(
+    ASSERT_SQLPP_OK(query, database.query(
         "SELECT id, email FROM contacts ORDER BY id"));
 
-    SQLPP_CHECK(SQLPP_REQUIRE(query.step()));
-    auto first = SQLPP_REQUIRE(query.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(first.get<std::int64_t>(0)) == 1);
-    SQLPP_CHECK(
-        SQLPP_REQUIRE(first.get<std::optional<std::string>>(1)) == email);
+    ASSERT_SQLPP_OK(has_first_row, query.step());
+    ASSERT_TRUE(has_first_row);
+    ASSERT_SQLPP_OK(first, query.current_row());
+    ASSERT_SQLPP_OK(first_id, first.get<std::int64_t>(0));
+    ASSERT_SQLPP_OK(first_email,
+                    first.get<std::optional<std::string>>(1));
+    EXPECT_EQ(first_id, 1);
+    EXPECT_EQ(first_email, email);
 
-    SQLPP_CHECK(SQLPP_REQUIRE(query.step()));
-    auto second = SQLPP_REQUIRE(query.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(second.get<std::int64_t>(0)) == 2);
-    SQLPP_CHECK(
-        !SQLPP_REQUIRE(second.get<std::optional<std::string>>(1)).has_value());
+    ASSERT_SQLPP_OK(has_second_row, query.step());
+    ASSERT_TRUE(has_second_row);
+    ASSERT_SQLPP_OK(second, query.current_row());
+    ASSERT_SQLPP_OK(second_id, second.get<std::int64_t>(0));
+    ASSERT_SQLPP_OK(second_email,
+                    second.get<std::optional<std::string>>(1));
+    EXPECT_EQ(second_id, 2);
+    EXPECT_FALSE(second_email.has_value());
 }
 
-void test_signed_integer_range_checks()
+// Verifies checked narrowing of SQLite integers and the resulting error context.
+TEST(RowViewTest, ChecksSignedIntegerRanges)
 {
-    auto database = sqlpp_test::open_memory_database();
-    auto statement = SQLPP_REQUIRE(database.prepare(
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_SQLPP_OK(statement, database.prepare(
         "SELECT 32767, 32768, -32769"));
 
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto row = SQLPP_REQUIRE(statement.current_row());
+    ASSERT_SQLPP_OK(has_row, statement.step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, statement.current_row());
 
-    SQLPP_CHECK(
-        SQLPP_REQUIRE(row.get<std::int16_t>(0)) == 32767);
+    ASSERT_SQLPP_OK(maximum, row.get<std::int16_t>(0));
+    EXPECT_EQ(maximum, 32767);
 
     const auto location = std::source_location::current();
     auto positive_overflow = row.get<std::int16_t>(
         1, {.location = location});
-    SQLPP_CHECK(!positive_overflow);
-    SQLPP_CHECK(
-        positive_overflow.error().code == SQLITE_MISMATCH);
-    SQLPP_CHECK(
-        positive_overflow.error().context.location.line() == location.line());
-    SQLPP_CHECK(positive_overflow.error().context.column == 1);
-    SQLPP_CHECK(
-        positive_overflow.error().message
-        == "SQLite integer value 32768 is outside the range of short");
+    ASSERT_FALSE(positive_overflow);
+    EXPECT_EQ(positive_overflow.error().code, SQLITE_MISMATCH);
+    EXPECT_EQ(positive_overflow.error().context.location.line(),
+              location.line());
+    EXPECT_EQ(positive_overflow.error().context.column, 1);
+    EXPECT_EQ(positive_overflow.error().message,
+              "SQLite integer value 32768 is outside the range of short");
 
     const auto formatted = sqlpp::format_error(positive_overflow.error());
-    SQLPP_CHECK(formatted.contains("SQLPP read error"));
-    SQLPP_CHECK(formatted.contains("SQL: SELECT 32767, 32768, -32769"));
-    SQLPP_CHECK(formatted.contains("Column: 1"));
+    EXPECT_TRUE(formatted.contains("SQLPP read error"));
+    EXPECT_TRUE(formatted.contains("SQL: SELECT 32767, 32768, -32769"));
+    EXPECT_TRUE(formatted.contains("Column: 1"));
 
     auto negative_overflow = row.get<std::int16_t>(2);
-    SQLPP_CHECK(!negative_overflow);
-    SQLPP_CHECK(
-        negative_overflow.error().code == SQLITE_MISMATCH);
+    ASSERT_FALSE(negative_overflow);
+    EXPECT_EQ(negative_overflow.error().code, SQLITE_MISMATCH);
 }
 
-void test_floating_point_range_checks()
+// Verifies checked floating-point narrowing instead of silent overflow.
+TEST(RowViewTest, ChecksFloatingPointRanges)
 {
-    auto database = sqlpp_test::open_memory_database();
-    auto statement = SQLPP_REQUIRE(database.prepare(
-        "SELECT 3.5, 1e100"));
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_SQLPP_OK(statement, database.prepare("SELECT 3.5, 1e100"));
 
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto row = SQLPP_REQUIRE(statement.current_row());
+    ASSERT_SQLPP_OK(has_row, statement.step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, statement.current_row());
 
-    SQLPP_CHECK(
-        SQLPP_REQUIRE(row.get<float>(0)) == 3.5F);
+    ASSERT_SQLPP_OK(value, row.get<float>(0));
+    EXPECT_FLOAT_EQ(value, 3.5F);
 
     auto overflow = row.get<float>(1);
-    SQLPP_CHECK(!overflow);
-    SQLPP_CHECK(overflow.error().code == SQLITE_MISMATCH);
+    ASSERT_FALSE(overflow);
+    EXPECT_EQ(overflow.error().code, SQLITE_MISMATCH);
 }
 
 } // namespace
-
-int main()
-{
-    test_typed_row_access_and_errors();
-    test_optional_values();
-    test_blob_and_empty_blob();
-    test_execute_and_read_optional_values();
-    test_signed_integer_range_checks();
-    test_floating_point_range_checks();
-}

@@ -85,11 +85,7 @@ public:
             .location = std::source_location::current()})
     {
         using value_type = adapter_value_t<T>;
-        auto result = sqlite_adapter<value_type>::bind(
-            statement_,
-            index,
-            std::forward<T>(value));
-
+        auto result = sqlite_adapter<value_type>::bind(statement_, index, std::forward<T>(value));
         if (!result)
         {
             return std::unexpected(

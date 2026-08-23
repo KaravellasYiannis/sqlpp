@@ -2,6 +2,8 @@
 
 #include <sqlpp/database.hpp>
 
+#include <gtest/gtest.h>
+
 #include <cstdint>
 #include <type_traits>
 #include <utility>
@@ -9,75 +11,79 @@
 namespace
 {
 
-void test_open_and_move_database()
+// Verifies that Database exclusively owns its SQLite handle across a move.
+TEST(DatabaseTest, OpensAndMoves)
 {
-    auto source = sqlpp_test::open_memory_database();
-    SQLPP_CHECK(source.native_handle() != nullptr);
+    ASSERT_SQLPP_OK(source, sqlpp::Database::open(":memory:"));
+    ASSERT_NE(source.native_handle(), nullptr);
 
     sqlpp::Database destination = std::move(source);
-    SQLPP_CHECK(destination.native_handle() != nullptr);
-    SQLPP_CHECK(source.native_handle() == nullptr);
+    EXPECT_NE(destination.native_handle(), nullptr);
+    EXPECT_EQ(source.native_handle(), nullptr);
 }
 
-void test_prepare_exactly_one_statement()
+// Verifies that prepare accepts exactly one statement plus harmless trailing text.
+TEST(DatabaseTest, PreparesExactlyOneStatement)
 {
-    auto database = sqlpp_test::open_memory_database();
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
 
-    SQLPP_REQUIRE(database.prepare("SELECT 1"));
-    SQLPP_REQUIRE(database.prepare("SELECT 1; -- trailing comment"));
-
-    SQLPP_CHECK(!database.prepare(""));
-    SQLPP_CHECK(!database.prepare("  \n\t"));
+    EXPECT_TRUE(database.prepare("SELECT 1"));
+    EXPECT_TRUE(database.prepare("SELECT 1; -- trailing comment"));
+    EXPECT_FALSE(database.prepare(""));
+    EXPECT_FALSE(database.prepare("  \n\t"));
 
     auto multiple = database.prepare("SELECT 1; SELECT 2");
-    SQLPP_CHECK(!multiple);
-    SQLPP_CHECK(
-        multiple.error().message
-        == "Expected exactly one SQL statement");
+    ASSERT_FALSE(multiple);
+    EXPECT_EQ(multiple.error().message, "Expected exactly one SQL statement");
 }
 
-void test_execute_reports_sql_errors()
+// Verifies that invalid SQL is exposed through the library's structured errors.
+TEST(DatabaseTest, ReportsSqlErrors)
 {
-    auto database = sqlpp_test::open_memory_database();
-
-    SQLPP_CHECK(database.execute(
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute(
         "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"));
 
     auto invalid = database.execute("not valid sql");
-    SQLPP_CHECK(!invalid);
-    SQLPP_CHECK(invalid.error().code != SQLITE_OK);
-    SQLPP_CHECK(!invalid.error().message.empty());
-    SQLPP_CHECK(invalid.error().context.operation == "prepare");
+    ASSERT_FALSE(invalid);
+    EXPECT_NE(invalid.error().code, SQLITE_OK);
+    EXPECT_FALSE(invalid.error().message.empty());
+    EXPECT_EQ(invalid.error().context.operation, "prepare");
 }
 
-void test_execute_requires_all_parameters()
+// Verifies that execute never runs a statement with unbound parameters.
+TEST(DatabaseTest, ExecuteRequiresAllParameters)
 {
-    auto database = sqlpp_test::open_memory_database();
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
 
     auto result = database.execute("SELECT ?");
 
-    SQLPP_CHECK(!result);
-    SQLPP_CHECK(result.error().code == SQLITE_RANGE);
-    SQLPP_CHECK(result.error().context.operation == "bind");
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code, SQLITE_RANGE);
+    EXPECT_EQ(result.error().context.operation, "bind");
 }
 
-void test_execute_rejects_rows_before_stepping()
+// Verifies that execute rejects row-producing SQL before applying its side effects.
+TEST(DatabaseTest, ExecuteRejectsRowsBeforeStepping)
 {
-    auto database = sqlpp_test::open_memory_database();
-    SQLPP_CHECK(database.execute(
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute(
         "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"));
 
     auto returning = database.execute(
         "INSERT INTO users(name) VALUES ('Alice') RETURNING id");
 
-    SQLPP_CHECK(!returning);
-    SQLPP_CHECK(returning.error().code == SQLITE_MISUSE);
-    SQLPP_CHECK(returning.error().context.operation == "execute");
+    ASSERT_FALSE(returning);
+    EXPECT_EQ(returning.error().code, SQLITE_MISUSE);
+    EXPECT_EQ(returning.error().context.operation, "execute");
 
-    auto count_query = SQLPP_REQUIRE(database.query("SELECT COUNT(*) FROM users"));
-    SQLPP_CHECK(SQLPP_REQUIRE(count_query.step()));
-    auto row = SQLPP_REQUIRE(count_query.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<std::int64_t>(0)) == 0);
+    ASSERT_SQLPP_OK(count_query,
+                    database.query("SELECT COUNT(*) FROM users"));
+    ASSERT_SQLPP_OK(has_row, count_query.step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, count_query.current_row());
+    ASSERT_SQLPP_OK(count, row.get<std::int64_t>(0));
+    EXPECT_EQ(count, 0);
 }
 
 static_assert(!std::is_default_constructible_v<sqlpp::Database>);
@@ -85,12 +91,3 @@ static_assert(!std::is_copy_constructible_v<sqlpp::Database>);
 static_assert(std::is_move_constructible_v<sqlpp::Database>);
 
 } // namespace
-
-int main()
-{
-    test_open_and_move_database();
-    test_prepare_exactly_one_statement();
-    test_execute_reports_sql_errors();
-    test_execute_requires_all_parameters();
-    test_execute_rejects_rows_before_stepping();
-}

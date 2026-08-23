@@ -2,6 +2,8 @@
 
 #include <sqlpp/database.hpp>
 
+#include <gtest/gtest.h>
+
 #include <cstdint>
 #include <optional>
 #include <type_traits>
@@ -10,54 +12,66 @@
 namespace
 {
 
-void test_step_completion_and_reset()
+// Verifies Statement's row/completion states and reuse after reset or clear.
+TEST(StatementTest, StepsToCompletionAndResets)
 {
-    auto database = sqlpp_test::open_memory_database();
-    auto statement = SQLPP_REQUIRE(database.prepare("SELECT ?"));
-    SQLPP_CHECK(statement.bind(1, 42));
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_SQLPP_OK(statement, database.prepare("SELECT ?"));
+    ASSERT_TRUE(statement.bind(1, 42));
 
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto first_row = SQLPP_REQUIRE(statement.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(first_row.get<std::int64_t>(0)) == 42);
-    SQLPP_CHECK(!SQLPP_REQUIRE(statement.step()));
+    ASSERT_SQLPP_OK(has_first_row, statement.step());
+    ASSERT_TRUE(has_first_row);
+    ASSERT_SQLPP_OK(first_row, statement.current_row());
+    ASSERT_SQLPP_OK(first_value, first_row.get<std::int64_t>(0));
+    EXPECT_EQ(first_value, 42);
+    ASSERT_SQLPP_OK(completed, statement.step());
+    EXPECT_FALSE(completed);
 
-    SQLPP_CHECK(statement.reset());
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto repeated_row = SQLPP_REQUIRE(statement.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(repeated_row.get<std::int64_t>(0)) == 42);
+    ASSERT_TRUE(statement.reset());
+    ASSERT_SQLPP_OK(has_repeated_row, statement.step());
+    ASSERT_TRUE(has_repeated_row);
+    ASSERT_SQLPP_OK(repeated_row, statement.current_row());
+    ASSERT_SQLPP_OK(repeated_value, repeated_row.get<std::int64_t>(0));
+    EXPECT_EQ(repeated_value, 42);
 
-    SQLPP_CHECK(statement.reset());
-    SQLPP_CHECK(statement.clear_bindings());
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto cleared_row = SQLPP_REQUIRE(statement.current_row());
-    auto cleared = SQLPP_REQUIRE(
-        cleared_row.get<std::optional<std::int64_t>>(0));
-    SQLPP_CHECK(!cleared.has_value());
+    ASSERT_TRUE(statement.reset());
+    ASSERT_TRUE(statement.clear_bindings());
+    ASSERT_SQLPP_OK(has_cleared_row, statement.step());
+    ASSERT_TRUE(has_cleared_row);
+    ASSERT_SQLPP_OK(cleared_row, statement.current_row());
+    ASSERT_SQLPP_OK(cleared,
+                    cleared_row.get<std::optional<std::int64_t>>(0));
+    EXPECT_FALSE(cleared.has_value());
 }
 
-void test_statement_outlives_database_wrapper()
+// Verifies that a prepared statement keeps its SQLite connection alive.
+TEST(StatementTest, OutlivesDatabaseWrapper)
 {
-    auto make_statement = []
+    std::optional<sqlpp::Statement> statement;
     {
-        auto database = sqlpp_test::open_memory_database();
-        return SQLPP_REQUIRE(database.prepare("SELECT 33"));
-    };
+        ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+        ASSERT_SQLPP_OK(prepared, database.prepare("SELECT 33"));
+        statement.emplace(std::move(prepared));
+    }
 
-    auto statement = make_statement();
-    SQLPP_CHECK(SQLPP_REQUIRE(statement.step()));
-    auto row = SQLPP_REQUIRE(statement.current_row());
-    SQLPP_CHECK(SQLPP_REQUIRE(row.get<std::int64_t>(0)) == 33);
+    ASSERT_SQLPP_OK(has_row, statement->step());
+    ASSERT_TRUE(has_row);
+    ASSERT_SQLPP_OK(row, statement->current_row());
+    ASSERT_SQLPP_OK(value, row.get<std::int64_t>(0));
+    EXPECT_EQ(value, 33);
 }
 
-void test_move_statement()
+// Verifies that Statement transfers exclusive ownership of its native handle.
+TEST(StatementTest, Moves)
 {
-    auto database = sqlpp_test::open_memory_database();
-    auto source = SQLPP_REQUIRE(database.prepare("SELECT 7"));
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_SQLPP_OK(source, database.prepare("SELECT 7"));
 
     sqlpp::Statement destination = std::move(source);
-    SQLPP_CHECK(destination.native_handle() != nullptr);
-    SQLPP_CHECK(source.native_handle() == nullptr);
-    SQLPP_CHECK(SQLPP_REQUIRE(destination.step()));
+    EXPECT_NE(destination.native_handle(), nullptr);
+    EXPECT_EQ(source.native_handle(), nullptr);
+    ASSERT_SQLPP_OK(has_row, destination.step());
+    EXPECT_TRUE(has_row);
 }
 
 static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
@@ -65,10 +79,3 @@ static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
 static_assert(std::is_move_constructible_v<sqlpp::Statement>);
 
 } // namespace
-
-int main()
-{
-    test_step_completion_and_reset();
-    test_statement_outlives_database_wrapper();
-    test_move_statement();
-}

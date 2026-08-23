@@ -1,5 +1,7 @@
 #include <sqlpp/sqlite_adapter.hpp>
 
+#include <gtest/gtest.h>
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -48,8 +50,10 @@ static_assert(sqlpp::readable<int>);
 static_assert(sqlpp::readable<long>);
 static_assert(sqlpp::readable<long long>);
 
-} // namespace
-
-int main()
+// Keeps the public bindable/readable concepts aligned with the supported types.
+TEST(AdapterTest, CompileTimeContracts)
 {
+    SUCCEED();
 }
+
+} // namespace

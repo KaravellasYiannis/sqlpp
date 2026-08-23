@@ -31,11 +31,23 @@ target_compile_options(sqlpp_warnings INTERFACE
 target_link_libraries(sqlpp PRIVATE sqlpp_warnings)
 
 if(BUILD_TESTING)
-    function(add_sqlpp_test test_name)
-        add_executable(${test_name} tests/${test_name}.cpp)
-        target_link_libraries(${test_name} PRIVATE sqlpp sqlpp_warnings)
-        add_test(NAME ${test_name} COMMAND ${test_name})
-    endfunction()
+    find_package(GTest REQUIRED)
+
+    add_executable(sqlpp_tests
+        tests/adapter_test.cpp
+        tests/binding_test.cpp
+        tests/database_test.cpp
+        tests/row_view_test.cpp
+        tests/statement_test.cpp
+    )
+    target_link_libraries(sqlpp_tests PRIVATE
+        sqlpp
+        sqlpp_warnings
+        GTest::gtest_main
+    )
+
+    include(GoogleTest)
+    gtest_discover_tests(sqlpp_tests)
 
     function(add_sqlpp_runtime_diagnostic scenario_name)
         set(target_name diagnostic_${scenario_name})
@@ -55,12 +67,6 @@ if(BUILD_TESTING)
         add_executable(${target_name} EXCLUDE_FROM_ALL diagnostics/compile_fail/${scenario_name}.cpp)
         target_link_libraries(${target_name} PRIVATE sqlpp sqlpp_warnings)
     endfunction()
-
-    add_sqlpp_test(adapter_test)
-    add_sqlpp_test(binding_test)
-    add_sqlpp_test(database_test)
-    add_sqlpp_test(row_view_test)
-    add_sqlpp_test(statement_test)
 
     add_sqlpp_runtime_diagnostic(integral_read_overflow)
     add_sqlpp_compile_diagnostic(unsupported_row_type)
