@@ -1,4 +1,4 @@
-#include <sqlpp/database.hpp>
+#include <sqlpp.hpp>
 
 #include <cstdint>
 #include <iostream>

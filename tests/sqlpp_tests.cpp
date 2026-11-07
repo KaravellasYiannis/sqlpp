@@ -1,4 +1,4 @@
-// Unity entry point for the test suite. Link against the built library.
+// Unity entry point for the main test suite using sqlpp.hpp.
 #include "adapter_test.cpp"
 #include "binding_test.cpp"
 #include "database_test.cpp"

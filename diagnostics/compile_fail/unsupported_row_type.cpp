@@ -1,4 +1,5 @@
-#include <sqlpp/row_view.hpp>
+// expected-error: sqlpp: unsupported result type
+#include <sqlpp.hpp>
 
 struct Unsupported
 {

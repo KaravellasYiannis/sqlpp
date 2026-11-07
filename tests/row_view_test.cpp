@@ -1,6 +1,6 @@
 #include "test.hpp"
 
-#include <sqlpp/database.hpp>
+#include <sqlpp.hpp>
 
 #include <gtest/gtest.h>
 

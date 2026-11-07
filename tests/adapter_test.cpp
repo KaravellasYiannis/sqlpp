@@ -1,4 +1,4 @@
-#include <sqlpp/sqlite_adapter.hpp>
+#include <sqlpp.hpp>
 
 #include <gtest/gtest.h>
 

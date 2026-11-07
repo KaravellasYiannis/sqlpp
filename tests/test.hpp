@@ -1,6 +1,6 @@
 #pragma once
 
-#include <sqlpp/error.hpp>
+#include <sqlpp.hpp>
 
 #include <gtest/gtest.h>
 
