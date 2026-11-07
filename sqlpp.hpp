@@ -17,7 +17,8 @@
 #include <utility>
 #include <vector>
 
-// ---- Errors and diagnostic utilities ----
+////////////////////////////////
+//~ yk: Errors and diagnostic utilities
 
 namespace sqlpp
 {
@@ -107,7 +108,8 @@ type_name()
 }
 } // namespace sqlpp::utils
 
-// ---- Type adapters and concepts ----
+////////////////////////////////
+//~ yk: Type adapters and concepts
 
 namespace sqlpp
 {
@@ -443,7 +445,8 @@ struct sqlite_adapter<std::nullopt_t>
 
 } // namespace sqlpp
 
-// ---- Row views ----
+////////////////////////////////
+//~ yk: Row views
 
 namespace sqlpp {
 
@@ -572,7 +575,8 @@ private:
 
 } // namespace sqlpp
 
-// ---- Prepared statements and named arguments ----
+////////////////////////////////
+//~ yk: Prepared statements and named arguments
 
 namespace sqlpp
 {
@@ -934,7 +938,8 @@ private:
 
 } // namespace sqlpp
 
-// ---- Database connections ----
+////////////////////////////////
+//~ yk: Database connections
 
 namespace sqlpp
 {
@@ -1116,7 +1121,8 @@ private:
 
 } // namespace sqlpp
 
-// ---- Error formatting implementations ----
+////////////////////////////////
+//~ yk: Error formatting implementations
 
 namespace sqlpp
 {
@@ -1202,7 +1208,8 @@ format_error(const Error& error)
 
 } // namespace sqlpp
 
-// ---- Statement implementations ----
+////////////////////////////////
+//~ yk: Statement implementations
 
 namespace sqlpp
 {
@@ -1410,7 +1417,8 @@ Statement::make_adapter_error(
 
 } // namespace sqlpp
 
-// ---- Database implementations ----
+////////////////////////////////
+//~ yk: Database implementations
 
 namespace sqlpp
 {
