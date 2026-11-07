@@ -1,0 +1,16 @@
+CompileFlags:
+  Compiler: g++
+  Remove: [-std=*]
+  Add: [-xc++, -std=c++26, -I., -Wall, -Wextra, -Wpedantic]
+
+---
+If:
+  PathMatch: tests/.*
+CompileFlags:
+  Add: [-I.., -pthread]
+
+---
+If:
+  PathMatch: diagnostics/.*
+CompileFlags:
+  Add: [-I../..]
