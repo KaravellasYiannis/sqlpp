@@ -1,6 +1,8 @@
 CompileFlags:
   Compiler: g++
   Remove: [-std=*]
+  # clangd 23 cannot parse reflection yet. The header guards reflection code;
+  # fetch<T> reports this limitation when instantiated by clangd.
   Add: [-xc++, -std=c++26, -I., -Wall, -Wextra, -Wpedantic]
 
 ---

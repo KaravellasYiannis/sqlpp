@@ -21,8 +21,14 @@ if [[ $mode == release ]]; then flags=(-O2 -g -DNDEBUG); fi
 output="build/$mode"
 mkdir -p "$output"
 
-echo "[$mode] Compiling tests with $CXX ${flags[*]}"
-"$CXX" -std=c++26 "${flags[@]}" -Wall -Wextra -Wpedantic -I. \
+if ! "$CXX" -std=c++26 -freflection -dM -E -x c++ /dev/null 2>/dev/null |
+    grep '^#define __cpp_impl_reflection ' > /dev/null; then
+    echo "sqlpp tests require C++26 reflection (GCC 16+ with -freflection)." >&2
+    exit 1
+fi
+
+echo "[$mode] Compiling tests with $CXX -std=c++26 -freflection ${flags[*]}"
+"$CXX" -std=c++26 -freflection "${flags[@]}" -Wall -Wextra -Wpedantic -I. \
     tests/sqlpp_tests.cpp tests/header_test.cpp \
     -lsqlite3 -lgtest_main -lgtest -pthread \
     -o "$output/sqlpp_tests"
@@ -34,7 +40,7 @@ echo "[$mode] Checking compiler diagnostics (these examples must fail compilatio
 for source in diagnostics/compile_fail/*.cpp; do
     log="$output/$(basename "$source" .cpp).log"
     expected=$(sed -n 's|^// expected-error: ||p' "$source")
-    if "$CXX" -std=c++26 "${flags[@]}" -fsyntax-only -I. "$source" > "$log" 2>&1; then
+    if "$CXX" -std=c++26 -freflection "${flags[@]}" -fsyntax-only -I. "$source" > "$log" 2>&1; then
         printf '[%s] FAIL: %s compiled successfully; expected an error\n' "$mode" "$source" >&2
         exit 1
     fi
