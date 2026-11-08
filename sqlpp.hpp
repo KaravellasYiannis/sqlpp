@@ -22,6 +22,7 @@
 #include <limits>
 #include <meta>
 #include <optional>
+#include <ostream>
 #include <source_location>
 #include <sqlite3.h>
 #include <string>
@@ -108,11 +109,25 @@ struct Error
 /** @brief Formats all available diagnostic fields for display. */
 [[nodiscard]] std::string format_error(const Error& error);
 
+/** @brief Writes all available diagnostic fields to a stream. */
+std::ostream& operator<<(std::ostream& stream, const Error& error);
+
 /** @brief An owning value or a structured Error; void represents success only. */
 template <typename T>
 using Result = std::expected<T, Error>;
 
 } // namespace sqlpp
+
+/** @brief Formats an error using the standard string format specifications. */
+template <>
+struct std::formatter<sqlpp::Error> : std::formatter<std::string_view>
+{
+    template <typename FormatContext>
+    auto format(const sqlpp::Error& error, FormatContext& context) const
+    {
+        return std::formatter<std::string_view>::format(sqlpp::format_error(error), context);
+    }
+};
 
 /** @brief Diagnostic type-name utilities. */
 namespace sqlpp::utils
@@ -1688,6 +1703,12 @@ format_error(const Error& error)
         output += "\nParameter: \"" + context.parameter_name + "\"";
 
     return output;
+}
+
+inline std::ostream&
+operator<<(std::ostream& stream, const Error& error)
+{
+    return stream << format_error(error);
 }
 
 } // namespace sqlpp

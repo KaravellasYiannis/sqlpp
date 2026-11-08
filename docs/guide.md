@@ -99,8 +99,12 @@ storage. Custom adapters control the lifetimes and conversions of their values.
 ## Handling errors and transactions
 
 `sqlpp::Result<T>` is `std::expected<T, sqlpp::Error>`. Check the result before
-accessing its value. `sqlpp::format_error()` formats available SQL, source location,
-operation, row, field, column, parameter, and type information. `Error::kind` lets
+accessing its value. Print errors to standard error with
+`std::println(stderr, "{}", result.error())` (include `<cstdio>` and `<print>`).
+Stream output with `operator<<` is also supported.
+These include available SQL, source location, operation, row, field, column,
+parameter, and type information. `std::format("{}", result.error())` and
+`sqlpp::format_error(result.error())` return that diagnostic text as a string. `Error::kind` lets
 you branch on structured errors without parsing messages; `sqlite_code` is
 populated for native SQLite failures. Standard-library allocation failures can
 still throw.

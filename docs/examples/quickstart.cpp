@@ -1,6 +1,8 @@
 #include "sqlpp.hpp"
 
+#include <cstdio>
 #include <iostream>
+#include <print>
 
 struct Task
 {
@@ -50,13 +52,13 @@ main(int argc, char** argv)
     auto db = sqlpp::Database::open(path);
     if (!db)
     {
-        std::cerr << sqlpp::format_error(db.error()) << '\n';
+        std::println(stderr, "{}", db.error());
         return 1;
     }
     auto result = add_task_and_list_open_tasks(*db);
     if (!result)
     {
-        std::cerr << sqlpp::format_error(result.error()) << '\n';
+        std::println(stderr, "{}", result.error());
         return 1;
     }
 }

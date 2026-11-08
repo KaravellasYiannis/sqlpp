@@ -1,6 +1,10 @@
 #include "test.hpp"
 
 #include <limits>
+#include <cstdio>
+#include <memory>
+#include <print>
+#include <sstream>
 
 struct RejectedValue
 {
@@ -19,6 +23,48 @@ struct sqlpp::sqlite_adapter<RejectedValue>
 
 namespace
 {
+TEST(ErrorTest, SupportsStreamInsertion)
+{
+    const sqlpp::Error error{
+        .kind = sqlpp::ErrorKind::adapter_conversion,
+        .message = "custom adapter explanation",
+        .context = {.operation = sqlpp::Operation::read},
+    };
+    std::ostringstream stream;
+    stream << error << '\n';
+    EXPECT_EQ(stream.str(), sqlpp::format_error(error) + '\n');
+}
+
+TEST(ErrorTest, SupportsStandardStringFormatting)
+{
+    const sqlpp::Error error{
+        .kind = sqlpp::ErrorKind::unexpected_null,
+        .message = "NULL",
+    };
+    const auto text = sqlpp::format_error(error);
+    EXPECT_EQ(std::format("{}", error), text);
+    EXPECT_EQ(std::format("{:*>100}", error), std::format("{:*>100}", text));
+    EXPECT_EQ(std::format("{:.12}", error), text.substr(0, 12));
+}
+
+TEST(ErrorTest, SupportsPrintln)
+{
+    const sqlpp::Error error{
+        .kind = sqlpp::ErrorKind::unexpected_null,
+        .message = "NULL",
+    };
+    const auto close_file = [](std::FILE* file) { std::fclose(file); };
+    const std::unique_ptr<std::FILE, decltype(close_file)> file(std::tmpfile(), close_file);
+    ASSERT_NE(file, nullptr);
+    std::println(file.get(), "{}", error);
+    std::rewind(file.get());
+    std::string output;
+    for (int ch; (ch = std::fgetc(file.get())) != EOF;)
+        output += static_cast<char>(ch);
+    EXPECT_EQ(std::ferror(file.get()), 0);
+    EXPECT_EQ(output, sqlpp::format_error(error) + '\n');
+}
+
 TEST(ErrorTest, FormatsMinimalErrorWithoutEmptyContext)
 {
     const sqlpp::Error error{

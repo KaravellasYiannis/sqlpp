@@ -1,6 +1,8 @@
 #include "sqlpp.hpp"
 
+#include <cstdio>
 #include <iostream>
+#include <print>
 
 enum class Priority : int
 {
@@ -57,7 +59,7 @@ main(int argc, char** argv)
     auto db = sqlpp::Database::open(path);
     if (!db)
     {
-        std::cerr << sqlpp::format_error(db.error()) << '\n';
+        std::println(stderr, "{}", db.error());
         return 1;
     }
     auto tasks = db->fetch<Task>(
@@ -66,7 +68,7 @@ main(int argc, char** argv)
         false);
     if (!tasks)
     {
-        std::cerr << sqlpp::format_error(tasks.error()) << '\n';
+        std::println(stderr, "{}", tasks.error());
         return 1;
     }
     for (const auto& task : *tasks)

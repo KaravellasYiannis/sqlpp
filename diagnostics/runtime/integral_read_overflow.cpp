@@ -1,7 +1,8 @@
 #include <sqlpp.hpp>
 
 #include <cstdint>
-#include <iostream>
+#include <cstdio>
+#include <print>
 #include <utility>
 
 int main()
@@ -9,7 +10,7 @@ int main()
     auto database = sqlpp::Database::open(":memory:");
     if (!database)
     {
-        std::cerr << sqlpp::format_error(database.error()) << '\n';
+        std::println(stderr, "{}", database.error());
         return 1;
     }
 
@@ -17,26 +18,26 @@ int main()
     auto statement = database->query("SELECT ?", number);
     if (!statement)
     {
-        std::cerr << sqlpp::format_error(statement.error()) << '\n';
+        std::println(stderr, "{}", statement.error());
         return 1;
     }
 
     auto stepped = statement->step();
     if (!stepped)
     {
-        std::cerr << sqlpp::format_error(stepped.error()) << '\n';
+        std::println(stderr, "{}", stepped.error());
         return 1;
     }
     if (!*stepped)
     {
-        std::cerr << "Expected one row\n";
+        std::println(stderr, "Expected one row");
         return 1;
     }
 
     auto row = statement->current_row();
     if (!row)
     {
-        std::cerr << sqlpp::format_error(row.error()) << '\n';
+        std::println(stderr, "{}", row.error());
         return 1;
     }
 
@@ -44,9 +45,9 @@ int main()
 
     if (value)
     {
-        std::cerr << "Expected integer conversion to fail\n";
+        std::println(stderr, "Expected integer conversion to fail");
         return 1;
     }
 
-    std::cerr << sqlpp::format_error(value.error()) << '\n';
+    std::println(stderr, "{}", value.error());
 }

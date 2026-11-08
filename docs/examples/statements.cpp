@@ -1,6 +1,8 @@
 #include "sqlpp.hpp"
 
+#include <cstdio>
 #include <iostream>
+#include <print>
 
 // Process a report one row at a time without collecting every task in a vector.
 sqlpp::Result<void>
@@ -38,13 +40,13 @@ main(int argc, char** argv)
     auto db = sqlpp::Database::open(path);
     if (!db)
     {
-        std::cerr << sqlpp::format_error(db.error()) << '\n';
+        std::println(stderr, "{}", db.error());
         return 1;
     }
     auto report = print_overdue_tasks(*db);
     if (!report)
     {
-        std::cerr << sqlpp::format_error(report.error()) << '\n';
+        std::println(stderr, "{}", report.error());
         return 1;
     }
 }
