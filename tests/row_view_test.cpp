@@ -165,14 +165,14 @@ TEST(RowViewTest, ChecksSignedIntegerRanges)
               location.line());
     EXPECT_EQ(positive_overflow.error().context.column, 1);
     EXPECT_EQ(positive_overflow.error().message,
-              "Integer value 32768 cannot be represented as short");
+              "Integer value 32768 cannot be represented as short int");
 
     const auto formatted = sqlpp::format_error(positive_overflow.error());
     EXPECT_TRUE(formatted.contains("sqlpp: read failed"));
     EXPECT_TRUE(formatted.contains("Kind: adapter conversion"));
     EXPECT_FALSE(formatted.contains("SQLite code:"));
     EXPECT_TRUE(formatted.contains("SQL: SELECT 32767, 32768, -32769"));
-    EXPECT_TRUE(formatted.contains("Column: 1"));
+    EXPECT_TRUE(formatted.contains("index 1 (zero-based)"));
 
     auto negative_overflow = row.get<std::int16_t>(2);
     ASSERT_FALSE(negative_overflow);

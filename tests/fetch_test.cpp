@@ -66,10 +66,16 @@ TEST(FetchTest, ValidatesMissingFieldsEvenWithoutRows)
     auto rows = database.fetch<FetchId>("SELECT 1 AS wrong_name WHERE 0");
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().kind, sqlpp::ErrorKind::missing_column);
+    EXPECT_TRUE(rows.error().message.contains("Returned columns: \"wrong_name\""));
+    EXPECT_TRUE(rows.error().message.contains("case-sensitive"));
+    EXPECT_TRUE(rows.error().message.contains("SQL alias"));
+    EXPECT_FALSE(rows.error().context.row);
     EXPECT_TRUE(rows.error().message.contains("id"));
-    EXPECT_EQ(rows.error().context.operation, sqlpp::Operation::read);
+    EXPECT_EQ(rows.error().context.operation, sqlpp::Operation::map);
     EXPECT_EQ(rows.error().context.sql, "SELECT 1 AS wrong_name WHERE 0");
     EXPECT_EQ(rows.error().context.location.line(), line);
+    EXPECT_EQ(rows.error().context.caller, sqlpp::Operation::fetch);
+    EXPECT_TRUE(rows.error().context.row_type.contains("IdRow"));
 }
 
 TEST(FetchTest, RejectsDuplicateMatchingColumns)
@@ -78,6 +84,8 @@ TEST(FetchTest, RejectsDuplicateMatchingColumns)
     auto rows = database.fetch<FetchId>("SELECT 1 AS id, 2 AS id");
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().kind, sqlpp::ErrorKind::duplicate_column);
+    EXPECT_TRUE(rows.error().message.contains("indexes 0 and 1 (zero-based)"));
+    EXPECT_TRUE(rows.error().message.contains("distinct SQL aliases"));
     EXPECT_TRUE(rows.error().message.contains("id"));
 }
 
@@ -89,8 +97,13 @@ TEST(FetchTest, ReportsFieldConversionErrorsAtTheCallSite)
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().kind, sqlpp::ErrorKind::adapter_conversion);
     EXPECT_EQ(rows.error().context.column, 0);
+    EXPECT_EQ(rows.error().context.column_name, "id");
+    EXPECT_EQ(rows.error().context.cpp_type, "int");
+    EXPECT_EQ(rows.error().context.row, 1);
     EXPECT_EQ(rows.error().context.location.line(), line);
-    EXPECT_TRUE(rows.error().message.contains("Field 'id'"));
+    EXPECT_EQ(rows.error().context.caller, sqlpp::Operation::fetch);
+    EXPECT_TRUE(rows.error().context.row_type.contains("IdRow"));
+    EXPECT_EQ(rows.error().context.field, "id");
     EXPECT_TRUE(rows.error().message.contains("Expected SQLite INTEGER, got TEXT"));
 }
 
@@ -100,7 +113,7 @@ TEST(FetchTest, RejectsUnexpectedNullAndOutOfRangeValues)
     auto null = database.fetch<FetchId>("SELECT NULL AS id");
     ASSERT_FALSE(null);
     EXPECT_EQ(null.error().kind, sqlpp::ErrorKind::unexpected_null);
-    EXPECT_TRUE(null.error().message.contains("Field 'id'"));
+    EXPECT_EQ(null.error().context.field, "id");
 
     struct Small
     {
@@ -125,6 +138,11 @@ TEST(FetchTest, DiscardsPartialResultsOnDecodeFailure)
     auto rows = database.fetch<FetchId>("SELECT 1 AS id UNION ALL SELECT 'bad'");
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().kind, sqlpp::ErrorKind::adapter_conversion);
+    EXPECT_EQ(rows.error().context.row, 2);
+    EXPECT_EQ(rows.error().context.field, "id");
+    EXPECT_EQ(rows.error().context.column_name, "id");
+    EXPECT_EQ(rows.error().context.cpp_type, "int");
+    EXPECT_TRUE(sqlpp::format_error(rows.error()).contains("Result row: 2 (one-based)"));
 }
 
 TEST(FetchTest, ReportsErrorsWhileExecutingLaterRows)
@@ -136,6 +154,9 @@ TEST(FetchTest, ReportsErrorsWhileExecutingLaterRows)
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().kind, sqlpp::ErrorKind::sqlite_failure);
     EXPECT_EQ(rows.error().context.operation, sqlpp::Operation::step);
+    EXPECT_EQ(rows.error().context.caller, sqlpp::Operation::fetch);
+    EXPECT_EQ(rows.error().context.row, 2);
+    EXPECT_TRUE(rows.error().context.field.empty());
 }
 
 TEST(FetchTest, SupportsNamedArgumentsAndRejectsDuplicateBindings)

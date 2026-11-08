@@ -59,9 +59,10 @@ TEST(DatabaseTest, ReportsSqlErrors)
     EXPECT_NE(*invalid.error().sqlite_code, SQLITE_OK);
     EXPECT_FALSE(invalid.error().message.empty());
     EXPECT_EQ(invalid.error().context.operation, sqlpp::Operation::prepare);
+    EXPECT_EQ(invalid.error().context.caller, sqlpp::Operation::execute);
 
     const auto formatted = sqlpp::format_error(invalid.error());
-    EXPECT_TRUE(formatted.contains("sqlpp: prepare failed"));
+    EXPECT_TRUE(formatted.contains("sqlpp: execute failed during prepare"));
     EXPECT_TRUE(formatted.contains("Kind: SQLite failure"));
     EXPECT_TRUE(formatted.contains("SQLite code:"));
 }
@@ -95,6 +96,7 @@ TEST(DatabaseTest, ExecuteRejectsRowsBeforeStepping)
               sqlpp::ErrorKind::result_rows_not_allowed);
     EXPECT_FALSE(returning.error().sqlite_code);
     EXPECT_EQ(returning.error().context.operation, sqlpp::Operation::execute);
+    EXPECT_TRUE(returning.error().message.contains("use fetch<T>()"));
 
     ASSERT_SQLPP_OK(count_query,
                     database.query("SELECT COUNT(*) FROM users"));

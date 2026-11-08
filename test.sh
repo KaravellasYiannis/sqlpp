@@ -44,13 +44,33 @@ for source in diagnostics/compile_fail/*.cpp; do
         printf '[%s] FAIL: %s compiled successfully; expected an error\n' "$mode" "$source" >&2
         exit 1
     fi
-    # Check the intended message and a reference to the consumer's source.
-    if [ -z "$expected" ] || ! grep -F "$expected" "$log" > /dev/null || \
-        ! grep -E "^$source:[0-9]+:" "$log" > /dev/null; then
-        printf '[%s] FAIL: %s is missing the expected diagnostic or source location\n' "$mode" "$source" >&2
+    # Require the banner on its own lines, so compiler escaping cannot hide it.
+    if ! grep -Fx '==================== SQLPP ERROR ====================' "$log" > /dev/null || \
+        ! grep -Fx '=====================================================' "$log" > /dev/null; then
+        printf '[%s] FAIL: %s is missing the multiline sqlpp error banner\n' "$mode" "$source" >&2
         cat "$log" >&2
         exit 1
     fi
+    # Check message fragments without depending on compiler backtrace formatting.
+    if [ -z "$expected" ] || ! grep -E "^$source:[0-9]+:" "$log" > /dev/null; then
+        printf '[%s] FAIL: %s is missing diagnostic expectations or source location\n' "$mode" "$source" >&2
+        cat "$log" >&2
+        exit 1
+    fi
+    while IFS= read -r fragment; do
+        if ! grep -F -- "$fragment" "$log" > /dev/null; then
+            printf '[%s] FAIL: %s is missing: %s\n' "$mode" "$source" "$fragment" >&2
+            cat "$log" >&2
+            exit 1
+        fi
+    done <<< "$expected"
+    while IFS= read -r fragment; do
+        if [ -n "$fragment" ] && grep -F -- "$fragment" "$log" > /dev/null; then
+            printf '[%s] FAIL: %s contains unwanted diagnostic: %s\n' "$mode" "$source" "$fragment" >&2
+            cat "$log" >&2
+            exit 1
+        fi
+    done < <(sed -n 's|^// unexpected-error: ||p' "$source")
     echo "[$mode] PASS: $(basename "$source" .cpp)"
 done
 echo "[$mode] All tests passed"

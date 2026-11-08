@@ -37,6 +37,9 @@ enum class Operation
     reset,
     clear_bindings,
     read,
+    query,
+    fetch,
+    map,
 };
 
 /** @brief possible error kinds. */
@@ -67,6 +70,13 @@ struct ErrorContext
     std::source_location location{};
     std::optional<int> column{};
     std::optional<int> parameter{};
+    Operation caller{Operation::unknown}; // Public operation; operation is the failure phase.
+    std::optional<std::size_t> row{}; // One-based result row (or attempted row for step errors).
+    std::string row_type{};
+    std::string field{};
+    std::string cpp_type{};
+    std::string column_name{};
+    std::string parameter_name{};
 };
 
 /** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
@@ -96,21 +106,11 @@ template <typename T>
 constexpr std::string_view
 type_name()
 {
-    if constexpr (std::same_as<T, char>)                    return "char";
-    else if constexpr (std::same_as<T, signed char>)        return "signed char";
-    else if constexpr (std::same_as<T, unsigned char>)      return "unsigned char";
-    else if constexpr (std::same_as<T, short>)              return "short";
-    else if constexpr (std::same_as<T, unsigned short>)     return "unsigned short";
-    else if constexpr (std::same_as<T, int>)                return "int";
-    else if constexpr (std::same_as<T, unsigned int>)       return "unsigned int";
-    else if constexpr (std::same_as<T, long>)               return "long";
-    else if constexpr (std::same_as<T, unsigned long>)      return "unsigned long";
-    else if constexpr (std::same_as<T, long long>)          return "long long";
-    else if constexpr (std::same_as<T, unsigned long long>) return "unsigned long long";
-    else if constexpr (std::same_as<T, float>)              return "float";
-    else if constexpr (std::same_as<T, double>)             return "double";
-    else if constexpr (std::same_as<T, long double>)        return "long double";
-    else                                                    return "unknown type";
+#if defined(__cpp_impl_reflection)
+    return std::meta::display_string_of(^^T);
+#else
+    return "unknown type";
+#endif
 }
 } // namespace sqlpp::utils
 
@@ -438,6 +438,85 @@ concept readable = requires(sqlite3_stmt* statement, int column)
     } -> std::same_as<AdapterResult<std::remove_cvref_t<T>>>;
 };
 
+namespace detail
+{
+#if defined(__cpp_impl_reflection)
+// Plain text keeps the diagnostic visible in terminals, IDEs, and captured build logs.
+consteval std::string
+compile_error(std::string_view message)
+{
+    std::string text = "\n\n==================== SQLPP ERROR ====================\n";
+    const auto fix = message.find("; ");
+    text += message.substr(0, fix);
+    if (fix != std::string_view::npos)
+    {
+        text += "\n\nFix: ";
+        text += message.substr(fix + 2);
+    }
+    text += "\n=====================================================\n";
+    return text;
+}
+
+template <typename T, std::size_t Index = 0>
+consteval bool
+check_binding_type()
+{
+    constexpr bool valid = bindable<T>;
+    if constexpr (!valid)
+    {
+        constexpr auto message = []
+        {
+            std::string text = "sqlpp: unsupported binding type '";
+            text += utils::type_name<raw_value_t<T>>();
+            text += "'";
+            if constexpr (Index != 0)
+            {
+                text += " for argument ";
+                std::string digits;
+                for (auto n = Index; n != 0; n /= 10)
+                    digits += char('0' + n % 10);
+                for (auto i = digits.size(); i != 0; --i)
+                    text += digits[i - 1];
+            }
+            if constexpr (std::same_as<raw_value_t<T>, const char*> ||
+                          std::same_as<raw_value_t<T>, char*>)
+                text += "; use std::string_view{text} or std::string{text}";
+            else if constexpr (requires(sqlite3_stmt* stmt, T&& value) {
+                                   sqlite_adapter<adapter_value_t<T>>::bind(
+                                       stmt, 1, std::forward<T>(value));
+                               })
+                text += "; sqlite_adapter<T>::bind() must return sqlpp::AdapterResult<void>";
+            else
+                text += "; use a supported C++ type or provide "
+                        "sqlpp::sqlite_adapter<T>::bind(sqlite3_stmt*, int, value) returning "
+                        "sqlpp::AdapterResult<void>";
+            return compile_error(text);
+        };
+        static_assert(valid, message());
+    }
+    return valid;
+}
+
+template <typename T>
+consteval std::string
+read_type_message(std::string_view field = {}, std::string_view row = {})
+{
+    std::string text = "sqlpp: unsupported result type";
+    if (!field.empty()) text += " for field '" + std::string(field) + "'";
+    if (!row.empty()) text += " in '" + std::string(row) + "'";
+    text += ": '" + std::string(utils::type_name<T>()) + "'";
+    if constexpr (requires(sqlite3_stmt* stmt) {
+                      sqlite_adapter<std::remove_cvref_t<T>>::read(stmt, 0);
+                  })
+        text += "; sqlite_adapter<T>::read() must return sqlpp::AdapterResult<T>";
+    else
+        text += "; provide sqlpp::sqlite_adapter<T>::read(sqlite3_stmt*, int) returning "
+                "sqlpp::AdapterResult<T>";
+    return compile_error(text);
+}
+#endif
+} // namespace detail
+
 template <typename T>
 inline constexpr bool is_optional_v = false;
 
@@ -498,11 +577,17 @@ public:
         auto context = [&]
         {
             const char* sql = statement_ ? sqlite3_sql(statement_) : nullptr;
+            const char* name =
+                statement_ && column >= 0 && column < sqlite3_column_count(statement_)
+                    ? sqlite3_column_name(statement_, column)
+                    : nullptr;
             return ErrorContext{
                 .operation = Operation::read,
                 .sql = sql ? sql : "",
                 .location = location,
                 .column = column,
+                .cpp_type = std::string(utils::type_name<std::remove_cvref_t<T>>()),
+                .column_name = name ? name : "",
             };
         };
 
@@ -548,12 +633,15 @@ public:
     Result<std::remove_cvref_t<T>> get(
         int, std::source_location = std::source_location::current()) const
     {
-        static_assert(
-            readable<T>,
-            "sqlpp: unsupported result type; use a supported C++ type or "
-            "provide sqlpp::sqlite_adapter<T>::read()");
+        constexpr bool valid = readable<T>;
+#if defined(__cpp_impl_reflection)
+        static_assert(valid, detail::read_type_message<T>());
+#else
+        static_assert(valid,
+                      "sqlpp: unsupported result type; provide sqlpp::sqlite_adapter<T>::read()");
+#endif
 
-        return {};
+        return std::unexpected(Error{});
     }
 
 private:
@@ -625,40 +713,56 @@ check_row_type()
     if constexpr (!std::is_class_v<T> || !std::is_aggregate_v<T>)
     {
         static_assert(std::is_class_v<T> && std::is_aggregate_v<T>,
-                      "sqlpp: fetch<T> requires a public aggregate struct");
+                      compile_error("sqlpp: fetch<T> requires a public aggregate struct"));
         return false;
     }
     else if constexpr (!std::meta::bases_of(^^T, std::meta::access_context::unprivileged()).empty())
     {
         static_assert(std::meta::bases_of(^^T, std::meta::access_context::unprivileged()).empty(),
-                      "sqlpp: fetched structs must not have base classes");
+                      compile_error("sqlpp: fetched structs must not have base classes"));
         return false;
     }
     else
     {
         static constexpr auto members = std::define_static_array(
             std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::unprivileged()));
-        static_assert(!members.empty(), "sqlpp: fetched structs must have at least one field");
-        bool valid = !members.empty();
-        template for (constexpr auto member : members)
+        static_assert(!members.empty(),
+                      compile_error("sqlpp: fetched structs must have at least one field"));
+        constexpr bool fields_valid = []
         {
-            using Field = [:std::meta::type_of(member):];
-            constexpr bool writable = !std::is_reference_v<Field> &&
-                                      std::is_assignable_v<Field&, Field> &&
-                                      !std::meta::is_bit_field(member);
-            static_assert(writable,
-                          std::string{"sqlpp: field '"} +
-                              std::string{std::meta::identifier_of(member)} +
-                              "' must be writable and must not be a reference or bit-field");
-            static_assert(readable<Field>,
-                          std::string{"sqlpp: unsupported result type for field '"} +
-                              std::string{std::meta::identifier_of(member)} +
-                              "'; provide sqlpp::sqlite_adapter<T>::read()");
-            valid = valid && writable && readable<Field>;
-        }
-        static_assert(std::is_default_constructible_v<T>,
-                      "sqlpp: fetched structs must be default constructible");
-        return valid && std::is_default_constructible_v<T>;
+            bool valid = !members.empty();
+            template for (constexpr auto member : members)
+            {
+                using Field = [:std::meta::type_of(member):];
+                constexpr bool writable = !std::is_reference_v<Field> &&
+                                          std::is_assignable_v<Field&, Field> &&
+                                          !std::meta::is_bit_field(member);
+                constexpr auto name = std::meta::identifier_of(member);
+                if constexpr (std::is_reference_v<Field>)
+                    static_assert(!std::is_reference_v<Field>,
+                                  compile_error(std::string{"sqlpp: field '"} + std::string(name) +
+                                                "' must not be a reference"));
+                else if constexpr (std::meta::is_bit_field(member))
+                    static_assert(!std::meta::is_bit_field(member),
+                                  compile_error(std::string{"sqlpp: field '"} + std::string(name) +
+                                                "' must not be a bit-field"));
+                else if constexpr (!writable)
+                    static_assert(writable,
+                                  compile_error(std::string{"sqlpp: field '"} + std::string(name) +
+                                                "' must be writable"));
+                else
+                {
+                    constexpr bool can_read = readable<Field>;
+                    static_assert(can_read, read_type_message<Field>(name, utils::type_name<T>()));
+                }
+                valid = valid && writable && readable<Field>;
+            }
+            return valid;
+        }();
+        if constexpr (fields_valid)
+            static_assert(std::is_default_constructible_v<T>,
+                          compile_error("sqlpp: fetched structs must be default constructible"));
+        return fields_valid && std::is_default_constructible_v<T>;
     }
 }
 #endif
@@ -668,8 +772,9 @@ find_column(sqlite3_stmt* statement, std::string_view field, ErrorContext contex
 {
     auto failure = [&](ErrorKind kind, std::string message) -> Result<int>
     {
-        context.operation = Operation::read;
+        context.operation = Operation::map;
         context.sql = sqlite3_sql(statement);
+        context.field = field;
         return std::unexpected(Error{
             .kind = kind,
             .message = std::move(message),
@@ -684,14 +789,29 @@ find_column(sqlite3_stmt* statement, std::string_view field, ErrorContext contex
         {
             if (found != -1)
                 return failure(ErrorKind::duplicate_column,
-                               "More than one result column matches field '" + std::string(field) +
-                                   "'");
+                               std::format("Result columns at indexes {} and {} (zero-based) both "
+                                           "match field '{}'; use distinct SQL aliases",
+                                           found,
+                                           column,
+                                           field));
             found = column;
         }
     }
     if (found == -1)
-        return failure(ErrorKind::missing_column,
-                       "No result column matches field '" + std::string(field) + "'");
+    {
+        std::string names;
+        for (int column = 0; column < sqlite3_column_count(statement); ++column)
+        {
+            if (column != 0) names += ", ";
+            const char* name = sqlite3_column_name(statement, column);
+            names += "\"" + std::string(name ? name : "") + "\"";
+        }
+        return failure(
+            ErrorKind::missing_column,
+            "No result column matches field '" + std::string(field) +
+                "'. Returned columns: " + names +
+                ". Column matching is case-sensitive; use an SQL alias to match the field name");
+    }
     return found;
 }
 } // namespace sqlpp::detail
@@ -733,6 +853,45 @@ inline constexpr bool is_named_argument_v<NamedArg<T>> = true;
 
 template <typename T>
 concept named_argument = is_named_argument_v<std::remove_cvref_t<T>>;
+
+namespace detail
+{
+#if defined(__cpp_impl_reflection)
+template <std::size_t Index, typename T>
+consteval bool
+check_argument()
+{
+    if constexpr (named_argument<T>)
+        return check_binding_type<decltype(std::declval<T>().value), Index>();
+    else return check_binding_type<T, Index>();
+}
+
+template <typename... Args>
+consteval bool
+check_arguments()
+{
+    constexpr bool mixed = (named_argument<Args> || ...) && !(named_argument<Args> && ...);
+    static_assert(
+        !mixed,
+        compile_error(
+            "sqlpp: Cannot mix positional values and sqlpp::arg() named arguments in one call"));
+    if constexpr (mixed) return false;
+    else
+        return []<std::size_t... I>(std::index_sequence<I...>)
+        {
+            return (check_argument<I + 1, Args>() & ... & true);
+        }(std::index_sequence_for<Args...>{});
+}
+#endif
+
+inline Error
+with_caller(Error error, Operation caller, std::string_view row_type = {})
+{
+    error.context.caller = caller;
+    error.context.row_type = row_type;
+    return error;
+}
+} // namespace detail
 
 /** @brief Unique owner of a prepared SQLite statement. */
 class Statement
@@ -777,6 +936,7 @@ public:
         auto result = sqlite_adapter<value_type>::bind(statement_, index, std::forward<T>(value));
         if (!result)
         {
+            context.cpp_type = utils::type_name<raw_value_t<T>>();
             return std::unexpected(
                 make_adapter_error(
                     std::move(result.error()), Operation::bind, index,
@@ -798,12 +958,12 @@ public:
         ErrorContext = {
             .location = std::source_location::current()})
     {
-        static_assert(
-            bindable<T>,
-            "sqlpp: unsupported binding type; use a supported C++ type or "
-            "specialize sqlpp::sqlite_adapter<T>. Supported text types are "
-            "std::string, std::string_view, and character arrays; convert "
-            "const char* to std::string_view explicitly");
+#if defined(__cpp_impl_reflection)
+        detail::check_binding_type<T>();
+#else
+        static_assert(bindable<T>,
+                      "sqlpp: unsupported binding type; provide sqlpp::sqlite_adapter<T>::bind()");
+#endif
 
         return {};
     }
@@ -820,12 +980,12 @@ public:
         ErrorContext = {
             .location = std::source_location::current()})
     {
-        static_assert(
-            bindable<T>,
-            "sqlpp: unsupported binding type; use a supported C++ type or "
-            "specialize sqlpp::sqlite_adapter<T>. Supported text types are "
-            "std::string, std::string_view, and character arrays; convert "
-            "const char* to std::string_view explicitly");
+#if defined(__cpp_impl_reflection)
+        detail::check_binding_type<T>();
+#else
+        static_assert(bindable<T>,
+                      "sqlpp: unsupported binding type; provide sqlpp::sqlite_adapter<T>::bind()");
+#endif
 
         return {};
     }
@@ -1020,6 +1180,7 @@ private:
                     context.operation = Operation::bind;
                     context.sql = sqlite3_sql(statement_);
                     context.parameter = *index;
+                    context.parameter_name = argument.name;
                     result = std::unexpected(Error{
                         .kind = ErrorKind::duplicate_parameter,
                         .message = "SQL parameter '" + std::string(argument.name) +
@@ -1172,14 +1333,21 @@ public:
     template <typename... Args>
     [[nodiscard]] Result<void> execute(Sql sql, Args&&... args)
     {
-        ErrorContext context{.location = sql.location};
-        auto statement = query(sql, std::forward<Args>(args)...);
-        if (!statement)
+#if defined(__cpp_impl_reflection)
+        if constexpr (detail::check_arguments<Args...>())
+#endif
         {
-            return std::unexpected(std::move(statement.error()));
-        }
+            ErrorContext context{.location = sql.location, .caller = Operation::execute};
+            auto statement = query(sql, std::forward<Args>(args)...);
+            if (!statement)
+            {
+                return std::unexpected(
+                    detail::with_caller(std::move(statement.error()), Operation::execute));
+            }
 
-        return execute_prepared(*statement, sql.text, std::move(context));
+            return execute_prepared(*statement, sql.text, std::move(context));
+        }
+        return {};
     }
 
     /**
@@ -1196,20 +1364,28 @@ public:
     template <typename... Args>
     [[nodiscard]] Result<Statement> query(Sql sql, Args&&... args)
     {
-        ErrorContext context{.location = sql.location};
-        auto statement = prepare(sql.text, context);
-        if (!statement)
+#if defined(__cpp_impl_reflection)
+        if constexpr (detail::check_arguments<Args...>())
+#endif
         {
-            return std::unexpected(statement.error());
-        }
+            ErrorContext context{.location = sql.location, .caller = Operation::query};
+            auto statement = prepare(sql.text, context);
+            if (!statement)
+            {
+                return std::unexpected(
+                    detail::with_caller(std::move(statement.error()), Operation::query));
+            }
 
-        auto bound = statement->bind_all(context, std::forward<Args>(args)...);
-        if (!bound)
-        {
-            return std::unexpected(bound.error());
-        }
+            auto bound = statement->bind_all(context, std::forward<Args>(args)...);
+            if (!bound)
+            {
+                return std::unexpected(
+                    detail::with_caller(std::move(bound.error()), Operation::query));
+            }
 
-        return std::move(*statement);
+            return std::move(*statement);
+        }
+        return std::unexpected(Error{});
     }
 
     /**
@@ -1224,14 +1400,18 @@ public:
     [[nodiscard]] Result<std::vector<T>> fetch(Sql sql, Args&&... args)
     {
 #if defined(__cpp_impl_reflection)
-        if constexpr (detail::check_row_type<T>())
+        if constexpr (detail::check_row_type<T>() & detail::check_arguments<Args...>())
         {
             static constexpr auto members =
                 std::define_static_array(std::meta::nonstatic_data_members_of(
                     ^^T, std::meta::access_context::unprivileged()));
-            ErrorContext context{.location = sql.location};
+            ErrorContext context{.location = sql.location,
+                                 .caller = Operation::fetch,
+                                 .row_type = std::string(utils::type_name<T>())};
             auto statement = query(sql, std::forward<Args>(args)...);
-            if (!statement) return std::unexpected(std::move(statement.error()));
+            if (!statement)
+                return std::unexpected(detail::with_caller(
+                    std::move(statement.error()), Operation::fetch, utils::type_name<T>()));
 
             if (sqlite3_column_count(statement->native_handle()) == 0)
             {
@@ -1250,13 +1430,19 @@ public:
             {
                 auto column = detail::find_column(
                     statement->native_handle(), std::meta::identifier_of(member), context);
-                if (!column) return std::unexpected(std::move(column.error()));
+                if (!column)
+                {
+                    using Field = [:std::meta::type_of(member):];
+                    column.error().context.cpp_type = utils::type_name<Field>();
+                    return std::unexpected(std::move(column.error()));
+                }
                 columns[index++] = *column;
             }
 
             std::vector<T> rows;
             while (true)
             {
+                context.row = rows.size() + 1;
                 auto stepped = statement->step(context);
                 if (!stepped) return std::unexpected(std::move(stepped.error()));
                 if (!*stepped) return rows;
@@ -1271,9 +1457,10 @@ public:
                     auto field = row.get<Field>(columns[index++], sql.location);
                     if (!field)
                     {
-                        field.error().message = std::format("Field '{}': {}",
-                                                            std::meta::identifier_of(member),
-                                                            field.error().message);
+                        field.error().context.caller = Operation::fetch;
+                        field.error().context.row_type = context.row_type;
+                        field.error().context.row = context.row;
+                        field.error().context.field = std::meta::identifier_of(member);
                         return std::unexpected(std::move(field.error()));
                     }
                     value.[:member:] = std::move(*field);
@@ -1332,6 +1519,12 @@ to_string(Operation operation) noexcept
     case Operation::reset:          return "reset";
     case Operation::clear_bindings: return "clear bindings";
     case Operation::read:           return "read";
+    case Operation::query:
+        return "query";
+    case Operation::fetch:
+        return "fetch";
+    case Operation::map:
+        return "mapping";
     case Operation::unknown:        return "operation";
     }
 
@@ -1370,11 +1563,25 @@ to_string(ErrorKind kind) noexcept
 inline std::string
 format_error(const Error& error)
 {
-    std::string output = std::format(
-        "sqlpp: {} failed\nKind: {}\nMessage: {}",
-        to_string(error.context.operation),
-        to_string(error.kind),
-        error.message);
+    const auto& context = error.context;
+    const auto caller = context.caller == Operation::unknown ? context.operation : context.caller;
+    std::string output = "sqlpp: " + std::string(to_string(caller));
+    if (caller == Operation::fetch && !context.row_type.empty())
+        output += "<" + context.row_type + ">";
+    output += " failed";
+    if (caller != context.operation)
+        output += " during " + std::string(to_string(context.operation));
+    output += ": " + error.message;
+    output += "\nKind: " + std::string(to_string(error.kind));
+    if (context.row)
+        output += std::format("\n{}: {} (one-based)",
+                              context.operation == Operation::step ? "Attempted result row"
+                                                                   : "Result row",
+                              *context.row);
+    if (!context.field.empty())
+        output +=
+            "\nField: " + (context.row_type.empty() ? "" : context.row_type + "::") + context.field;
+    if (!context.cpp_type.empty()) output += "\nC++ type: " + context.cpp_type;
 
     if (error.kind == ErrorKind::sqlite_failure && error.sqlite_code)
     {
@@ -1396,12 +1603,17 @@ format_error(const Error& error)
     }
     if (error.context.column)
     {
-        output += std::format("\nColumn: {}", *error.context.column);
+        output += "\nColumn: ";
+        if (!context.column_name.empty()) output += "\"" + context.column_name + "\" ";
+        output += std::format("index {} (zero-based)", *context.column);
     }
     if (error.context.parameter)
     {
-        output += std::format("\nParameter: {}", *error.context.parameter);
+        output += std::format("\nParameter: {} (one-based)", *context.parameter);
+        if (!context.parameter_name.empty()) output += " \"" + context.parameter_name + "\"";
     }
+    else if (!context.parameter_name.empty())
+        output += "\nParameter: \"" + context.parameter_name + "\"";
 
     return output;
 }
@@ -1532,6 +1744,7 @@ Statement::parameter_index(
         const char* sql = sqlite3_sql(statement_);
         context.operation = Operation::bind;
         context.sql = sql ? sql : "";
+        context.parameter_name = parameter;
         return std::unexpected(Error{
             .kind = ErrorKind::unknown_parameter,
             .sqlite_code = std::nullopt,
@@ -1595,6 +1808,8 @@ Statement::make_adapter_error(
     ErrorContext context) const
 {
     context.parameter = parameter;
+    const char* name = statement_ ? sqlite3_bind_parameter_name(statement_, parameter) : nullptr;
+    context.parameter_name = name ? name : "";
     if (error.kind == AdapterErrorKind::sqlite_failure)
     {
         return make_error(
@@ -1719,7 +1934,7 @@ Database::execute_prepared(
             .kind = ErrorKind::result_rows_not_allowed,
             .sqlite_code = std::nullopt,
             .message = "execute() cannot be used with a statement that "
-                       "produces rows; use query()",
+                       "produces rows; use fetch<T>()",
             .context = std::move(context),
         });
     }
@@ -1735,7 +1950,7 @@ Database::execute_prepared(
         return std::unexpected(Error{
             .kind = ErrorKind::result_rows_not_allowed,
             .sqlite_code = std::nullopt,
-            .message = "execute() unexpectedly produced a row; use query()",
+            .message = "execute() unexpectedly produced a row; use fetch<T>()",
             .context = std::move(context),
         });
     }
