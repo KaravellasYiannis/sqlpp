@@ -1,0 +1,35 @@
+PROJECT_NAME           = sqlpp
+PROJECT_BRIEF          = "Type-safe SQLite for modern C++"
+OUTPUT_DIRECTORY       = build/docs
+INPUT                  = README.md docs/guide.md docs/adapters.md sqlpp.hpp
+USE_MDFILE_AS_MAINPAGE  = README.md
+EXAMPLE_PATH           = docs/examples
+EXAMPLE_PATTERNS       = *.cpp
+FILE_PATTERNS          = *.hpp *.md
+RECURSIVE              = NO
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+EXCLUDE_SYMBOLS        = sqlpp::detail sqlpp::detail::*
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+# Parse the ordinary C++ fallback; Doxygen does not need to parse reflection bodies.
+PREDEFINED             = __cplusplus=202600L
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_UNDOC_ENUM_VAL  = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+HTML_EXTRA_STYLESHEET  = docs/style.css
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+FULL_PATH_NAMES        = NO

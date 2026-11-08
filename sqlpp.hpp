@@ -1,6 +1,13 @@
 #ifndef SQLPP_HPP
 #define SQLPP_HPP
 
+/**
+ * @file sqlpp.hpp
+ * @brief Header-only SQLite access with bound values and reflected owning rows.
+ * @details Include this header and link SQLite. Automatic row mapping requires
+ * GCC 16+ with -std=c++26 -freflection. See the usage and adapter guides.
+ */
+
 #include <array>
 #include <cmath>
 #include <concepts>
@@ -22,86 +29,91 @@
 ////////////////////////////////
 //~ yk: Errors and diagnostic utilities
 
+/** @brief SQLite ownership, typed values, eager queries, and structured errors. */
 namespace sqlpp
 {
 
 /** @brief Operation being performed at the current context. */
 enum class Operation
 {
-    unknown,
-    open,
-    prepare,
-    bind,
-    execute,
-    step,
-    reset,
-    clear_bindings,
-    read,
-    query,
-    fetch,
-    map,
+    unknown, ///< No specific operation is recorded.
+    open, ///< Open a SQLite connection.
+    prepare, ///< Compile SQL into a prepared statement.
+    bind, ///< Bind a value to a parameter.
+    execute, ///< Run a statement without result rows.
+    step, ///< Advance prepared-statement execution.
+    reset, ///< Rewind a prepared statement.
+    clear_bindings, ///< Replace bound values with NULL.
+    read, ///< Decode a column value.
+    query, ///< Prepare and bind a low-level statement.
+    fetch, ///< Fetch an owning collection of decoded rows.
+    map, ///< Match result columns to reflected fields.
 };
 
-/** @brief possible error kinds. */
+/** @brief Classifies native SQLite and library validation failures. */
 enum class ErrorKind
 {
-    sqlite_failure,
-    adapter_conversion,
-    unknown_parameter,
-    duplicate_parameter,
-    parameter_count_mismatch,
-    column_out_of_range,
-    no_current_row,
-    unexpected_null,
-    sql_too_large,
-    no_statement,
-    multiple_statements,
-    result_rows_not_allowed,
-    result_rows_required,
-    missing_column,
-    duplicate_column,
+    sqlite_failure, ///< SQLite reported a native failure.
+    adapter_conversion, ///< A value adapter rejected a conversion.
+    unknown_parameter, ///< A named parameter does not exist in the SQL.
+    duplicate_parameter, ///< The same named parameter was supplied more than once.
+    parameter_count_mismatch, ///< Bound arguments do not cover the statement parameters.
+    column_out_of_range, ///< A zero-based column index is outside the result.
+    no_current_row, ///< No result row is currently available.
+    unexpected_null, ///< SQL NULL was read into a non-optional type.
+    sql_too_large, ///< SQL exceeds the supported SQLite text length.
+    no_statement, ///< SQL contains no executable statement.
+    multiple_statements, ///< SQL contains more than one executable statement.
+    result_rows_not_allowed, ///< execute() received a statement with result columns.
+    result_rows_required, ///< fetch() received a statement without result columns.
+    missing_column, ///< A reflected field has no matching result column.
+    duplicate_column, ///< A reflected field matches more than one result column.
 };
 
 /** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
 struct ErrorContext
 {
-    Operation operation{Operation::unknown};
-    std::string sql{};
-    std::source_location location{};
-    std::optional<int> column{};
-    std::optional<int> parameter{};
-    Operation caller{Operation::unknown}; // Public operation; operation is the failure phase.
-    std::optional<std::size_t> row{}; // One-based result row (or attempted row for step errors).
-    std::string row_type{};
-    std::string field{};
-    std::string cpp_type{};
-    std::string column_name{};
-    std::string parameter_name{};
+    Operation operation{Operation::unknown}; ///< Failure phase; caller records the public entry point.
+    std::string sql{}; ///< SQL text associated with the failure, when available.
+    std::source_location location{}; ///< Calling expression that initiated the operation.
+    std::optional<int> column{}; ///< Zero-based column index, when available.
+    std::optional<int> parameter{}; ///< One-based SQLite parameter index, when available.
+    Operation caller{Operation::unknown}; ///< Public operation that initiated the failure.
+    std::optional<std::size_t> row{}; ///< One-based result row, or attempted row for step failures.
+    std::string row_type{}; ///< Reflected result type, when available.
+    std::string field{}; ///< Reflected field name, when available.
+    std::string cpp_type{}; ///< C++ value type associated with the failure.
+    std::string column_name{}; ///< SQLite result-column name, when available.
+    std::string parameter_name{}; ///< SQL parameter name, when available.
 };
 
 /** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
 struct Error
 {
-    ErrorKind kind{};
-    std::optional<int> sqlite_code{}; // Native SQLite result code
-    std::string message{};
-    ErrorContext context{};
+    ErrorKind kind{}; ///< Structured error classification.
+    std::optional<int> sqlite_code{}; ///< Native SQLite result code; absent for library validation errors.
+    std::string message{}; ///< Human-readable explanation of the failure.
+    ErrorContext context{}; ///< SQL, source location, and available value context.
 };
 
+/** @brief Returns a display name for an operation. */
 [[nodiscard]] std::string_view to_string(Operation operation) noexcept;
+/** @brief Returns a display name for an error classification. */
 [[nodiscard]] std::string_view to_string(ErrorKind kind) noexcept;
 
 /** @brief Formats all available diagnostic fields for display. */
 [[nodiscard]] std::string format_error(const Error& error);
 
+/** @brief An owning value or a structured Error; void represents success only. */
 template <typename T>
 using Result = std::expected<T, Error>;
 
 } // namespace sqlpp
 
+/** @brief Diagnostic type-name utilities. */
 namespace sqlpp::utils
 {
-/** @brief get the typename as text form */
+/** @brief Returns a reflected display name, or "unknown type" without reflection. */
 template <typename T>
 constexpr std::string_view
 type_name()
@@ -123,17 +135,18 @@ namespace sqlpp
 /** @brief Identifies the kind of failure returned by an adapter. */
 enum class AdapterErrorKind
 {
-    sqlite_failure,
-    conversion_failure,
+    sqlite_failure, ///< A SQLite binding or access operation failed.
+    conversion_failure, ///< The C++ value or SQLite storage cannot be converted.
 };
 
-/** @brief Adapter Error representation */
+/** @brief Adapter failure before SQL and call-site context is attached. */
 struct AdapterError
 {
-    AdapterErrorKind kind{};
-    std::optional<int> sqlite_code{};
-    std::string message{};
+    AdapterErrorKind kind{}; ///< Whether SQLite failed or value conversion failed.
+    std::optional<int> sqlite_code{}; ///< Native SQLite code for sqlite_failure; otherwise absent.
+    std::string message{}; ///< Human-readable explanation of the failure.
 
+    /** @brief Creates an adapter error from a native SQLite failure code. */
     static AdapterError sqlite_failure(int code)
     {
         return {
@@ -142,6 +155,7 @@ struct AdapterError
             .message = {},
         };
     }
+    /** @brief Creates an adapter error explaining a rejected value conversion. */
     static AdapterError conversion_failure(std::string message)
     {
         return {
@@ -152,9 +166,11 @@ struct AdapterError
     }
 };
 
+/** @brief Adapter value or conversion/native failure, before public context is added. */
 template <typename T>
 using AdapterResult = std::expected<T, AdapterError>;
 
+/** @brief Converts SQLITE_OK to success and any other code to an adapter error. */
 inline AdapterResult<void> sqlite_result(int code) noexcept
 {
     if (code == SQLITE_OK)
@@ -202,23 +218,31 @@ require_storage(sqlite3_stmt* statement, int column, int expected)
  *
  * A specialization may provide bind(), read(), or both. The bindable and
  * readable concepts expose only operations supplied by the specialization.
+ * bind(sqlite3_stmt*, int, value) must return AdapterResult<void> and receives
+ * a one-based parameter index. read(sqlite3_stmt*, int) must return
+ * AdapterResult<T> and receives a zero-based column index on the current row.
+ * Readers are responsible for returned-value lifetimes. See the adapter guide.
  */
 template <typename T>
 struct sqlite_adapter;
 
+/** @brief Built-in value adapter for std::nullptr_t. */
 template<>
 struct sqlite_adapter<std::nullptr_t>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullptr_t) noexcept
     {
         return sqlite_result(sqlite3_bind_null(statement, index));
     }
 };
 
+/** @brief INTEGER adapter with signed SQLite binding and checked C++ decoding ranges. */
 template <std::integral T>
     requires(!std::same_as<T, bool> && sizeof(T) <= sizeof(std::int64_t))
 struct sqlite_adapter<T>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, T value)
     {
         if constexpr (std::is_unsigned_v<T>)
@@ -236,6 +260,7 @@ struct sqlite_adapter<T>
             statement, index, static_cast<std::int64_t>(value)));
     }
 
+    /** @brief Decodes a zero-based column, checking storage class and representable range. */
     static AdapterResult<T> read(sqlite3_stmt* statement, int column)
     {
         auto storage = detail::require_storage(statement, column, SQLITE_INTEGER);
@@ -263,9 +288,11 @@ struct sqlite_adapter<T>
     }
 };
 
+/** @brief REAL adapter accepting INTEGER or REAL on read, with checked finite ranges. */
 template <std::floating_point T>
 struct sqlite_adapter<T>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, T value)
     {
         if (std::isfinite(value) && (value < -std::numeric_limits<double>::max() ||
@@ -277,6 +304,7 @@ struct sqlite_adapter<T>
         return sqlite_result(sqlite3_bind_double(statement, index, static_cast<double>(value)));
     }
 
+    /** @brief Decodes a zero-based column, checking storage class and representable range. */
     static AdapterResult<T> read(sqlite3_stmt* statement, int column)
     {
         auto storage = detail::require_storage(statement, column, SQLITE_FLOAT);
@@ -302,9 +330,11 @@ struct sqlite_adapter<T>
     }
 };
 
+/** @brief Built-in value adapter for std::string_view. */
 template<>
 struct sqlite_adapter<std::string_view>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::string_view value)
     {
         const char* data = value.empty() ? "" : value.data();
@@ -315,14 +345,17 @@ struct sqlite_adapter<std::string_view>
     }
 };
 
+/** @brief Built-in value adapter for bool. */
 template<>
 struct sqlite_adapter<bool>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, bool value) noexcept
     {
         return sqlite_result(sqlite3_bind_int(statement, index, value ? 1 : 0));
     }
 
+    /** @brief Decodes a zero-based column, checking storage class and representable range. */
     static AdapterResult<bool> read(sqlite3_stmt* statement, int column)
     {
         auto storage = detail::require_storage(statement, column, SQLITE_INTEGER);
@@ -331,9 +364,11 @@ struct sqlite_adapter<bool>
     }
 };
 
+/** @brief Built-in value adapter for std::string. */
 template<>
 struct sqlite_adapter<std::string>
 {
+    /** @brief Decodes a zero-based column, checking storage class and representable range. */
     static AdapterResult<std::string> read(sqlite3_stmt* statement, int column)
     {
         auto storage = detail::require_storage(statement, column, SQLITE_TEXT);
@@ -362,9 +397,11 @@ struct sqlite_adapter<std::string>
 /** @brief Owned sequence of bytes used for SQLite BLOB values. */
 using Blob = std::vector<std::byte>;
 
+/** @brief Built-in value adapter for Blob. */
 template<>
 struct sqlite_adapter<Blob>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, const Blob& value) noexcept
     {
         // SQLite interprets a null pointer as SQL NULL regardless of size.
@@ -379,6 +416,7 @@ struct sqlite_adapter<Blob>
             SQLITE_TRANSIENT));
     }
 
+    /** @brief Decodes a zero-based column, checking storage class and representable range. */
     static AdapterResult<Blob> read(sqlite3_stmt* statement, int column)
     {
         auto storage = detail::require_storage(statement, column, SQLITE_BLOB);
@@ -402,9 +440,11 @@ struct sqlite_adapter<Blob>
     }
 };
 
+/** @brief Removes reference and cv qualifiers from an argument type. */
 template<typename T>
 using raw_value_t = std::remove_cvref_t<T>;
 
+/** @brief Whether T is a character array accepted as text input. */
 template<typename T>
 inline constexpr bool is_character_array_v =
     std::is_array_v<std::remove_reference_t<T>>
@@ -413,15 +453,18 @@ inline constexpr bool is_character_array_v =
             std::remove_extent_t<std::remove_reference_t<T>>>,
         char>;
 
+/** @brief Text inputs normalized to std::string_view for binding. */
 template<typename T>
 concept text_bindable =
     std::same_as<raw_value_t<T>, std::string>
     || std::same_as<raw_value_t<T>, std::string_view>
     || is_character_array_v<T>;
 
+/** @brief Adapter lookup type; normalizes text inputs to std::string_view. */
 template <typename T>
 using adapter_value_t = std::conditional_t<text_bindable<T>, std::string_view, raw_value_t<T>>;
 
+/** @brief T has an adapter bind operation returning exactly AdapterResult<void>. */
 template<typename T>
 concept bindable = requires(sqlite3_stmt* statement, int index, T&& value)
 {
@@ -430,6 +473,7 @@ concept bindable = requires(sqlite3_stmt* statement, int index, T&& value)
     } -> std::same_as<AdapterResult<void>>;
 };
 
+/** @brief T has an adapter read operation returning exactly AdapterResult<T>. */
 template <typename T>
 concept readable = requires(sqlite3_stmt* statement, int column)
 {
@@ -517,15 +561,19 @@ read_type_message(std::string_view field = {}, std::string_view row = {})
 #endif
 } // namespace detail
 
+/** @brief Whether a type is a std::optional specialization. */
 template <typename T>
 inline constexpr bool is_optional_v = false;
 
+/** @brief Recognizes nullable std::optional values. */
 template <typename T>
 inline constexpr bool is_optional_v<std::optional<T>> = true;
 
+/** @brief Built-in value adapter for std::optional<T>. */
 template <typename T>
 struct sqlite_adapter<std::optional<T>>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, const std::optional<T>& value)
     requires bindable<const T&>
     {
@@ -539,6 +587,7 @@ struct sqlite_adapter<std::optional<T>>
         return sqlite_adapter<value_type>::bind(statement, index, *value);
     }
 
+    /** @brief Decodes a zero-based column, checking storage class and representable range. */
     static AdapterResult<std::optional<T>> read(sqlite3_stmt* statement, int column)
     requires readable<T>
     {
@@ -550,9 +599,11 @@ struct sqlite_adapter<std::optional<T>>
     }
 };
 
+/** @brief Built-in value adapter for std::nullopt_t. */
 template<>
 struct sqlite_adapter<std::nullopt_t>
 {
+    /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
     static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullopt_t) noexcept
     {
         return sqlite_result(sqlite3_bind_null(statement, index));
@@ -566,9 +617,22 @@ struct sqlite_adapter<std::nullopt_t>
 
 namespace sqlpp {
 
+/**
+ * @brief Borrowed access to a prepared statement's current row.
+ * @warning Do not use a view after its statement steps, resets, moves, is
+ * assigned, or is destroyed. A view does not extend the statement's lifetime.
+ */
 class RowView
 {
 public:
+    /**
+     * @brief Decodes one current-row column through its value adapter.
+     * @tparam T Readable C++ value type; use std::optional<T> for nullable columns.
+     * @param column Zero-based column index.
+     * @param location Call site to attach to failures.
+     * @return The decoded value, or a state, index, NULL, storage, or conversion error.
+     * Built-in strings and blobs own their data. Custom adapters control ownership.
+     */
     template <readable T>
     [[nodiscard]]
     Result<std::remove_cvref_t<T>>
@@ -627,6 +691,7 @@ public:
         return std::move(*result);
     }
 
+    /** @brief Produces a focused diagnostic for unsupported result types. */
     template<typename T>
     requires (!readable<T>)
     [[nodiscard]]
@@ -826,8 +891,8 @@ namespace sqlpp
 template <typename T>
 struct NamedArg
 {
-    std::string_view name;
-    const T& value;
+    std::string_view name; ///< Borrowed SQL parameter name.
+    const T& value; ///< Borrowed bound value; it must outlive binding.
 };
 
 /**
@@ -843,14 +908,18 @@ NamedArg<T> arg(std::string_view name, const T& value)
     return {name, value};
 }
 
+/** @brief Creates a borrowed named argument using the variable spelling as its name. */
 #define SQLPP_ARG(x) ::sqlpp::arg(#x, x)
 
+/** @brief Whether a type is a NamedArg specialization. */
 template <typename T>
 inline constexpr bool is_named_argument_v = false;
 
+/** @brief Recognizes a named argument wrapper. */
 template <typename T>
 inline constexpr bool is_named_argument_v<NamedArg<T>> = true;
 
+/** @brief A NamedArg after removing reference and cv qualifiers. */
 template <typename T>
 concept named_argument = is_named_argument_v<std::remove_cvref_t<T>>;
 
@@ -893,7 +962,11 @@ with_caller(Error error, Operation caller, std::string_view row_type = {})
 }
 } // namespace detail
 
-/** @brief Unique owner of a prepared SQLite statement. */
+/**
+ * @brief Unique owner of a prepared SQLite statement.
+ * @details May outlive its Database wrapper: SQLite defers closing the connection
+ * until outstanding statements are finalized. Obtain one via prepare() or query().
+ */
 class Statement
 {
 public:
@@ -922,6 +995,7 @@ public:
      * @brief Binds a supported C++ value to a one-based parameter index.
      * @param index Parameter index.
      * @param value Value to bind.
+     * @param context Diagnostic context; defaults to the calling location.
      * @return Success, or details of an unknown parameter or SQLite bind error.
      */
     template <bindable T>
@@ -990,6 +1064,13 @@ public:
         return {};
     }
 
+    /**
+     * @brief Binds a value by SQL parameter name.
+     * @param name Name with or without a colon, at-sign, or dollar prefix.
+     * @param value Value copied or converted by the selected adapter.
+     * @param context Diagnostic context; defaults to the calling location.
+     * @return Success, or an unknown-parameter, SQLite, or conversion error.
+     */
     template <bindable T>
     [[nodiscard]]
     Result<void> bind(
@@ -1016,6 +1097,7 @@ public:
      * @brief Binds a NamedArg using the matching typed bind overload.
      * @tparam T Bound value type.
      * @param argument Parameter name and value to bind.
+     * @param context Diagnostic context; defaults to the calling location.
      * @return Success, or details of the bind error.
      */
     template <typename T>
@@ -1250,9 +1332,14 @@ namespace sqlpp
 /** @brief SQL text paired with the source location of the calling expression. */
 struct Sql
 {
-    std::string_view text;
-    std::source_location location;
+    std::string_view text; ///< Borrowed SQL text; it must outlive the operation.
+    std::source_location location; ///< Source location captured when constructing the SQL argument.
 
+    /**
+     * @brief Borrows SQL text and captures the caller's source location.
+     * @param value Text convertible to std::string_view; not copied here.
+     * @param source Location of the calling expression.
+     */
     template<typename T>
     requires std::constructible_from<std::string_view, T&&>
     Sql(
@@ -1295,6 +1382,7 @@ public:
      * The connection is opened for serialized, read-write access.
      *
      * @param path Filesystem path accepted by SQLite.
+     * @param context Diagnostic context; defaults to the calling location.
      * @return The owning database object, or details of the SQLite open error.
      */
     [[nodiscard]]
@@ -1310,6 +1398,7 @@ public:
      * whitespace and comments are allowed.
      *
      * @param sql SQL text to prepare.
+     * @param context Diagnostic context; defaults to the calling location.
      * @return An owning prepared statement, or details of the SQLite prepare
      * error.
      */
@@ -1395,6 +1484,19 @@ public:
      * Each writable field must have exactly one matching column; extra columns
      * are ignored. Mapping is checked even when no rows are returned, before
      * executing the statement. Any failure discards the partial collection.
+     * Names match case-sensitively, including aliases; default member initializers
+     * do not replace missing columns. T needs at least one directly declared field;
+     * references, bit-fields, and unsupported value types are rejected.
+     * An empty result is a successful empty vector. Values returned by built-in
+     * adapters own their storage. Failures after stepping do not roll back writes;
+     * use an explicit transaction when rollback is needed.
+     * @tparam T Public aggregate result type with readable, writable fields.
+     * @tparam Args Bound argument types; positional and named values cannot mix.
+     * @param sql One SQL statement with result columns, including RETURNING.
+     * @param args Values to bind through SQLite's binding API.
+     * @return All decoded rows, or the first preparation, binding, mapping,
+     * execution, or decoding error.
+     * @see execute, query
      */
     template <typename T, typename... Args>
     [[nodiscard]] Result<std::vector<T>> fetch(Sql sql, Args&&... args)
