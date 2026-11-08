@@ -41,64 +41,64 @@ namespace sqlpp
 /** @brief Operation being performed at the current context. */
 enum class Operation
 {
-    unknown, ///< No specific operation is recorded.
-    open, ///< Open a SQLite connection.
-    prepare, ///< Compile SQL into a prepared statement.
-    bind, ///< Bind a value to a parameter.
-    execute, ///< Run a statement without result rows.
-    step, ///< Advance prepared-statement execution.
-    reset, ///< Rewind a prepared statement.
+    unknown,        ///< No specific operation is recorded.
+    open,           ///< Open a SQLite connection.
+    prepare,        ///< Compile SQL into a prepared statement.
+    bind,           ///< Bind a value to a parameter.
+    execute,        ///< Run a statement without result rows.
+    step,           ///< Advance prepared-statement execution.
+    reset,          ///< Rewind a prepared statement.
     clear_bindings, ///< Replace bound values with NULL.
-    read, ///< Decode a column value.
-    query, ///< Prepare and bind a low-level statement.
-    fetch, ///< Fetch an owning collection of decoded rows.
-    map, ///< Match result columns to reflected fields.
+    read,           ///< Decode a column value.
+    query,          ///< Prepare and bind a low-level statement.
+    fetch,          ///< Fetch an owning collection of decoded rows.
+    map,            ///< Match result columns to reflected fields.
 };
 
 /** @brief Classifies native SQLite and library validation failures. */
 enum class ErrorKind
 {
-    sqlite_failure, ///< SQLite reported a native failure.
-    adapter_conversion, ///< A value adapter rejected a conversion.
-    unknown_parameter, ///< A named parameter does not exist in the SQL.
-    duplicate_parameter, ///< The same named parameter was supplied more than once.
+    sqlite_failure,           ///< SQLite reported a native failure.
+    adapter_conversion,       ///< A value adapter rejected a conversion.
+    unknown_parameter,        ///< A named parameter does not exist in the SQL.
+    duplicate_parameter,      ///< The same named parameter was supplied more than once.
     parameter_count_mismatch, ///< Bound arguments do not cover the statement parameters.
-    column_out_of_range, ///< A zero-based column index is outside the result.
-    no_current_row, ///< No result row is currently available.
-    unexpected_null, ///< SQL NULL was read into a non-optional type.
-    sql_too_large, ///< SQL exceeds the supported SQLite text length.
-    no_statement, ///< SQL contains no executable statement.
-    multiple_statements, ///< SQL contains more than one executable statement.
-    result_rows_not_allowed, ///< execute() received a statement with result columns.
-    result_rows_required, ///< fetch() received a statement without result columns.
-    missing_column, ///< A reflected field has no matching result column.
-    duplicate_column, ///< A reflected field matches more than one result column.
+    column_out_of_range,      ///< A zero-based column index is outside the result.
+    no_current_row,           ///< No result row is currently available.
+    unexpected_null,          ///< SQL NULL was read into a non-optional type.
+    sql_too_large,            ///< SQL exceeds the supported SQLite text length.
+    no_statement,             ///< SQL contains no executable statement.
+    multiple_statements,      ///< SQL contains more than one executable statement.
+    result_rows_not_allowed,  ///< execute() received a statement with result columns.
+    result_rows_required,     ///< fetch() received a statement without result columns.
+    missing_column,           ///< A reflected field has no matching result column.
+    duplicate_column,         ///< A reflected field matches more than one result column.
 };
 
 /** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
 struct ErrorContext
 {
     Operation operation{Operation::unknown}; ///< Failure phase; caller records the public entry point.
-    std::string sql{}; ///< SQL text associated with the failure, when available.
-    std::source_location location{}; ///< Calling expression that initiated the operation.
-    std::optional<int> column{}; ///< Zero-based column index, when available.
-    std::optional<int> parameter{}; ///< One-based SQLite parameter index, when available.
-    Operation caller{Operation::unknown}; ///< Public operation that initiated the failure.
-    std::optional<std::size_t> row{}; ///< One-based result row, or attempted row for step failures.
-    std::string row_type{}; ///< Reflected result type, when available.
-    std::string field{}; ///< Reflected field name, when available.
-    std::string cpp_type{}; ///< C++ value type associated with the failure.
-    std::string column_name{}; ///< SQLite result-column name, when available.
-    std::string parameter_name{}; ///< SQL parameter name, when available.
+    std::string sql{};                       ///< SQL text associated with the failure, when available.
+    std::source_location location{};         ///< Calling expression that initiated the operation.
+    std::optional<int> column{};             ///< Zero-based column index, when available.
+    std::optional<int> parameter{};          ///< One-based SQLite parameter index, when available.
+    Operation caller{Operation::unknown};    ///< Public operation that initiated the failure.
+    std::optional<std::size_t> row{};        ///< One-based result row, or attempted row for step failures.
+    std::string row_type{};                  ///< Reflected result type, when available.
+    std::string field{};                     ///< Reflected field name, when available.
+    std::string cpp_type{};                  ///< C++ value type associated with the failure.
+    std::string column_name{};               ///< SQLite result-column name, when available.
+    std::string parameter_name{};            ///< SQL parameter name, when available.
 };
 
 /** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
 struct Error
 {
-    ErrorKind kind{}; ///< Structured error classification.
+    ErrorKind kind{};                 ///< Structured error classification.
     std::optional<int> sqlite_code{}; ///< Native SQLite result code; absent for library validation errors.
-    std::string message{}; ///< Human-readable explanation of the failure.
-    ErrorContext context{}; ///< SQL, source location, and available value context.
+    std::string message{};            ///< Human-readable explanation of the failure.
+    ErrorContext context{};           ///< SQL, source location, and available value context.
 };
 
 /** @brief Returns a display name for an operation. */
@@ -150,16 +150,16 @@ namespace sqlpp
 /** @brief Identifies the kind of failure returned by an adapter. */
 enum class AdapterErrorKind
 {
-    sqlite_failure, ///< A SQLite binding or access operation failed.
+    sqlite_failure,     ///< A SQLite binding or access operation failed.
     conversion_failure, ///< The C++ value or SQLite storage cannot be converted.
 };
 
 /** @brief Adapter failure before SQL and call-site context is attached. */
 struct AdapterError
 {
-    AdapterErrorKind kind{}; ///< Whether SQLite failed or value conversion failed.
+    AdapterErrorKind kind{};          ///< Whether SQLite failed or value conversion failed.
     std::optional<int> sqlite_code{}; ///< Native SQLite code for sqlite_failure; otherwise absent.
-    std::string message{}; ///< Human-readable explanation of the failure.
+    std::string message{};            ///< Human-readable explanation of the failure.
 
     /** @brief Creates an adapter error from a native SQLite failure code. */
     static AdapterError sqlite_failure(int code)
@@ -898,7 +898,7 @@ template <typename T>
 struct NamedArg
 {
     std::string_view name; ///< Borrowed SQL parameter name.
-    const T& value; ///< Borrowed bound value; it must outlive binding.
+    const T& value;        ///< Borrowed bound value; it must outlive binding.
 };
 
 /**
@@ -1326,7 +1326,7 @@ namespace sqlpp
 /** @brief SQL text paired with the source location of the calling expression. */
 struct Sql
 {
-    std::string_view text; ///< Borrowed SQL text; it must outlive the operation.
+    std::string_view text;         ///< Borrowed SQL text; it must outlive the operation.
     std::source_location location; ///< Source location captured when constructing the SQL argument.
 
     /**
