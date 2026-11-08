@@ -1,10 +1,14 @@
 #ifndef SQLPP_HPP
 #define SQLPP_HPP
 
+#if !defined(__cpp_impl_reflection)
+#error "sqlpp requires C++26 reflection; use GCC 16+ with -std=c++26 -freflection"
+#else
+
 /**
  * @file sqlpp.hpp
  * @brief Header-only SQLite access with bound values and reflected owning rows.
- * @details Include this header and link SQLite. Automatic row mapping requires
+ * @details Include this header and link SQLite. The library requires
  * GCC 16+ with -std=c++26 -freflection. See the usage and adapter guides.
  */
 
@@ -113,16 +117,12 @@ using Result = std::expected<T, Error>;
 /** @brief Diagnostic type-name utilities. */
 namespace sqlpp::utils
 {
-/** @brief Returns a reflected display name, or "unknown type" without reflection. */
+/** @brief Returns a reflected display name. */
 template <typename T>
 constexpr std::string_view
 type_name()
 {
-#if defined(__cpp_impl_reflection)
     return std::meta::display_string_of(^^T);
-#else
-    return "unknown type";
-#endif
 }
 } // namespace sqlpp::utils
 
@@ -484,7 +484,6 @@ concept readable = requires(sqlite3_stmt* statement, int column)
 
 namespace detail
 {
-#if defined(__cpp_impl_reflection)
 // Plain text keeps the diagnostic visible in terminals, IDEs, and captured build logs.
 consteval std::string
 compile_error(std::string_view message)
@@ -558,7 +557,6 @@ read_type_message(std::string_view field = {}, std::string_view row = {})
                 "sqlpp::AdapterResult<T>";
     return compile_error(text);
 }
-#endif
 } // namespace detail
 
 /** @brief Whether a type is a std::optional specialization. */
@@ -699,12 +697,7 @@ public:
         int, std::source_location = std::source_location::current()) const
     {
         constexpr bool valid = readable<T>;
-#if defined(__cpp_impl_reflection)
         static_assert(valid, detail::read_type_message<T>());
-#else
-        static_assert(valid,
-                      "sqlpp: unsupported result type; provide sqlpp::sqlite_adapter<T>::read()");
-#endif
 
         return std::unexpected(Error{});
     }
@@ -770,7 +763,6 @@ private:
 
 namespace sqlpp::detail
 {
-#if defined(__cpp_impl_reflection)
 template <typename T>
 consteval bool
 check_row_type()
@@ -830,7 +822,6 @@ check_row_type()
         return fields_valid && std::is_default_constructible_v<T>;
     }
 }
-#endif
 
 inline Result<int>
 find_column(sqlite3_stmt* statement, std::string_view field, ErrorContext context)
@@ -925,7 +916,6 @@ concept named_argument = is_named_argument_v<std::remove_cvref_t<T>>;
 
 namespace detail
 {
-#if defined(__cpp_impl_reflection)
 template <std::size_t Index, typename T>
 consteval bool
 check_argument()
@@ -951,7 +941,6 @@ check_arguments()
             return (check_argument<I + 1, Args>() & ... & true);
         }(std::index_sequence_for<Args...>{});
 }
-#endif
 
 inline Error
 with_caller(Error error, Operation caller, std::string_view row_type = {})
@@ -1032,12 +1021,7 @@ public:
         ErrorContext = {
             .location = std::source_location::current()})
     {
-#if defined(__cpp_impl_reflection)
         detail::check_binding_type<T>();
-#else
-        static_assert(bindable<T>,
-                      "sqlpp: unsupported binding type; provide sqlpp::sqlite_adapter<T>::bind()");
-#endif
 
         return {};
     }
@@ -1054,12 +1038,7 @@ public:
         ErrorContext = {
             .location = std::source_location::current()})
     {
-#if defined(__cpp_impl_reflection)
         detail::check_binding_type<T>();
-#else
-        static_assert(bindable<T>,
-                      "sqlpp: unsupported binding type; provide sqlpp::sqlite_adapter<T>::bind()");
-#endif
 
         return {};
     }
@@ -1422,9 +1401,7 @@ public:
     template <typename... Args>
     [[nodiscard]] Result<void> execute(Sql sql, Args&&... args)
     {
-#if defined(__cpp_impl_reflection)
         if constexpr (detail::check_arguments<Args...>())
-#endif
         {
             ErrorContext context{.location = sql.location, .caller = Operation::execute};
             auto statement = query(sql, std::forward<Args>(args)...);
@@ -1453,9 +1430,7 @@ public:
     template <typename... Args>
     [[nodiscard]] Result<Statement> query(Sql sql, Args&&... args)
     {
-#if defined(__cpp_impl_reflection)
         if constexpr (detail::check_arguments<Args...>())
-#endif
         {
             ErrorContext context{.location = sql.location, .caller = Operation::query};
             auto statement = prepare(sql.text, context);
@@ -1501,7 +1476,6 @@ public:
     template <typename T, typename... Args>
     [[nodiscard]] Result<std::vector<T>> fetch(Sql sql, Args&&... args)
     {
-#if defined(__cpp_impl_reflection)
         if constexpr (detail::check_row_type<T>() & detail::check_arguments<Args...>())
         {
             static constexpr auto members =
@@ -1570,10 +1544,6 @@ public:
                 rows.push_back(std::move(value));
             }
         }
-#else
-        static_assert(sizeof(T) == 0,
-                      "sqlpp: fetch<T> requires C++26 reflection; use GCC 16+ with -freflection");
-#endif
         return {};
     }
 
@@ -2139,5 +2109,7 @@ Database::prepare(std::string_view sql, ErrorContext context)
 }
 
 } // namespace sqlpp
+
+#endif // __cpp_impl_reflection
 
 #endif // SQLPP_HPP

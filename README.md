@@ -44,6 +44,10 @@ Copy `sqlpp.hpp` into your project. Consumers need GCC 16+ with a C++26 standard
 library supporting reflection, `-std=c++26 -freflection`, SQLite headers, and
 SQLite linked with `-lsqlite3`. SQLite is a separate dependency.
 
+Reflection is required for all library use; including `sqlpp.hpp` without it
+produces a compile-time error. Clang/clangd 23 cannot analyze the library because
+they lack reflection support.
+
 Supported argument and field types are checked at compile time. SQL syntax,
 parameter coverage, column names, NULLs, and value ranges are checked at runtime.
 There is no compile-time validation of SQL against your database schema.
