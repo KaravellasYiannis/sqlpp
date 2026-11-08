@@ -1,5 +1,28 @@
 # Usage guide
 
+## Connect, query, disconnect
+
+This complete program opens `app.sqlite`, runs a query with a bound
+value, and prints the decoded result. It needs no tables or setup:
+
+\include minimal.cpp
+
+```sh
+g++ -std=c++26 -freflection -I. docs/examples/minimal.cpp -lsqlite3 -o minimal
+./minimal
+```
+
+Output:
+
+```text
+Hello, sqlpp!
+```
+
+`Database` closes its connection automatically when destroyed; no explicit
+disconnect call is needed. `app.sqlite` is created in the current directory if
+it does not exist; replace it with your application's database path. `fetch`
+returns owning values and destroys its internal statement before returning.
+
 ## A task tracker
 
 This command-line program opens `tasks.sqlite`, creates a task table if needed,

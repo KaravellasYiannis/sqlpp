@@ -32,6 +32,8 @@ of a partial collection.
 
 ## Start here
 
+- [Minimal example](docs/examples/minimal.cpp): connect, query, and automatically
+  disconnect in one complete program.
 - [Usage guide](docs/guide.md): setup, a complete program, binding, mapping, errors,
   transactions, and prepared statements.
 - [Custom adapters](docs/adapters.md): bind and decode your own value types.
