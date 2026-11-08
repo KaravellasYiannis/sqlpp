@@ -15,8 +15,9 @@ HIDE_UNDOC_CLASSES     = NO
 EXCLUDE_SYMBOLS        = sqlpp::detail sqlpp::detail::*
 ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
-# Parse the ordinary C++ fallback; Doxygen does not need to parse reflection bodies.
-PREDEFINED             = __cplusplus=202600L
+# Expose the API behind the reflection guard to Doxygen's parser.
+# These definitions affect documentation only; they do not enable compiler support.
+PREDEFINED             = __cplusplus=202600L __cpp_impl_reflection=1
 QUIET                  = YES
 WARNINGS               = YES
 WARN_IF_UNDOCUMENTED   = YES
