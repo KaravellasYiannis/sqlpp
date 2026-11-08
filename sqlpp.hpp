@@ -122,6 +122,7 @@ using Result = std::expected<T, Error>;
 template <>
 struct std::formatter<sqlpp::Error> : std::formatter<std::string_view>
 {
+    /** @brief Writes the diagnostic text using the parsed string format specifications. */
     template <typename FormatContext>
     auto format(const sqlpp::Error& error, FormatContext& context) const
     {

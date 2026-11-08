@@ -10,6 +10,7 @@ RECURSIVE              = NO
 EXTRACT_ALL            = NO
 EXTRACT_PRIVATE        = NO
 EXTRACT_STATIC         = YES
+BUILTIN_STL_SUPPORT    = YES
 HIDE_UNDOC_MEMBERS     = NO
 HIDE_UNDOC_CLASSES     = NO
 EXCLUDE_SYMBOLS        = sqlpp::detail sqlpp::detail::*
