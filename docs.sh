@@ -18,3 +18,4 @@ fi
 
 "$DOXYGEN" Doxyfile
 printf 'Documentation generated: %s/build/docs/html/index.html\n' "$PWD"
+xdg-open "$PWD/build/docs/html/index.html" 2>/dev/null || echo 'Could not open documentation automatically; open the path above manually.' >&2
