@@ -22,8 +22,9 @@ experience, type safety, small abstractions, and standard-library types.
 
 ## API contracts
 
-- `execute(sql, values...)` returns `Result<void>` for statements without result
-  columns. `fetch<Row>(sql, values...)` returns `Result<std::vector<Row>>` for
+- `execute(sql, values...)` returns `Result<std::int64_t>` for statements without
+  result columns: SQLite's direct DML changes count; ignore it for non-DML SQL.
+  `fetch<Row>(sql, values...)` returns `Result<std::vector<Row>>` for
   statements with result columns, including `INSERT ... RETURNING`.
 - Fetch is eager: values own their data, empty results succeed, and failures
   return no partial collection. Keep stepping and borrowed views in the low-level

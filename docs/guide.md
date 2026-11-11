@@ -48,6 +48,28 @@ The first run prints:
 1: Review the website accessibility audit (no deadline)
 ```
 
+## Affected-row counts
+
+`execute()` returns `Result<std::int64_t>`. Check for an error before reading
+the count:
+
+```cpp
+auto inserted = db.execute(
+    "INSERT INTO items (id) VALUES (?) ON CONFLICT DO NOTHING", 1);
+if (!inserted) return std::unexpected(std::move(inserted.error()));
+// *inserted is 1 when inserted, 0 when skipped.
+```
+
+The value follows SQLite's `sqlite3_changes64()` semantics: it counts direct
+INSERT, UPDATE, and DELETE rows. UPDATE counts matching rows even when their
+values are unchanged. Trigger changes, cascading foreign-key actions, and
+implicit REPLACE deletions are excluded.
+
+For other statements (including DDL, PRAGMAs, and transaction commands), ignore
+the value: SQLite retains the previous DML count, which may not be zero. Do not
+use the same connection concurrently while executing and reading its count.
+SQL with result columns still requires `fetch<Row>()`, including DML with RETURNING.
+
 ## Binding values
 
 Pass positional values after the SQL string. Values go through SQLite's binding

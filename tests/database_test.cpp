@@ -45,6 +45,42 @@ TEST(DatabaseTest, PreparesExactlyOneStatement)
     EXPECT_EQ(multiple.error().message, "Expected exactly one SQL statement");
 }
 
+// Verifies direct DML counts, including skipped inserts and unchanged updates.
+TEST(DatabaseTest, ExecuteReturnsAffectedRowCount)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute("CREATE TABLE items (id INTEGER PRIMARY KEY)"));
+
+    auto inserted = database.execute("INSERT INTO items VALUES (?), (?)", 1, 2);
+    static_assert(std::is_same_v<decltype(inserted), sqlpp::Result<std::int64_t>>);
+    ASSERT_TRUE(inserted);
+    EXPECT_EQ(*inserted, 2);
+
+    ASSERT_SQLPP_OK(skipped, database.execute(
+        "INSERT INTO items VALUES (?) ON CONFLICT DO NOTHING", 1));
+    EXPECT_EQ(skipped, 0);
+
+    ASSERT_SQLPP_OK(updated, database.execute("UPDATE items SET id = id"));
+    EXPECT_EQ(updated, 2);
+
+    ASSERT_SQLPP_OK(deleted, database.execute("DELETE FROM items WHERE id = ?", 1));
+    EXPECT_EQ(deleted, 1);
+
+    ASSERT_SQLPP_OK(unmatched, database.execute("DELETE FROM items WHERE id = ?", 1));
+    EXPECT_EQ(unmatched, 0);
+}
+
+// Non-DML statements retain SQLite's previous DML count, not necessarily zero.
+TEST(DatabaseTest, ExecutePreservesSqliteNonDmlCount)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute("CREATE TABLE items (id INTEGER PRIMARY KEY)"));
+    ASSERT_TRUE(database.execute("INSERT INTO items VALUES (1), (2)"));
+
+    ASSERT_SQLPP_OK(count, database.execute("CREATE TABLE other (id INTEGER)"));
+    EXPECT_EQ(count, 2);
+}
+
 // Verifies that invalid SQL is exposed through the library's structured errors.
 TEST(DatabaseTest, ReportsSqlErrors)
 {

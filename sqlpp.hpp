@@ -1409,13 +1409,19 @@ public:
      * and positional arguments cannot be mixed. Statements with result columns
      * are rejected before they are stepped.
      *
+     * Returns SQLite's direct INSERT/UPDATE/DELETE row count. UPDATE counts
+     * matched rows even if values are unchanged. Trigger changes, foreign-key
+     * actions, and implicit REPLACE deletions are excluded. The count does not
+     * imply a commit. For other statements, ignore the count: SQLite retains
+     * the previous DML count. Do not concurrently use the same connection.
+     *
      * @tparam Args Parameter value types.
      * @param sql SQL text containing parameters.
      * @param args Values to bind to those parameters.
-     * @return Success, or details of a prepare, bind, or step error.
+     * @return SQLite's changes64 count, or a prepare, bind, or step error.
      */
     template <typename... Args>
-    [[nodiscard]] Result<void> execute(Sql sql, Args&&... args)
+    [[nodiscard]] Result<std::int64_t> execute(Sql sql, Args&&... args)
     {
         if constexpr (detail::check_arguments<Args...>())
         {
@@ -1572,7 +1578,7 @@ public:
 
 private:
     [[nodiscard]]
-    Result<void> execute_prepared(
+    Result<std::int64_t> execute_prepared(
         Statement& statement,
         std::string_view sql,
         ErrorContext context);
@@ -2014,7 +2020,7 @@ Database::open(std::string_view path, ErrorContext context)
     return Database{handle};
 }
 
-inline Result<void>
+inline Result<std::int64_t>
 Database::execute_prepared(
     Statement& statement,
     std::string_view sql,
@@ -2049,7 +2055,7 @@ Database::execute_prepared(
         });
     }
 
-    return {};
+    return sqlite3_changes64(handle_);
 }
 
 inline Result<Statement>
