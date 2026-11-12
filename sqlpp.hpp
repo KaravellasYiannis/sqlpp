@@ -99,6 +99,9 @@ struct Error
     std::optional<int> sqlite_code{}; ///< Native SQLite result code; absent for library validation errors.
     std::string message{};            ///< Human-readable explanation of the failure.
     ErrorContext context{};           ///< SQL, source location, and available value context.
+
+    /** @brief Formats all available diagnostic fields for display. */
+    [[nodiscard]] std::string toString() const;
 };
 
 /** @brief Returns a display name for an operation. */
@@ -106,8 +109,11 @@ struct Error
 /** @brief Returns a display name for an error classification. */
 [[nodiscard]] std::string_view to_string(ErrorKind kind) noexcept;
 
-/** @brief Formats all available diagnostic fields for display. */
-[[nodiscard]] std::string format_error(const Error& error);
+/** @brief Compatibility form of Error::toString(). */
+[[nodiscard]] inline std::string format_error(const Error& error)
+{
+    return error.toString();
+}
 
 /** @brief Writes all available diagnostic fields to a stream. */
 std::ostream& operator<<(std::ostream& stream, const Error& error);
@@ -126,7 +132,7 @@ struct std::formatter<sqlpp::Error> : std::formatter<std::string_view>
     template <typename FormatContext>
     auto format(const sqlpp::Error& error, FormatContext& context) const
     {
-        return std::formatter<std::string_view>::format(sqlpp::format_error(error), context);
+        return std::formatter<std::string_view>::format(error.toString(), context);
     }
 };
 
@@ -1654,10 +1660,11 @@ to_string(ErrorKind kind) noexcept
     return "unknown error";
 }
 
+/** @brief Formats all available diagnostic fields for display. */
 inline std::string
-format_error(const Error& error)
+Error::toString(void) const
 {
-    const auto& context = error.context;
+    const auto& context = this->context;
     const auto caller = context.caller == Operation::unknown ? context.operation : context.caller;
     std::string output = "sqlpp: " + std::string(to_string(caller));
     if (caller == Operation::fetch && !context.row_type.empty())
@@ -1665,8 +1672,8 @@ format_error(const Error& error)
     output += " failed";
     if (caller != context.operation)
         output += " during " + std::string(to_string(context.operation));
-    output += ": " + error.message;
-    output += "\nKind: " + std::string(to_string(error.kind));
+    output += ": " + this->message;
+    output += "\nKind: " + std::string(to_string(this->kind));
     if (context.row)
         output += std::format("\n{}: {} (one-based)",
                               context.operation == Operation::step ? "Attempted result row"
@@ -1677,31 +1684,31 @@ format_error(const Error& error)
             "\nField: " + (context.row_type.empty() ? "" : context.row_type + "::") + context.field;
     if (!context.cpp_type.empty()) output += "\nC++ type: " + context.cpp_type;
 
-    if (error.kind == ErrorKind::sqlite_failure && error.sqlite_code)
+    if (this->kind == ErrorKind::sqlite_failure && this->sqlite_code)
     {
         output += std::format(
             "\nSQLite code: {} ({})",
-            *error.sqlite_code,
-            sqlite3_errstr(*error.sqlite_code));
+            *this->sqlite_code,
+            sqlite3_errstr(*this->sqlite_code));
     }
-    if (*error.context.location.file_name() != '\0')
+    if (*this->context.location.file_name() != '\0')
     {
         output += std::format(
             "\nLocation: {}:{}",
-            error.context.location.file_name(),
-            error.context.location.line());
+            this->context.location.file_name(),
+            this->context.location.line());
     }
-    if (!error.context.sql.empty())
+    if (!this->context.sql.empty())
     {
-        output += "\nSQL: " + error.context.sql;
+        output += "\nSQL: " + this->context.sql;
     }
-    if (error.context.column)
+    if (this->context.column)
     {
         output += "\nColumn: ";
         if (!context.column_name.empty()) output += "\"" + context.column_name + "\" ";
         output += std::format("index {} (zero-based)", *context.column);
     }
-    if (error.context.parameter)
+    if (this->context.parameter)
     {
         output += std::format("\nParameter: {} (one-based)", *context.parameter);
         if (!context.parameter_name.empty()) output += " \"" + context.parameter_name + "\"";
@@ -1715,7 +1722,7 @@ format_error(const Error& error)
 inline std::ostream&
 operator<<(std::ostream& stream, const Error& error)
 {
-    return stream << format_error(error);
+    return stream << error.toString();
 }
 
 } // namespace sqlpp

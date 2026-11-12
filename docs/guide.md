@@ -149,10 +149,14 @@ accessing its value. Print errors to standard error with
 Stream output with `operator<<` is also supported.
 These include available SQL, source location, operation, row, field, column,
 parameter, and type information. `std::format("{}", result.error())` and
-`sqlpp::format_error(result.error())` return that diagnostic text as a string. `Error::kind` lets
+`result.error().toString()` return that diagnostic text as a string.
+`sqlpp::format_error(error)` remains supported for existing callers. `Error::kind` lets
 you branch on structured errors without parsing messages; `sqlite_code` is
 populated for native SQLite failures. Standard-library allocation failures can
 still throw.
+
+`Error::message` contains only the short explanation; use `toString()` for the
+complete diagnostic.
 
 A fetch failure discards the partial vector. It does not roll back side effects
 from stepping SQL, including `INSERT ... RETURNING`. Use an explicit transaction
@@ -170,7 +174,7 @@ sqlpp::Result<void> add_launch_checklist(sqlpp::Database& db, std::int64_t proje
     {
         auto rolled_back = db.execute("ROLLBACK");
         if (!rolled_back)
-            error.message += "\nRollback also failed: " + sqlpp::format_error(rolled_back.error());
+            error.message += "\nRollback also failed: " + rolled_back.error().toString();
         return std::unexpected(std::move(error));
     };
 

@@ -41,7 +41,8 @@ TEST(ErrorTest, SupportsStandardStringFormatting)
         .kind = sqlpp::ErrorKind::unexpected_null,
         .message = "NULL",
     };
-    const auto text = sqlpp::format_error(error);
+    const auto text = error.toString();
+    EXPECT_EQ(sqlpp::format_error(error), text);
     EXPECT_EQ(std::format("{}", error), text);
     EXPECT_EQ(std::format("{:*>100}", error), std::format("{:*>100}", text));
     EXPECT_EQ(std::format("{:.12}", error), text.substr(0, 12));
@@ -72,7 +73,7 @@ TEST(ErrorTest, FormatsMinimalErrorWithoutEmptyContext)
         .message = "custom adapter explanation",
         .context = {.operation = sqlpp::Operation::read},
     };
-    EXPECT_EQ(sqlpp::format_error(error),
+    EXPECT_EQ(error.toString(),
               "sqlpp: read failed: custom adapter explanation\nKind: adapter conversion");
 }
 
@@ -94,7 +95,7 @@ TEST(ErrorTest, FormatsStructuredFetchContext)
                 .column_name = "age",
             },
     };
-    EXPECT_EQ(sqlpp::format_error(error),
+    EXPECT_EQ(error.toString(),
               "sqlpp: fetch<User> failed during read: Integer value 32768 cannot be represented as "
               "short\n"
               "Kind: adapter conversion\n"
