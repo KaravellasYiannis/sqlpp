@@ -34,7 +34,7 @@ TEST(HeaderTest, SupportsCustomAdaptersInAnotherTranslationUnit)
     ASSERT_SQLPP_OK(statement, database.query("SELECT ?", UserId{42}));
     ASSERT_SQLPP_OK(stepped, statement.step());
     ASSERT_TRUE(stepped);
-    ASSERT_SQLPP_OK(row, statement.current_row());
+    ASSERT_SQLPP_OK(row, statement.currentRow());
     ASSERT_SQLPP_OK(id, row.get<UserId>(0));
     EXPECT_EQ(id.value, 42);
 }

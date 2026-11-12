@@ -95,14 +95,14 @@ Named binding helps make queries with several filters easier to read. This
 function lists a project's unfinished tasks due before a caller-supplied ISO date:
 
 ```cpp
-sqlpp::Result<std::vector<Task>> tasks_due_before(
-    sqlpp::Database& db, std::int64_t project_id, std::string_view deadline)
+sqlpp::Result<std::vector<Task>> tasksDueBefore(
+    sqlpp::Database& db, std::int64_t projectId, std::string_view deadline)
 {
     return db.fetch<Task>(
-        "SELECT id, title, due_date FROM tasks "
+        "SELECT id, title, due_date AS dueDate FROM tasks "
         "WHERE project_id = :project_id AND completed = :completed "
         "AND due_date < :deadline ORDER BY due_date, id",
-        sqlpp::arg("project_id", project_id),
+        sqlpp::arg("project_id", projectId),
         sqlpp::arg("completed", false),
         sqlpp::arg("deadline", deadline));
 }
@@ -150,8 +150,8 @@ Stream output with `operator<<` is also supported.
 These include available SQL, source location, operation, row, field, column,
 parameter, and type information. `std::format("{}", result.error())` and
 `result.error().toString()` return that diagnostic text as a string.
-`sqlpp::format_error(error)` remains supported for existing callers. `Error::kind` lets
-you branch on structured errors without parsing messages; `sqlite_code` is
+`sqlpp::formatError(error)` returns the same text. `Error::kind` lets
+you branch on structured errors without parsing messages; `sqliteCode` is
 populated for native SQLite failures. Standard-library allocation failures can
 still throw.
 
@@ -165,27 +165,27 @@ in a transaction; it propagates failures and reports rollback errors as well:
 
 ```cpp
 // Create both initial tasks together, or leave the project unchanged.
-sqlpp::Result<void> add_launch_checklist(sqlpp::Database& db, std::int64_t project_id)
+sqlpp::Result<void> addLaunchChecklist(sqlpp::Database& db, std::int64_t projectId)
 {
     auto begun = db.execute("BEGIN");
     if (!begun) return std::unexpected(std::move(begun.error()));
 
     auto rollback = [&](sqlpp::Error error) -> sqlpp::Result<void>
     {
-        auto rolled_back = db.execute("ROLLBACK");
-        if (!rolled_back)
-            error.message += "\nRollback also failed: " + rolled_back.error().toString();
+        auto rolledBack = db.execute("ROLLBACK");
+        if (!rolledBack)
+            error.message += "\nRollback also failed: " + rolledBack.error().toString();
         return std::unexpected(std::move(error));
     };
 
     auto review = db.execute(
         "INSERT INTO tasks (project_id, title) VALUES (?, ?)",
-        project_id, "Review the accessibility audit");
+        projectId, "Review the accessibility audit");
     if (!review) return rollback(std::move(review.error()));
 
     auto publish = db.execute(
         "INSERT INTO tasks (project_id, title) VALUES (?, ?)",
-        project_id, "Publish the website");
+        projectId, "Publish the website");
     if (!publish) return rollback(std::move(publish.error()));
 
     auto committed = db.execute("COMMIT");
@@ -216,7 +216,7 @@ one-based indices. A row view is borrowed and must not be used after stepping,
 resetting, moving, assigning, or destroying its statement. Built-in decoded
 strings and blobs own their values and survive these changes.
 
-`reset()` rewinds execution and preserves bindings; `clear_bindings()` replaces
+`reset()` rewinds execution and preserves bindings; `clearBindings()` replaces
 bindings with NULL. Manual `Statement::bind()` calls do not enforce complete
 parameter coverage: the low-level caller controls binding and reuse. A statement
 can outlive its Database wrapper: SQLite defers closing the connection until its

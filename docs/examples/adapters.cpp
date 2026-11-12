@@ -23,7 +23,7 @@ struct sqlpp::sqlite_adapter<Priority>
         case Priority::high:
             return sqlpp::sqlite_adapter<int>::bind(statement, index, static_cast<int>(priority));
         }
-        return std::unexpected(sqlpp::AdapterError::conversion_failure("Unknown task priority"));
+        return std::unexpected(sqlpp::AdapterError::conversionFailure("Unknown task priority"));
     }
 
     static sqlpp::AdapterResult<Priority> read(sqlite3_stmt* statement, int column)
@@ -40,7 +40,7 @@ struct sqlpp::sqlite_adapter<Priority>
             return Priority::high;
         default:
             return std::unexpected(
-                sqlpp::AdapterError::conversion_failure("Unknown task priority"));
+                sqlpp::AdapterError::conversionFailure("Unknown task priority"));
         }
     }
 };
@@ -55,8 +55,8 @@ struct Task
 int
 main(int argc, char** argv)
 {
-    const std::string_view path = argc > 1 ? argv[1] : "tasks.sqlite";
-    auto db = sqlpp::Database::open(path);
+    const std::string_view PATH = argc > 1 ? argv[1] : "tasks.sqlite";
+    auto db = sqlpp::Database::open(PATH);
     if (!db)
     {
         std::println(stderr, "{}", db.error());

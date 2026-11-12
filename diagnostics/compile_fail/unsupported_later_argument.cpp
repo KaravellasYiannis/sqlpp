@@ -1,7 +1,7 @@
 // expected-error: sqlpp: unsupported binding type 'Unsupported' for argument 2
 // expected-error: sqlite_adapter<T>::bind(sqlite3_stmt*, int, value) returning sqlpp::AdapterResult<void>
 // unexpected-error: required by the constraints
-// unexpected-error: bind_positional_all
+// unexpected-error: bindPositionalAll
 #include <sqlpp.hpp>
 
 struct Unsupported

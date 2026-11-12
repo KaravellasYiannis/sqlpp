@@ -1,7 +1,7 @@
 // expected-error: sqlpp: unsupported binding type 'const char*' for argument 1
 // expected-error: Fix: use std::string_view{text} or std::string{text}
 // unexpected-error: required by the constraints
-// unexpected-error: bind_positional_all
+// unexpected-error: bindPositionalAll
 #include <sqlpp.hpp>
 
 struct Record

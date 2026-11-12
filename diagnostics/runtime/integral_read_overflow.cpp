@@ -14,8 +14,8 @@ int main()
         return 1;
     }
 
-    const std::int32_t number = 32768;
-    auto statement = database->query("SELECT ?", number);
+    const std::int32_t NUMBER = 32768;
+    auto statement = database->query("SELECT ?", NUMBER);
     if (!statement)
     {
         std::println(stderr, "{}", statement.error());
@@ -34,7 +34,7 @@ int main()
         return 1;
     }
 
-    auto row = statement->current_row();
+    auto row = statement->currentRow();
     if (!row)
     {
         std::println(stderr, "{}", row.error());

@@ -6,7 +6,7 @@
 
 // Process a report one row at a time without collecting every task in a vector.
 sqlpp::Result<void>
-print_overdue_tasks(sqlpp::Database& db)
+printOverdueTasks(sqlpp::Database& db)
 {
     auto statement =
         db.query("SELECT id, title, due_date FROM tasks "
@@ -20,15 +20,15 @@ print_overdue_tasks(sqlpp::Database& db)
         if (!next) return std::unexpected(std::move(next.error()));
         if (!*next) break;
 
-        auto row = statement->current_row();
+        auto row = statement->currentRow();
         if (!row) return std::unexpected(std::move(row.error()));
         auto id = row->get<std::int64_t>(0);
         if (!id) return std::unexpected(std::move(id.error()));
         auto title = row->get<std::string>(1);
         if (!title) return std::unexpected(std::move(title.error()));
-        auto due_date = row->get<std::string>(2);
-        if (!due_date) return std::unexpected(std::move(due_date.error()));
-        std::cout << *due_date << " — #" << *id << ": " << *title << '\n';
+        auto dueDate = row->get<std::string>(2);
+        if (!dueDate) return std::unexpected(std::move(dueDate.error()));
+        std::cout << *dueDate << " — #" << *id << ": " << *title << '\n';
     }
     return {};
 }
@@ -36,14 +36,14 @@ print_overdue_tasks(sqlpp::Database& db)
 int
 main(int argc, char** argv)
 {
-    const std::string_view path = argc > 1 ? argv[1] : "tasks.sqlite";
-    auto db = sqlpp::Database::open(path);
+    const std::string_view PATH = argc > 1 ? argv[1] : "tasks.sqlite";
+    auto db = sqlpp::Database::open(PATH);
     if (!db)
     {
         std::println(stderr, "{}", db.error());
         return 1;
     }
-    auto report = print_overdue_tasks(*db);
+    auto report = printOverdueTasks(*db);
     if (!report)
     {
         std::println(stderr, "{}", report.error());

@@ -1,13 +1,13 @@
-// expected-error: sqlpp: field 'id' must be writable
+// expected-error: sqlpp: field 'ID' must be writable
 #include <sqlpp.hpp>
 
 struct Record
 {
-    const int id{};
+    const int ID{};
 };
 
 void
 fetch(sqlpp::Database& database)
 {
-    auto rows = database.fetch<Record>("SELECT 1 AS id");
+    auto rows = database.fetch<Record>("SELECT 1 AS ID");
 }

@@ -12,15 +12,15 @@ struct Task
 {
     std::int64_t id;
     std::string title;
-    std::optional<std::string> due_date;
+    std::optional<std::string> dueDate;
 };
 
-sqlpp::Result<std::vector<Task>> load_open_tasks(sqlpp::Database& db, std::int64_t project_id)
+sqlpp::Result<std::vector<Task>> loadOpenTasks(sqlpp::Database& db, std::int64_t projectId)
 {
     return db.fetch<Task>(
-        "SELECT id, title, due_date FROM tasks "
+        "SELECT id, title, due_date AS dueDate FROM tasks "
         "WHERE project_id = ? AND completed = ? ORDER BY due_date, id",
-        project_id, false);
+        projectId, false);
 }
 ```
 

@@ -16,6 +16,6 @@ struct IdRow
 } // namespace sqlpp_test
 
 #define ASSERT_SQLPP_OK(variable, expression)                                                      \
-    auto variable##_result = (expression);                                                         \
-    ASSERT_TRUE(variable##_result) << variable##_result.error();                                   \
-    auto variable = std::move(*variable##_result)
+    auto variable##Result = (expression);                                                          \
+    ASSERT_TRUE(variable##Result) << variable##Result.error();                                      \
+    auto variable = std::move(*variable##Result)

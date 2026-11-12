@@ -17,7 +17,7 @@ struct sqlpp::sqlite_adapter<RejectedValue>
     static sqlpp::AdapterResult<RejectedValue> read(sqlite3_stmt*, int)
     {
         return std::unexpected(
-            sqlpp::AdapterError::conversion_failure("identifier must be positive"));
+            sqlpp::AdapterError::conversionFailure("identifier must be positive"));
     }
 };
 
@@ -25,62 +25,62 @@ namespace
 {
 TEST(ErrorTest, SupportsStreamInsertion)
 {
-    const sqlpp::Error error{
-        .kind = sqlpp::ErrorKind::adapter_conversion,
+    const sqlpp::Error ERROR{
+        .kind = sqlpp::ErrorKind::adapterConversion,
         .message = "custom adapter explanation",
         .context = {.operation = sqlpp::Operation::read},
     };
     std::ostringstream stream;
-    stream << error << '\n';
-    EXPECT_EQ(stream.str(), sqlpp::format_error(error) + '\n');
+    stream << ERROR << '\n';
+    EXPECT_EQ(stream.str(), sqlpp::formatError(ERROR) + '\n');
 }
 
 TEST(ErrorTest, SupportsStandardStringFormatting)
 {
-    const sqlpp::Error error{
-        .kind = sqlpp::ErrorKind::unexpected_null,
+    const sqlpp::Error ERROR{
+        .kind = sqlpp::ErrorKind::unexpectedNull,
         .message = "NULL",
     };
-    const auto text = error.toString();
-    EXPECT_EQ(sqlpp::format_error(error), text);
-    EXPECT_EQ(std::format("{}", error), text);
-    EXPECT_EQ(std::format("{:*>100}", error), std::format("{:*>100}", text));
-    EXPECT_EQ(std::format("{:.12}", error), text.substr(0, 12));
+    const auto TEXT = ERROR.toString();
+    EXPECT_EQ(sqlpp::formatError(ERROR), TEXT);
+    EXPECT_EQ(std::format("{}", ERROR), TEXT);
+    EXPECT_EQ(std::format("{:*>100}", ERROR), std::format("{:*>100}", TEXT));
+    EXPECT_EQ(std::format("{:.12}", ERROR), TEXT.substr(0, 12));
 }
 
 TEST(ErrorTest, SupportsPrintln)
 {
-    const sqlpp::Error error{
-        .kind = sqlpp::ErrorKind::unexpected_null,
+    const sqlpp::Error ERROR{
+        .kind = sqlpp::ErrorKind::unexpectedNull,
         .message = "NULL",
     };
-    const auto close_file = [](std::FILE* file) { std::fclose(file); };
-    const std::unique_ptr<std::FILE, decltype(close_file)> file(std::tmpfile(), close_file);
-    ASSERT_NE(file, nullptr);
-    std::println(file.get(), "{}", error);
-    std::rewind(file.get());
+    const auto CLOSE_FILE = [](std::FILE* file) { std::fclose(file); };
+    const std::unique_ptr<std::FILE, decltype(CLOSE_FILE)> FILE(std::tmpfile(), CLOSE_FILE);
+    ASSERT_NE(FILE, nullptr);
+    std::println(FILE.get(), "{}", ERROR);
+    std::rewind(FILE.get());
     std::string output;
-    for (int ch; (ch = std::fgetc(file.get())) != EOF;)
+    for (int ch; (ch = std::fgetc(FILE.get())) != EOF;)
         output += static_cast<char>(ch);
-    EXPECT_EQ(std::ferror(file.get()), 0);
-    EXPECT_EQ(output, sqlpp::format_error(error) + '\n');
+    EXPECT_EQ(std::ferror(FILE.get()), 0);
+    EXPECT_EQ(output, sqlpp::formatError(ERROR) + '\n');
 }
 
 TEST(ErrorTest, FormatsMinimalErrorWithoutEmptyContext)
 {
-    const sqlpp::Error error{
-        .kind = sqlpp::ErrorKind::adapter_conversion,
+    const sqlpp::Error ERROR{
+        .kind = sqlpp::ErrorKind::adapterConversion,
         .message = "custom adapter explanation",
         .context = {.operation = sqlpp::Operation::read},
     };
-    EXPECT_EQ(error.toString(),
+    EXPECT_EQ(ERROR.toString(),
               "sqlpp: read failed: custom adapter explanation\nKind: adapter conversion");
 }
 
 TEST(ErrorTest, FormatsStructuredFetchContext)
 {
-    const sqlpp::Error error{
-        .kind = sqlpp::ErrorKind::adapter_conversion,
+    const sqlpp::Error ERROR{
+        .kind = sqlpp::ErrorKind::adapterConversion,
         .message = "Integer value 32768 cannot be represented as short",
         .context =
             {
@@ -89,13 +89,13 @@ TEST(ErrorTest, FormatsStructuredFetchContext)
                 .column = 0,
                 .caller = sqlpp::Operation::fetch,
                 .row = 3,
-                .row_type = "User",
+                .rowType = "User",
                 .field = "age",
-                .cpp_type = "short",
-                .column_name = "age",
+                .cppType = "short",
+                .columnName = "age",
             },
     };
-    EXPECT_EQ(error.toString(),
+    EXPECT_EQ(ERROR.toString(),
               "sqlpp: fetch<User> failed during read: Integer value 32768 cannot be represented as "
               "short\n"
               "Kind: adapter conversion\n"
@@ -113,40 +113,40 @@ TEST(ErrorTest, PreservesCallerAcrossPrepareBindAndStepFailures)
     ASSERT_FALSE(prepared);
     EXPECT_EQ(prepared.error().context.caller, sqlpp::Operation::fetch);
     EXPECT_EQ(prepared.error().context.operation, sqlpp::Operation::prepare);
-    EXPECT_TRUE(prepared.error().context.row_type.contains("IdRow"));
+    EXPECT_TRUE(prepared.error().context.rowType.contains("IdRow"));
     EXPECT_FALSE(prepared.error().context.row);
 
     auto bound = db.fetch<sqlpp_test::IdRow>("SELECT ? AS id");
     ASSERT_FALSE(bound);
     EXPECT_EQ(bound.error().context.caller, sqlpp::Operation::fetch);
     EXPECT_EQ(bound.error().context.operation, sqlpp::Operation::bind);
-    EXPECT_TRUE(bound.error().context.row_type.contains("IdRow"));
+    EXPECT_TRUE(bound.error().context.rowType.contains("IdRow"));
     EXPECT_FALSE(bound.error().context.row);
 
     ASSERT_TRUE(db.execute("CREATE TABLE items (id INTEGER UNIQUE)"));
     ASSERT_TRUE(db.execute("INSERT INTO items VALUES (1)"));
-    const auto line = std::source_location::current().line() + 1;
+    const auto LINE = std::source_location::current().line() + 1;
     auto stepped = db.execute("INSERT INTO items VALUES (?)", 1);
     ASSERT_FALSE(stepped);
     EXPECT_EQ(stepped.error().context.caller, sqlpp::Operation::execute);
     EXPECT_EQ(stepped.error().context.operation, sqlpp::Operation::step);
-    EXPECT_EQ(stepped.error().context.location.line(), line);
-    EXPECT_TRUE(sqlpp::format_error(stepped.error()).contains("execute failed during step"));
+    EXPECT_EQ(stepped.error().context.location.line(), LINE);
+    EXPECT_TRUE(sqlpp::formatError(stepped.error()).contains("execute failed during step"));
 }
 
 TEST(ErrorTest, OwnsDiagnosticContextAfterDatabaseIsDestroyed)
 {
-    const auto error = []
+    const auto ERROR = []
     {
         auto db = sqlpp::Database::open(":memory:");
         return db->fetch<sqlpp_test::IdRow>("SELECT 1 AS id UNION ALL SELECT 'bad'").error();
     }();
-    EXPECT_EQ(error.message, "Expected SQLite INTEGER, got TEXT");
-    EXPECT_EQ(error.context.row, 2);
-    EXPECT_EQ(error.context.field, "id");
-    EXPECT_EQ(error.context.column_name, "id");
-    EXPECT_EQ(error.context.cpp_type, "int");
-    EXPECT_TRUE(sqlpp::format_error(error).contains("Field: sqlpp_test::IdRow::id"));
+    EXPECT_EQ(ERROR.message, "Expected SQLite INTEGER, got TEXT");
+    EXPECT_EQ(ERROR.context.row, 2);
+    EXPECT_EQ(ERROR.context.field, "id");
+    EXPECT_EQ(ERROR.context.columnName, "id");
+    EXPECT_EQ(ERROR.context.cppType, "int");
+    EXPECT_TRUE(sqlpp::formatError(ERROR).contains("Field: sqlpp_test::IdRow::id"));
 }
 
 TEST(ErrorTest, NamesRejectedParametersAndTheirTypes)
@@ -156,12 +156,12 @@ TEST(ErrorTest, NamesRejectedParametersAndTheirTypes)
                              sqlpp::arg("number", std::numeric_limits<std::uint64_t>::max()));
     ASSERT_FALSE(result);
     EXPECT_EQ(result.error().context.parameter, 1);
-    EXPECT_EQ(result.error().context.parameter_name, ":number");
-    EXPECT_EQ(result.error().context.cpp_type, sqlpp::utils::type_name<std::uint64_t>());
+    EXPECT_EQ(result.error().context.parameterName, ":number");
+    EXPECT_EQ(result.error().context.cppType, sqlpp::utils::typeName<std::uint64_t>());
     EXPECT_EQ(result.error().context.caller, sqlpp::Operation::execute);
     EXPECT_EQ(result.error().context.operation, sqlpp::Operation::bind);
     EXPECT_TRUE(
-        sqlpp::format_error(result.error()).contains("Parameter: 1 (one-based) \":number\""));
+        sqlpp::formatError(result.error()).contains("Parameter: 1 (one-based) \":number\""));
 }
 
 TEST(ErrorTest, PreservesCustomAdapterExplanation)
@@ -175,23 +175,23 @@ TEST(ErrorTest, PreservesCustomAdapterExplanation)
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().message, "identifier must be positive");
     EXPECT_EQ(rows.error().context.field, "id");
-    EXPECT_EQ(rows.error().context.cpp_type, "RejectedValue");
+    EXPECT_EQ(rows.error().context.cppType, "RejectedValue");
     EXPECT_EQ(rows.error().context.row, 1);
-    EXPECT_TRUE(sqlpp::format_error(rows.error()).contains("identifier must be positive"));
+    EXPECT_TRUE(sqlpp::formatError(rows.error()).contains("identifier must be positive"));
 }
 
 TEST(ErrorTest, LabelsFailedStepAsAttemptedRow)
 {
-    const sqlpp::Error error{
-        .kind = sqlpp::ErrorKind::sqlite_failure,
-        .sqlite_code = SQLITE_ERROR,
+    const sqlpp::Error ERROR{
+        .kind = sqlpp::ErrorKind::sqliteFailure,
+        .sqliteCode = SQLITE_ERROR,
         .message = "integer overflow",
         .context = {.operation = sqlpp::Operation::step,
                     .caller = sqlpp::Operation::fetch,
                     .row = 2},
     };
-    const auto formatted = sqlpp::format_error(error);
-    EXPECT_TRUE(formatted.contains("Attempted result row: 2 (one-based)"));
-    EXPECT_TRUE(formatted.contains("SQLite code: 1 (SQL logic error)"));
+    const auto FORMATTED = sqlpp::formatError(ERROR);
+    EXPECT_TRUE(FORMATTED.contains("Attempted result row: 2 (one-based)"));
+    EXPECT_TRUE(FORMATTED.contains("SQLite code: 1 (SQL logic error)"));
 }
 } // namespace

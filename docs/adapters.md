@@ -34,9 +34,9 @@ built-ins. Check SQLite storage classes before using its coercing column APIs
 if you want strict typing. An adapter receives raw SQLite handles and is
 responsible for using them correctly.
 
-Use `sqlpp::AdapterError::conversion_failure(message)` for validation errors and
-`sqlpp::AdapterError::sqlite_failure(code)` for native SQLite failures.
-`sqlpp::sqlite_result(code)` converts `SQLITE_OK` to successful
+Use `sqlpp::AdapterError::conversionFailure(message)` for validation errors and
+`sqlpp::AdapterError::sqliteFailure(code)` for native SQLite failures.
+`sqlpp::sqliteResult(code)` converts `SQLITE_OK` to successful
 `AdapterResult<void>` and other codes to SQLite adapter errors. The library adds
 SQL, call-site, and column/parameter context when propagating adapter errors to
 public `sqlpp::Error` results.
