@@ -1,80 +1,57 @@
 # Usage guide
 
-## Connect, query, disconnect
+## Setup and first query
 
-This complete program opens `app.sqlite`, runs a query with a bound
-value, and prints the decoded result. It needs no tables or setup:
-
-\include minimal.cpp
+Copy `sqlpp.hpp` into your project. Use GCC 16+ with a standard library supporting
+C++26 reflection, and install SQLite headers and libraries:
 
 ```sh
-g++ -std=c++26 -freflection -I. docs/examples/minimal.cpp -lsqlite3 -o minimal
-./minimal
+g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o quickstart
+./quickstart
 ```
+
+This complete example creates an in-memory database, binds named values, and
+decodes `INSERT ... RETURNING` into an ordinary struct:
+
+\include quickstart.cpp
 
 Output:
 
 ```text
-Hello, sqlpp!
+1: Ada (no email)
 ```
 
-`Database` closes its connection automatically when destroyed; no explicit
-disconnect call is needed. `app.sqlite` is created in the current directory if
-it does not exist; replace it with your application's database path. `fetch`
-returns owning values and destroys its internal statement before returning.
+`Database` closes automatically. Use a file path instead of `":memory:"` to open
+or create a persistent database. For a query without any table setup, see
+`docs/examples/minimal.cpp`.
 
-## A task tracker
+Reflection is required even when you do not map structs. Clang/clangd 23 cannot
+analyze the library because they lack reflection support.
 
-This command-line program opens `tasks.sqlite`, creates a task table if needed,
-adds a task, and lists unfinished work for a project. The database persists
-between runs. Each run adds another task; in an application, the project, title,
-and optional deadline would come from user input.
+## Execute and fetch
 
-Dates are stored as ISO `YYYY-MM-DD` text, so they sort chronologically. A missing
-deadline is SQL NULL and decodes as a disengaged `std::optional<std::string>`.
+- `execute(sql, values...)` runs SQL **without result columns**. It returns
+  `Result<std::int64_t>`: the direct INSERT, UPDATE, or DELETE row count.
+  Ignore the count for other statements.
+- `fetch<Row>(sql, values...)` runs SQL **with result columns**, including
+  `INSERT ... RETURNING`. It returns `Result<std::vector<Row>>`.
 
-\include quickstart.cpp
-
-Compile the example with `sqlpp.hpp` on your include path and link SQLite:
-
-```sh
-g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o task-tracker
-./task-tracker tasks.sqlite
-```
-
-The first run prints:
-
-```text
-1: Review the website accessibility audit (no deadline)
-```
-
-## Affected-row counts
-
-`execute()` returns `Result<std::int64_t>`. Check for an error before reading
-the count:
+Fetch is eager: built-in decoded values own their data, an empty result succeeds,
+and an error returns no partial collection. Each call accepts one SQL statement.
 
 ```cpp
-auto inserted = db.execute(
-    "INSERT INTO items (id) VALUES (?) ON CONFLICT DO NOTHING", 1);
-if (!inserted) return std::unexpected(std::move(inserted.error()));
-// *inserted is 1 when inserted, 0 when skipped.
+auto changed = db.execute("UPDATE users SET email = ? WHERE id = ?", "ada@example.org", 1);
+if (!changed) return std::unexpected(std::move(changed.error()));
+std::println("Updated {} users", *changed);
 ```
 
-The value follows SQLite's `sqlite3_changes64()` semantics: it counts direct
-INSERT, UPDATE, and DELETE rows. UPDATE counts matching rows even when their
-values are unchanged. Trigger changes, cascading foreign-key actions, and
-implicit REPLACE deletions are excluded.
-
-For other statements (including DDL, PRAGMAs, and transaction commands), ignore
-the value: SQLite retains the previous DML count, which may not be zero. Do not
-use the same connection concurrently while executing and reading its count.
-SQL with result columns still requires `fetch<Row>()`, including DML with RETURNING.
+See `sqlpp::Database::execute()` for SQLite's affected-row counting rules.
 
 ## Binding values
 
-Pass positional values after the SQL string. Values go through SQLite's binding
-API, separately from SQL text; do not concatenate user input into SQL. Bind values
-cannot stand in for SQL identifiers such as table or column names.
+Pass values after the SQL string, using `?` placeholders. Values go through
+SQLite's binding API; never concatenate user input into SQL. Parameters represent
+values, not table or column names.
 
 | C++ value | SQLite representation |
 | --- | --- |
@@ -86,47 +63,31 @@ cannot stand in for SQL identifiers such as table or column names.
 | Engaged `std::optional<T>` | The contained value's representation |
 | Custom type | Its `sqlpp::sqlite_adapter<T>` specialization |
 
-Raw `char*` and `const char*` arguments are intentionally unsupported. Wrap them
-in `std::string_view` or `std::string`. Use ordinary `?` placeholders for positional
-binding; sparse numbered placeholders such as `?5` use SQLite's index-based count.
-Every call to execute, fetch, or query validates parameter coverage.
-
-Named binding helps make queries with several filters easier to read. This
-function lists a project's unfinished tasks due before a caller-supplied ISO date:
+Wrap raw `char*` and `const char*` in `std::string_view` or `std::string`.
+For named parameters, pass `sqlpp::arg()` values instead:
 
 ```cpp
-sqlpp::Result<std::vector<Task>> tasksDueBefore(
-    sqlpp::Database& db, std::int64_t projectId, std::string_view deadline)
-{
-    return db.fetch<Task>(
-        "SELECT id, title, due_date AS dueDate FROM tasks "
-        "WHERE project_id = :project_id AND completed = :completed "
-        "AND due_date < :deadline ORDER BY due_date, id",
-        sqlpp::arg("project_id", projectId),
-        sqlpp::arg("completed", false),
-        sqlpp::arg("deadline", deadline));
-}
+auto users = db.fetch<User>(
+    "SELECT id, name, email FROM users WHERE name = :name",
+    sqlpp::arg("name", "Ada"));
 ```
 
-Names may include `:`, `@`, or `$`; use the full prefixed name to disambiguate SQL
-that uses different prefixes for the same text. Do not mix positional and named
-arguments. Missing, unknown, or duplicate supplied names are errors. Repeated
-occurrences of the same SQLite named parameter share one binding.
-`sqlpp::arg()` borrows both its name and value: pass it in the same full expression
-or ensure both outlive its use. `SQLPP_ARG(name)` is shorthand for `arg("name", name)`.
+Do not mix positional and named arguments. Every execute, fetch, or query call
+checks parameter coverage; missing, unknown, or duplicate supplied names fail.
+Repeated occurrences of the same named parameter share one binding.
+`arg()` borrows its name and value: pass it directly in the call, as above.
+`SQLPP_ARG(name)` is shorthand for `arg("name", name)`.
 
-## Mapping rows
+## Mapping rows and NULL
 
-Declare a default-constructible public aggregate with at least one directly
-declared field and no base classes. Fields must be writable, readable through an
-adapter, and cannot be references or bit-fields. Reflection discovers fields;
-there are no registration macros and no recursive nested-record mapping.
+Use a default-constructible public aggregate with at least one directly declared,
+writable field and no bases, references, or bit-fields. There are no registration
+macros or recursive nested-record mappings.
 
-Every field must match exactly one column name, case-sensitively. Use SQL aliases
-when database names differ from your C++ fields. Column order does not matter.
-Extra columns are ignored. Missing fields and duplicate matching names fail even
-for an empty result; default member initializers do not replace missing columns.
-Mapping is validated before stepping, including for write statements with RETURNING.
+Fields match column names **exactly and case-sensitively**, regardless of order.
+Use SQL aliases when names differ. Extra columns are ignored; missing or duplicate
+matching columns fail, even for empty results. Default member initializers do not
+replace missing columns. Mapping is checked before executing the statement.
 
 | Result field | Accepted SQLite storage |
 | --- | --- |
@@ -137,88 +98,57 @@ Mapping is validated before stepping, including for write statements with RETURN
 | `sqlpp::Blob` | BLOB, copied into an owning byte vector |
 | `std::optional<T>` | NULL or a value accepted by T's reader |
 
-Non-optional NULLs fail. Built-in readers reject text/numeric/blob coercions.
-`std::string_view` has no built-in reader because result values should own their
-storage. Custom adapters control the lifetimes and conversions of their values.
+Use `std::optional<T>` for nullable columns. Other fields reject NULL.
+Built-in readers reject text/numeric/blob coercions and do not read into
+`std::string_view`. [Custom adapters](adapters.md) control their own conversions
+and lifetime guarantees.
 
-## Handling errors and transactions
+Supported C++ types and adapter contracts are checked at compile time. SQL,
+parameter coverage, column names, NULLs, and value ranges are checked at runtime.
+SQL is not checked against your database schema at compile time.
 
-`sqlpp::Result<T>` is `std::expected<T, sqlpp::Error>`. Check the result before
-accessing its value. Print errors to standard error with
-`std::println(stderr, "{}", result.error())` (include `<cstdio>` and `<print>`).
-Stream output with `operator<<` is also supported.
-These include available SQL, source location, operation, row, field, column,
-parameter, and type information. `std::format("{}", result.error())` and
-`result.error().toString()` return that diagnostic text as a string.
-`sqlpp::formatError(error)` returns the same text. `Error::kind` lets
-you branch on structured errors without parsing messages; `sqliteCode` is
-populated for native SQLite failures. Standard-library allocation failures can
-still throw.
+## Errors and transactions
 
-`Error::message` contains only the short explanation; use `toString()` for the
-complete diagnostic.
-
-A fetch failure discards the partial vector. It does not roll back side effects
-from stepping SQL, including `INSERT ... RETURNING`. Use an explicit transaction
-when you need that guarantee. This function assumes the connection is not already
-in a transaction; it propagates failures and reports rollback errors as well:
+`sqlpp::Result<T>` is `std::expected<T, sqlpp::Error>`. Check before accessing the
+value; propagate with `std::unexpected(std::move(result.error()))` or print:
 
 ```cpp
-// Create both initial tasks together, or leave the project unchanged.
-sqlpp::Result<void> addLaunchChecklist(sqlpp::Database& db, std::int64_t projectId)
-{
-    auto begun = db.execute("BEGIN");
-    if (!begun) return std::unexpected(std::move(begun.error()));
-
-    auto rollback = [&](sqlpp::Error error) -> sqlpp::Result<void>
-    {
-        auto rolledBack = db.execute("ROLLBACK");
-        if (!rolledBack)
-            error.message += "\nRollback also failed: " + rolledBack.error().toString();
-        return std::unexpected(std::move(error));
-    };
-
-    auto review = db.execute(
-        "INSERT INTO tasks (project_id, title) VALUES (?, ?)",
-        projectId, "Review the accessibility audit");
-    if (!review) return rollback(std::move(review.error()));
-
-    auto publish = db.execute(
-        "INSERT INTO tasks (project_id, title) VALUES (?, ?)",
-        projectId, "Publish the website");
-    if (!publish) return rollback(std::move(publish.error()));
-
-    auto committed = db.execute("COMMIT");
-    if (!committed) return rollback(std::move(committed.error()));
-    return {};
-}
+std::println(stderr, "{}", result.error()); // Include <cstdio> and <print>.
 ```
 
-Only one executable SQL statement is accepted per call. Issue schema changes and
-transaction commands separately. The library has no transaction guard API.
+Formatted errors include SQL, source location, and available row, field, column,
+and parameter context. Use `Error::kind` and `Error::sqliteCode` to inspect
+structured errors rather than parsing messages. `Error::message` is only the
+short explanation; see `sqlpp::Error` for formatting options. Standard-library
+allocation failures can still throw.
+
+**A failed fetch does not roll back writes**, including `INSERT ... RETURNING`.
+Use explicit `BEGIN`, `COMMIT`, and `ROLLBACK` statements when changes must succeed
+together. There is no transaction guard API.
+
+This helper rolls back if either insert or the commit fails, preserving rollback
+errors too. It assumes the connection is not already in a transaction.
+
+\snippet transactions.cpp transaction
+
+The complete runnable example in `docs/examples/transactions.cpp` deliberately fails a
+duplicate insert, checks that no rows remain, then checks a successful commit.
+Build it with the same flags as the quickstart.
 
 ## Prepared statements and borrowed rows
 
-Prefer execute and fetch for ordinary operations. `Database::prepare()` returns
-an unbound owning statement. `Database::query()` prepares and binds, but does not
-step. For example, an overdue-task report can process rows one at a time without
-keeping the full result in memory. This program uses the quickstart's `tasks`
-table and accepts the same optional database path. Tasks without a deadline are
-excluded by the SQL comparison.
-
-Low-level callers explicitly handle step errors and current rows:
+Prefer execute and fetch for ordinary operations. For row-by-row processing,
+`Database::query()` prepares and binds without stepping. `Database::prepare()`
+returns an unbound statement.
 
 \include statements.cpp
 
-`Statement::step()` returns `true` for a row and `false` when finished.
-`RowView::get<T>()` uses zero-based column indices; parameter binding uses
-one-based indices. A row view is borrowed and must not be used after stepping,
-resetting, moving, assigning, or destroying its statement. Built-in decoded
-strings and blobs own their values and survive these changes.
+`Statement::step()` returns `true` for a row and `false` when finished, or an error.
+`RowView::get<T>()` uses zero-based column indices; binding uses one-based indices.
+Row views are borrowed: do not use them after stepping, resetting, moving,
+assigning, or destroying their statement. Built-in decoded strings and blobs own
+their values.
 
-`reset()` rewinds execution and preserves bindings; `clearBindings()` replaces
-bindings with NULL. Manual `Statement::bind()` calls do not enforce complete
-parameter coverage: the low-level caller controls binding and reuse. A statement
-can outlive its Database wrapper: SQLite defers closing the connection until its
-statements are finalized. Native handles are borrowed; do not close or finalize
-them yourself.
+For reuse, `reset()` preserves bindings and `clearBindings()` replaces them with
+NULL. Manual `Statement::bind()` does not enforce complete parameter coverage.
+See `sqlpp::Statement` and `sqlpp::RowView` for ownership and native-handle details.

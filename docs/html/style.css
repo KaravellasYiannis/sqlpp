@@ -1,0 +1,10 @@
+/* Small local overrides; all assets remain usable offline. */
+html {
+    --primary-color: #315c94;
+    --primary-dark-color: #24456f;
+    --primary-light-color: #edf3fa;
+}
+body, table, div, p, dl { font-family: system-ui, sans-serif; }
+div.contents { max-width: 960px; line-height: 1.65; }
+div.fragment { padding: 12px; border-radius: 6px; }
+h1, h2, h3 { letter-spacing: -0.02em; }

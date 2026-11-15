@@ -17,17 +17,20 @@ The return types must match exactly. `sqlpp::bindable<T>` and
 `std::optional<T>` composes with the supported operations and handles NULL.
 Row decoding rejects NULL for non-optional fields before invoking their adapter.
 
-## Example: task priorities
+## Example: an enum
 
-A task tracker stores priorities as INTEGER values but exposes a scoped enum to
-application code. This adapter rejects unknown priority values when binding and
-reading, so invalid database values cannot silently enter the application.
+This adapter stores `Priority` as INTEGER and rejects unknown values when binding
+and reading. The example round-trips the enum through a single query; no tables,
+files, or other examples are needed.
 
-Run the quickstart first to create `tasks.sqlite`, then run this program to show
-the highest-priority unfinished tasks. Both examples accept a database path as
-their first command-line argument.
+```sh
+g++ -std=c++26 -freflection -I. docs/examples/adapters.cpp -lsqlite3 -o adapters
+./adapters
+```
 
 \include adapters.cpp
+
+Output: `Priority: 2`.
 
 A specialization can deliberately choose different storage conversions from the
 built-ins. Check SQLite storage classes before using its coercing column APIs

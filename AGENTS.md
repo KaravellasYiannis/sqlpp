@@ -57,5 +57,5 @@ experience, type safety, small abstractions, and standard-library types.
 The runner uses `CXX` (default `g++`), enables reflection, and runs runtime tests
 plus intentional compiler failures and source-location checks. Keep runtime
 coverage in `tests/`, compile failures in `diagnostics/compile_fail/`, and preserve
-multiple-translation-unit coverage. Examples in `diagnostics/runtime/` and
-`docs/examples/` need separate validation when changed.
+multiple-translation-unit coverage. Examples in `docs/examples/` need separate
+validation when changed.

@@ -1,0 +1,21 @@
+var NAVTREEINDEX1 =
+{
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html#ad75c169813113b33ba4e9d6834bd2e32":[5,0,0,5,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html#ad75c169813113b33ba4e9d6834bd2e32":[7,0,0,4,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1optional_3_01T_01_4_01_4.html":[5,0,0,11],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1optional_3_01T_01_4_01_4.html":[7,0,0,10],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1optional_3_01T_01_4_01_4.html#a3e9d6b00cf6c871b4a7c17bd903f999e":[5,0,0,11,1],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1optional_3_01T_01_4_01_4.html#a3e9d6b00cf6c871b4a7c17bd903f999e":[7,0,0,10,1],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1optional_3_01T_01_4_01_4.html#afea3e42d63a2bc8a5262fc25ac3779d6":[5,0,0,11,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1optional_3_01T_01_4_01_4.html#afea3e42d63a2bc8a5262fc25ac3779d6":[7,0,0,10,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string_01_4.html":[5,0,0,9],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string_01_4.html":[7,0,0,8],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string_01_4.html#ae2189ca58d49b2c6d9f2a2fc91184b3c":[5,0,0,9,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string_01_4.html#ae2189ca58d49b2c6d9f2a2fc91184b3c":[7,0,0,8,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4.html":[5,0,0,7],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4.html":[7,0,0,6],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4.html#ae934053317d2554c133bc7e642e5444d":[5,0,0,7,0],
+"structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4.html#ae934053317d2554c133bc7e642e5444d":[7,0,0,6,0],
+"structstd_1_1formatter_3_01sqlpp_1_1Error_01_4.html":[7,0,1,0],
+"structstd_1_1formatter_3_01sqlpp_1_1Error_01_4.html#a00c25648c697c34e2e8308232aa6c9d8":[7,0,1,0,0]
+};

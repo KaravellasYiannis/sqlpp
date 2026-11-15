@@ -1,6 +1,6 @@
 PROJECT_NAME           = sqlpp
 PROJECT_BRIEF          = "Type-safe SQLite for modern C++"
-OUTPUT_DIRECTORY       = build/docs
+OUTPUT_DIRECTORY       = docs
 INPUT                  = README.md docs/guide.md docs/adapters.md sqlpp.hpp
 USE_MDFILE_AS_MAINPAGE  = README.md
 EXAMPLE_PATH           = docs/examples

@@ -1,0 +1,5 @@
+#!/bin/sh
+cd "$(git rev-parse --show-toplevel)" || exit 0
+if ! ./docs.sh generate; then
+    echo "Warning: committed HTML may be stale; regenerate it before the next commit." >&2
+fi

@@ -1,55 +1,74 @@
 # sqlpp
 
-sqlpp is a lightweight, header-only SQLite library for modern C++. Bind ordinary
+sqlpp is a lightweight, header-only SQLite library for C++26. Bind ordinary
 C++ values, fetch rows into ordinary structs, and handle failures with
 `std::expected`.
 
-For a task tracker, fetch unfinished work into a struct that owns its values.
-The [usage guide](docs/guide.md) shows the table definition and a complete program.
+It uses reflection to map query columns to struct fields—no registration macros.
+You write SQL; sqlpp handles binding, decoding, and connection ownership. It is
+not an ORM and does not manage schemas or validate SQL at compile time.
+
+Requires **GCC 16+ with C++26 reflection** and SQLite.
 
 ```cpp
-struct Task
+struct User
 {
     std::int64_t id;
-    std::string title;
-    std::optional<std::string> dueDate;
+    std::string name;
+    std::optional<std::string> email;
 };
 
-sqlpp::Result<std::vector<Task>> loadOpenTasks(sqlpp::Database& db, std::int64_t projectId)
+sqlpp::Result<std::vector<User>> addUser(sqlpp::Database& db, std::string_view name)
 {
-    return db.fetch<Task>(
-        "SELECT id, title, due_date AS dueDate FROM tasks "
-        "WHERE project_id = ? AND completed = ? ORDER BY due_date, id",
-        projectId, false);
+    return db.fetch<User>(
+        "INSERT INTO users (name) VALUES (?) RETURNING id, name, email", name);
 }
 ```
 
-Use `db.execute(sql, values...)` for statements without result columns and
-`db.fetch<Row>(sql, values...)` for statements with result columns, including
-`INSERT ... RETURNING`. Fetch returns all rows in an owning `std::vector<Row>`.
-An empty query succeeds with an empty vector; a failure returns an error instead
-of a partial collection.
+Use `execute()` for statements without result columns and `fetch<Row>()` for
+queries and `RETURNING`. Results own their data; SQL NULL maps to `std::optional`.
+See the [usage guide](docs/guide.md) for the complete example and error handling.
 
-## Start here
+## Use the library
 
-- [Minimal example](docs/examples/minimal.cpp): connect, query, and automatically
-  disconnect in one complete program.
-- [Usage guide](docs/guide.md): setup, a complete program, binding, mapping, errors,
-  transactions, and prepared statements.
-- [Custom adapters](docs/adapters.md): bind and decode your own value types.
-- API reference: start with `sqlpp::Database`, `sqlpp::Statement`,
-  `sqlpp::RowView`, and `sqlpp::sqlite_adapter`.
+Copy `sqlpp.hpp` into your project. There is no library to build. Install SQLite
+headers and libraries, then compile with reflection enabled and link SQLite:
 
-## Requirements
+```sh
+g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o quickstart
+./quickstart
+```
 
-Copy `sqlpp.hpp` into your project. Consumers need GCC 16+ with a C++26 standard
-library supporting reflection, `-std=c++26 -freflection`, SQLite headers, and
-SQLite linked with `-lsqlite3`. SQLite is a separate dependency.
+Your compiler and standard library must support C++26 reflection. SQLite is a
+separate dependency; GoogleTest is needed only for developing sqlpp.
 
-Reflection is required for all library use; including `sqlpp.hpp` without it
-produces a compile-time error. Clang/clangd 23 cannot analyze the library because
-they lack reflection support.
+## Documentation
 
-Supported argument and field types are checked at compile time. SQL syntax,
-parameter coverage, column names, NULLs, and value ranges are checked at runtime.
-There is no compile-time validation of SQL against your database schema.
+Generated HTML is included in `docs/html/`, with expanded examples and a
+searchable API reference. No Doxygen installation is needed to read it:
+
+```sh
+./docs.sh
+```
+
+This opens `docs/html/index.html` in your browser on Linux or macOS. You can also
+open that file directly. To rebuild the HTML, install Doxygen and run
+`./docs.sh generate`.
+Start with the [usage guide](docs/guide.md), then [custom adapters](docs/adapters.md)
+or the `sqlpp::Database`, `sqlpp::Statement`, and `sqlpp::RowView` API reference.
+
+## Development
+
+With GoogleTest installed, run `./test.sh` (debug) or `./test.sh release`.
+
+Enable the optional documentation hook once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+The post-commit hook regenerates HTML when Doxygen is available and warns
+otherwise. Generated changes are left unstaged for the next commit; the hook
+never creates or amends commits. To include fresh HTML in the current commit,
+run `./docs.sh generate` before staging. If you already use a custom hooks path,
+integrate `.githooks/post-commit` there instead of replacing your configuration.

@@ -11,7 +11,7 @@ struct Greeting
 int
 main()
 {
-    auto db = sqlpp::Database::open("app.sqlite");
+    auto db = sqlpp::Database::open(":memory:");
     if (!db)
     {
         std::println(stderr, "{}", db.error());

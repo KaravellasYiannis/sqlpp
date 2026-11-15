@@ -1,7 +1,6 @@
 #include "sqlpp.hpp"
 
 #include <cstdio>
-#include <iostream>
 #include <print>
 
 enum class Priority : int
@@ -23,7 +22,7 @@ struct sqlpp::sqlite_adapter<Priority>
         case Priority::high:
             return sqlpp::sqlite_adapter<int>::bind(statement, index, static_cast<int>(priority));
         }
-        return std::unexpected(sqlpp::AdapterError::conversionFailure("Unknown task priority"));
+        return std::unexpected(sqlpp::AdapterError::conversionFailure("Unknown priority"));
     }
 
     static sqlpp::AdapterResult<Priority> read(sqlite3_stmt* statement, int column)
@@ -40,37 +39,31 @@ struct sqlpp::sqlite_adapter<Priority>
             return Priority::high;
         default:
             return std::unexpected(
-                sqlpp::AdapterError::conversionFailure("Unknown task priority"));
+                sqlpp::AdapterError::conversionFailure("Unknown priority"));
         }
     }
 };
 
-struct Task
+struct Setting
 {
-    std::int64_t id;
-    std::string title;
     Priority priority;
 };
 
 int
-main(int argc, char** argv)
+main()
 {
-    const std::string_view PATH = argc > 1 ? argv[1] : "tasks.sqlite";
-    auto db = sqlpp::Database::open(PATH);
+    auto db = sqlpp::Database::open(":memory:");
     if (!db)
     {
         std::println(stderr, "{}", db.error());
         return 1;
     }
-    auto tasks = db->fetch<Task>(
-        "SELECT id, title, priority FROM tasks WHERE priority = ? AND completed = ? ORDER BY id",
-        Priority::high,
-        false);
-    if (!tasks)
+    auto settings = db->fetch<Setting>("SELECT ? AS priority", Priority::high);
+    if (!settings)
     {
-        std::println(stderr, "{}", tasks.error());
+        std::println(stderr, "{}", settings.error());
         return 1;
     }
-    for (const auto& task : *tasks)
-        std::cout << '#' << task.id << ": " << task.title << '\n';
+    for (const auto& setting : *settings)
+        std::println("Priority: {}", static_cast<int>(setting.priority));
 }

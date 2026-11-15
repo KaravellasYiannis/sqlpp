@@ -1090,6 +1090,7 @@ public:
 
     /**
      * @brief Returns the number of bind parameters in the statement.
+     * Sparse numbered placeholders such as `?5` use SQLite's highest-index count.
      * @return SQLite bind parameter count.
      */
     [[nodiscard]] int parameterCount() const noexcept;
@@ -1449,6 +1450,10 @@ public:
      *
      * The returned statement has not been stepped. Call Statement::step() to
      * iterate over its rows.
+     * All parameters must be covered. Prefer ordinary `?` placeholders for
+     * positional binding; sparse numbered placeholders use SQLite's index-based
+     * count. Named arguments may include `:`, `@`, or `$`; use the full prefix
+     * to disambiguate parameters with the same text and different prefixes.
      *
      * @tparam Args Parameter value types.
      * @param sql SQL text containing parameters.
