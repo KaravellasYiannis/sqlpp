@@ -13,7 +13,7 @@ experience, type safety, small abstractions, and standard-library types.
 
   ```cpp
   ////////////////////////////////
-  //~ yk: Section title
+  //~ <author>: Section title
   ```
 
 - Keep usage documentation in `docs/guide.md`, adapter documentation in
