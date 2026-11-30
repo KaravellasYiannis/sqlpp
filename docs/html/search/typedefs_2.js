@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['raw_5fvalue_5ft_0',['raw_value_t',['../namespacesqlpp.html#ae931a502e0ae8aaed206035a1e89f3df',1,'sqlpp']]],
-  ['result_1',['Result',['../namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4',1,'sqlpp']]]
+  ['difference_5ftype_0',['difference_type',['../classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html#a1853904e3daa3b52db360caba6964629',1,'sqlpp::Database::RowStream::Iterator']]]
 ];

@@ -62,7 +62,8 @@ var namespacesqlpp =
       [ "read", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaecae13117d6f0584c25a9da6c8f8415e", null ],
       [ "query", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1b1cc7f086b3f074da452bc3129981eb", null ],
       [ "fetch", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0", null ],
-      [ "map", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae", null ]
+      [ "map", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae", null ],
+      [ "stream", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b", null ]
     ] ],
     [ "arg", "namespacesqlpp.html#a69759a2743a44737d72722d964a0a581", null ],
     [ "formatError", "namespacesqlpp.html#acf5b4a9940aab0c263f11d43d1fc8c86", null ],

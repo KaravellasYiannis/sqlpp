@@ -6,11 +6,11 @@ var searchData=
   ['adaptererrorkind_3',['AdapterErrorKind',['../namespacesqlpp.html#abcf1097cd2cf3c3f652c9fac4ab028bf',1,'sqlpp']]],
   ['adapterresult_4',['AdapterResult',['../namespacesqlpp.html#ad648664277bca4ab610644de526b0be3',1,'sqlpp']]],
   ['adapters_5',['Custom value adapters',['../md_docs_2adapters.html',1,'']]],
-  ['an_20enum_6',['Example: an enum',['../md_docs_2adapters.html#autotoc_md12',1,'']]],
-  ['and_20borrowed_20rows_7',['Prepared statements and borrowed rows',['../md_docs_2guide.html#autotoc_md10',1,'']]],
+  ['an_20enum_6',['Example: an enum',['../md_docs_2adapters.html#autotoc_md13',1,'']]],
+  ['and_20borrowed_20rows_7',['Prepared statements and borrowed rows',['../md_docs_2guide.html#autotoc_md11',1,'']]],
   ['and_20fetch_8',['Execute and fetch',['../md_docs_2guide.html#autotoc_md6',1,'']]],
   ['and_20first_20query_9',['Setup and first query',['../md_docs_2guide.html#autotoc_md5',1,'']]],
-  ['and_20null_10',['Mapping rows and NULL',['../md_docs_2guide.html#autotoc_md8',1,'']]],
-  ['and_20transactions_11',['Errors and transactions',['../md_docs_2guide.html#autotoc_md9',1,'']]],
+  ['and_20null_10',['Mapping rows and NULL',['../md_docs_2guide.html#autotoc_md9',1,'']]],
+  ['and_20transactions_11',['Errors and transactions',['../md_docs_2guide.html#autotoc_md10',1,'']]],
   ['arg_12',['arg',['../namespacesqlpp.html#a69759a2743a44737d72722d964a0a581',1,'sqlpp']]]
 ];

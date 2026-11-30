@@ -1467,17 +1467,26 @@ public:
         class Iterator
         {
         public:
+            /** @brief Single-pass input iterator category. */
             using iterator_concept = std::input_iterator_tag;
+            /** @brief A decoded row or an error. */
             using value_type = Result<T>;
+            /** @brief Signed iterator difference type. */
             using difference_type = std::ptrdiff_t;
 
+            /** @brief Returns the current item, valid until the stream advances. */
             Result<T>& operator*() const { return *stream_->current_; }
+
+            /** @brief Advances to the next item or to the end of the stream. */
             Iterator& operator++()
             {
                 stream_->advance();
                 return *this;
             }
+            /** @brief Advances without preserving the previous item. */
             void operator++(int) { ++*this; }
+
+            /** @brief Checks whether the stream has ended. */
             bool operator==(std::default_sentinel_t) const { return !stream_->current_; }
 
         private:
@@ -1488,11 +1497,14 @@ public:
             RowStream* stream_;
         };
 
+        /** @brief Starts the query or returns an iterator to its current position. */
         Iterator begin()
         {
             if (!current_) advance();
             return Iterator{*this};
         }
+
+        /** @brief Returns the sentinel for the end of the stream. */
         std::default_sentinel_t end() const noexcept { return {}; }
 
     private:

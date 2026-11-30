@@ -172,7 +172,7 @@ Friends</h2></td></tr>
 <div class="textblock"><p>Unique owner of a prepared SQLite statement. </p>
 <p>May outlive its <a class="el" href="classsqlpp_1_1Database.html" title="Unique owner of an SQLite database connection.">Database</a> wrapper: SQLite defers closing the connection until outstanding statements are finalized. Obtain one via prepare() or query(). </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00981">981</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00983">983</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aaf6ea8ac57ea68b5bbe5dfc0e5c074fe" name="aaf6ea8ac57ea68b5bbe5dfc0e5c074fe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaf6ea8ac57ea68b5bbe5dfc0e5c074fe">&#9670;&#160;</a></span>Statement()</h2>
@@ -205,7 +205,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01741">1741</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01875">1875</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -234,7 +234,7 @@ Friends</h2></td></tr>
 
 <p>Finalizes the owned SQLite statement. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01758">1758</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01892">1892</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -284,7 +284,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of the bind error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01106">1106</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01108">1108</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -333,7 +333,7 @@ template&lt;bindable T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of an unknown parameter or SQLite bind error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01014">1014</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01016">1016</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -374,7 +374,7 @@ requires (!bindable&lt;T&gt;)</div>
 
 <p>Produces a focused diagnostic for unsupported indexed values. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01040">1040</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01042">1042</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -423,7 +423,7 @@ template&lt;bindable T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or an unknown-parameter, SQLite, or conversion error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01077">1077</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01079">1079</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -464,7 +464,7 @@ requires (!bindable&lt;T&gt;)</div>
 
 <p>Produces a focused diagnostic for unsupported named values. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01057">1057</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01059">1059</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -494,7 +494,7 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Replaces every bound parameter value with SQL NULL. </p>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of the SQLite clear-bindings error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01822">1822</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01956">1956</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -525,7 +525,7 @@ requires (!bindable&lt;T&gt;)</div>
 <p>A row is available only after <a class="el" href="#a27b16cab584e411f2628305044dcf174" title="Advances the statement to its next result.">step()</a> returns true. The view is invalidated by another <a class="el" href="#a27b16cab584e411f2628305044dcf174" title="Advances the statement to its next result.">step()</a>, <a class="el" href="#a671e9ba2cbf217af428649420fe4f487" title="Rewinds the statement while preserving existing bindings.">reset()</a>, move, assignment, or destruction. Invalidated views must not be used.</p>
 <dl class="section return"><dt>Returns</dt><dd>A borrowed row view, or an error when no row is available. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01896">1896</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02030">2030</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -555,7 +555,7 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Returns the underlying prepared-statement handle. </p>
 <dl class="section return"><dt>Returns</dt><dd>A borrowed handle valid until this object is destroyed, moved from, or move-assigned. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01157">1157</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01159">1159</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -591,7 +591,7 @@ requires (!bindable&lt;T&gt;)</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>This object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01745">1745</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01879">1879</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -621,7 +621,7 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Returns the number of bind parameters in the statement. Sparse numbered placeholders such as <span class="tt">?5</span> use SQLite's highest-index count. </p>
 <dl class="section return"><dt>Returns</dt><dd>SQLite bind parameter count. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01788">1788</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01922">1922</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -651,7 +651,7 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Rewinds the statement while preserving existing bindings. </p>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of the SQLite reset error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01810">1810</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01944">1944</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -681,7 +681,7 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Advances the statement to its next result. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> when a row is available, <span class="tt">false</span> when execution has completed, or details of the SQLite step error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01794">1794</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01928">1928</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -706,7 +706,7 @@ requires (!bindable&lt;T&gt;)</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01163">1163</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01165">1165</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

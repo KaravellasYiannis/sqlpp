@@ -8,8 +8,9 @@ var searchData=
   ['resultrowsnotallowed_5',['resultRowsNotAllowed',['../namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a8b2a1a3fa36ee5833bff0dd012c7d865',1,'sqlpp']]],
   ['resultrowsrequired_6',['resultRowsRequired',['../namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc',1,'sqlpp']]],
   ['row_7',['row',['../structsqlpp_1_1ErrorContext.html#a35efcf8922b73c7a7dd2dcbed9d9f057',1,'sqlpp::ErrorContext']]],
-  ['rows_8',['Prepared statements and borrowed rows',['../md_docs_2guide.html#autotoc_md10',1,'']]],
-  ['rows_20and_20null_9',['Mapping rows and NULL',['../md_docs_2guide.html#autotoc_md8',1,'']]],
-  ['rowtype_10',['rowType',['../structsqlpp_1_1ErrorContext.html#a7bb7f68e92c7d8b8e06e4c963ac4b050',1,'sqlpp::ErrorContext']]],
-  ['rowview_11',['RowView',['../classsqlpp_1_1RowView.html',1,'sqlpp']]]
+  ['rows_8',['rows',['../md_docs_2guide.html#autotoc_md11',1,'Prepared statements and borrowed rows'],['../md_docs_2guide.html#autotoc_md7',1,'Stream typed rows']]],
+  ['rows_20and_20null_9',['Mapping rows and NULL',['../md_docs_2guide.html#autotoc_md9',1,'']]],
+  ['rowstream_10',['RowStream',['../classsqlpp_1_1Database_1_1RowStream.html',1,'sqlpp::Database']]],
+  ['rowtype_11',['rowType',['../structsqlpp_1_1ErrorContext.html#a7bb7f68e92c7d8b8e06e4c963ac4b050',1,'sqlpp::ErrorContext']]],
+  ['rowview_12',['RowView',['../classsqlpp_1_1RowView.html',1,'sqlpp']]]
 ];

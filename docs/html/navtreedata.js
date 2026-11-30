@@ -31,13 +31,14 @@ var NAVTREE =
     [ "Usage guide", "md_docs_2guide.html", [
       [ "Setup and first query", "md_docs_2guide.html#autotoc_md5", null ],
       [ "Execute and fetch", "md_docs_2guide.html#autotoc_md6", null ],
-      [ "Binding values", "md_docs_2guide.html#autotoc_md7", null ],
-      [ "Mapping rows and NULL", "md_docs_2guide.html#autotoc_md8", null ],
-      [ "Errors and transactions", "md_docs_2guide.html#autotoc_md9", null ],
-      [ "Prepared statements and borrowed rows", "md_docs_2guide.html#autotoc_md10", null ]
+      [ "Stream typed rows", "md_docs_2guide.html#autotoc_md7", null ],
+      [ "Binding values", "md_docs_2guide.html#autotoc_md8", null ],
+      [ "Mapping rows and NULL", "md_docs_2guide.html#autotoc_md9", null ],
+      [ "Errors and transactions", "md_docs_2guide.html#autotoc_md10", null ],
+      [ "Prepared statements and borrowed rows", "md_docs_2guide.html#autotoc_md11", null ]
     ] ],
     [ "Custom value adapters", "md_docs_2adapters.html", [
-      [ "Example: an enum", "md_docs_2adapters.html#autotoc_md12", null ]
+      [ "Example: an enum", "md_docs_2adapters.html#autotoc_md13", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -57,7 +58,8 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", null ],
         [ "Functions", "functions_func.html", null ],
-        [ "Variables", "functions_vars.html", null ]
+        [ "Variables", "functions_vars.html", null ],
+        [ "Typedefs", "functions_type.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -73,7 +75,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html#ad75c169813113b33ba4e9d6834bd2e32"
+"structsqlpp_1_1sqlite__adapter_3_01Blob_01_4.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

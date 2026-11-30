@@ -124,6 +124,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sqlpp_8hpp.htm
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;expected&gt;</code><br />
 <code>#include &lt;format&gt;</code><br />
+<code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;meta&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
@@ -174,11 +175,15 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">SQL text paired with the source location of the calling expression.  <a href="structsqlpp_1_1Sql.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlpp_3A_3ADatabase" id="r_sqlpp_3A_3ADatabase"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Database.html">sqlpp::Database</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unique owner of an SQLite database connection.  <a href="classsqlpp_1_1Database.html#details">More...</a><br /></td></tr>
+<tr class="memitem:sqlpp_3A_3ADatabase_3A_3ARowStream_3C_20T_20_3E" id="r_sqlpp_3A_3ADatabase_3A_3ARowStream_3C_20T_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Database_1_1RowStream.html">sqlpp::Database::RowStream&lt; T &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A move-only range over one execution of a typed query.  <a href="classsqlpp_1_1Database_1_1RowStream.html#details">More...</a><br /></td></tr>
+<tr class="memitem:sqlpp_3A_3ADatabase_3A_3ARowStream_3C_20T_20_3E_3A_3AIterator" id="r_sqlpp_3A_3ADatabase_3A_3ARowStream_3C_20T_20_3E_3A_3AIterator"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html">sqlpp::Database::RowStream&lt; T &gt;::Iterator</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input iterator over the current row or a terminal error.  <a href="classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:sqlpp" id="r_sqlpp"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacesqlpp.html">sqlpp</a></td></tr>
-<tr class="memdesc:namespacesqlpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">SQLite ownership, typed values, eager queries, and structured errors. <br /></td></tr>
+<tr class="memdesc:namespacesqlpp"><td class="mdescLeft">&#160;</td><td class="mdescRight">SQLite ownership, typed queries, and structured errors. <br /></td></tr>
 <tr class="memitem:sqlpp_3A_3Autils" id="r_sqlpp_3A_3Autils"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacesqlpp_1_1utils.html">sqlpp::utils</a></td></tr>
 <tr class="memdesc:namespacesqlpp_1_1utils"><td class="mdescLeft">&#160;</td><td class="mdescRight">Diagnostic type-name utilities. <br /></td></tr>
 </table><table class="memberdecls">
@@ -232,6 +237,8 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1b1cc7f086b3f074da452bc3129981eb">sqlpp::query</a>
 , <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0">sqlpp::fetch</a>
 , <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae">sqlpp::map</a>
+, <br />
+&#160;&#160;<a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b">sqlpp::stream</a>
 <br />
  }</td></tr>
 <tr class="memdesc:ad12de13880b70c73eb512c1183e7ca8a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8a" title="Operation being performed at the current context.">Operation</a> being performed at the current context.  <a href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8a">More...</a><br /></td></tr>
@@ -320,11 +327,11 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_function" href="namespacesqlpp.html#a69759a2743a44737d72722d964a0a581">::sqlpp::arg</a>(#x, x)</div>
-<div class="ttc" id="anamespacesqlpp_html_a69759a2743a44737d72722d964a0a581"><div class="ttname"><a href="namespacesqlpp.html#a69759a2743a44737d72722d964a0a581">sqlpp::arg</a></div><div class="ttdeci">NamedArg&lt; T &gt; arg(std::string_view name, const T &amp;value)</div><div class="ttdoc">Creates a named argument for binding to a prepared statement.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l00919">sqlpp.hpp:919</a></div></div>
+<div class="ttc" id="anamespacesqlpp_html_a69759a2743a44737d72722d964a0a581"><div class="ttname"><a href="namespacesqlpp.html#a69759a2743a44737d72722d964a0a581">sqlpp::arg</a></div><div class="ttdeci">NamedArg&lt; T &gt; arg(std::string_view name, const T &amp;value)</div><div class="ttdoc">Creates a named argument for binding to a prepared statement.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l00921">sqlpp.hpp:921</a></div></div>
 </div><!-- fragment -->
 <p>Creates a borrowed named argument using the variable spelling as its name. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00925">925</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00927">927</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

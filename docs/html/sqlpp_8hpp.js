@@ -17,6 +17,8 @@ var sqlpp_8hpp =
     [ "sqlpp::Statement", "classsqlpp_1_1Statement.html", "classsqlpp_1_1Statement" ],
     [ "sqlpp::Sql", "structsqlpp_1_1Sql.html", "structsqlpp_1_1Sql" ],
     [ "sqlpp::Database", "classsqlpp_1_1Database.html", "classsqlpp_1_1Database" ],
+    [ "sqlpp::Database::RowStream&lt; T &gt;", "classsqlpp_1_1Database_1_1RowStream.html", "classsqlpp_1_1Database_1_1RowStream" ],
+    [ "sqlpp::Database::RowStream&lt; T &gt;::Iterator", "classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html", "classsqlpp_1_1Database_1_1RowStream_1_1Iterator" ],
     [ "sqlpp::text_bindable", "conceptsqlpp_1_1text__bindable.html", null ],
     [ "sqlpp::bindable", "conceptsqlpp_1_1bindable.html", null ],
     [ "sqlpp::readable", "conceptsqlpp_1_1readable.html", null ],
@@ -60,7 +62,8 @@ var sqlpp_8hpp =
       [ "sqlpp::Operation::read", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaecae13117d6f0584c25a9da6c8f8415e", null ],
       [ "sqlpp::Operation::query", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1b1cc7f086b3f074da452bc3129981eb", null ],
       [ "sqlpp::Operation::fetch", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0", null ],
-      [ "sqlpp::Operation::map", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae", null ]
+      [ "sqlpp::Operation::map", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae", null ],
+      [ "sqlpp::Operation::stream", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b", null ]
     ] ],
     [ "sqlpp::arg", "namespacesqlpp.html#a69759a2743a44737d72722d964a0a581", null ],
     [ "sqlpp::formatError", "namespacesqlpp.html#acf5b4a9940aab0c263f11d43d1fc8c86", null ],

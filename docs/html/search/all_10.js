@@ -21,6 +21,8 @@ var searchData=
   ['sqlpp_5farg_18',['SQLPP_ARG',['../sqlpp_8hpp.html#a8649839622aba5a5fcd80cc9f12ecf6c',1,'sqlpp.hpp']]],
   ['sqltoolarge_19',['sqlTooLarge',['../namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a3894f18b0512ff757968f02d22f26bf1',1,'sqlpp']]],
   ['statement_20',['Statement',['../classsqlpp_1_1Statement.html',1,'sqlpp::Statement'],['../classsqlpp_1_1Statement.html#a29e8ff2939912d20c384798491b60677',1,'sqlpp::Statement::Statement(const Statement &amp;)=delete'],['../classsqlpp_1_1Statement.html#aaf6ea8ac57ea68b5bbe5dfc0e5c074fe',1,'sqlpp::Statement::Statement(Statement &amp;&amp;other) noexcept']]],
-  ['statements_20and_20borrowed_20rows_21',['Prepared statements and borrowed rows',['../md_docs_2guide.html#autotoc_md10',1,'']]],
-  ['step_22',['step',['../classsqlpp_1_1Statement.html#a27b16cab584e411f2628305044dcf174',1,'sqlpp::Statement::step()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa2764ca9d34e90313978d044f27ae433b',1,'sqlpp::step']]]
+  ['statements_20and_20borrowed_20rows_21',['Prepared statements and borrowed rows',['../md_docs_2guide.html#autotoc_md11',1,'']]],
+  ['step_22',['step',['../classsqlpp_1_1Statement.html#a27b16cab584e411f2628305044dcf174',1,'sqlpp::Statement::step()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa2764ca9d34e90313978d044f27ae433b',1,'sqlpp::step']]],
+  ['stream_23',['stream',['../classsqlpp_1_1Database.html#a659ece40e68ecd20d5de9db98a34d446',1,'sqlpp::Database::stream()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b',1,'sqlpp::stream']]],
+  ['stream_20typed_20rows_24',['Stream typed rows',['../md_docs_2guide.html#autotoc_md7',1,'']]]
 ];
