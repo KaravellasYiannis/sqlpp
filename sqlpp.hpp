@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <expected>
 #include <format>
+#include <iterator>
 #include <limits>
 #include <meta>
 #include <optional>
@@ -34,7 +35,7 @@
 ////////////////////////////////
 //~ yk: Errors and diagnostic utilities
 
-/** @brief SQLite ownership, typed values, eager queries, and structured errors. */
+/** @brief SQLite ownership, typed queries, and structured errors. */
 namespace sqlpp
 {
 
@@ -53,6 +54,7 @@ enum class Operation
     query,         ///< Prepare and bind a low-level statement.
     fetch,         ///< Fetch an owning collection of decoded rows.
     map,           ///< Match result columns to reflected fields.
+    stream,        ///< Read decoded rows incrementally.
 };
 
 /** @brief Classifies native SQLite and library validation failures. */
@@ -70,7 +72,7 @@ enum class ErrorKind
     noStatement,            ///< SQL contains no executable statement.
     multipleStatements,     ///< SQL contains more than one executable statement.
     resultRowsNotAllowed,   ///< execute() received a statement with result columns.
-    resultRowsRequired,     ///< fetch() received a statement without result columns.
+    resultRowsRequired,     ///< fetch() or stream() received a statement without result columns.
     missingColumn,          ///< A reflected field has no matching result column.
     duplicateColumn,        ///< A reflected field matches more than one result column.
 };
@@ -1355,6 +1357,17 @@ struct Sql
 /** @brief Unique owner of an SQLite database connection. */
 class Database
 {
+    template <typename T>
+    struct MappedRows
+    {
+        static constexpr auto MEMBERS = std::define_static_array(
+            std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::unprivileged()));
+
+        Statement statement;
+        ErrorContext context;
+        std::array<int, MEMBERS.size()> columns{};
+    };
+
 public:
     /** @brief Database connections cannot be copied. */
     Database(const Database&) = delete;
@@ -1445,6 +1458,68 @@ public:
         return {};
     }
 
+    /** @brief A move-only range over one execution of a typed query. */
+    template <typename T>
+    class RowStream
+    {
+    public:
+        /** @brief Input iterator over the current row or a terminal error. */
+        class Iterator
+        {
+        public:
+            using iterator_concept = std::input_iterator_tag;
+            using value_type = Result<T>;
+            using difference_type = std::ptrdiff_t;
+
+            Result<T>& operator*() const { return *stream_->current_; }
+            Iterator& operator++()
+            {
+                stream_->advance();
+                return *this;
+            }
+            void operator++(int) { ++*this; }
+            bool operator==(std::default_sentinel_t) const { return !stream_->current_; }
+
+        private:
+            friend class RowStream;
+
+            explicit Iterator(RowStream& stream) : stream_(&stream) {}
+
+            RowStream* stream_;
+        };
+
+        Iterator begin()
+        {
+            if (!current_) advance();
+            return Iterator{*this};
+        }
+        std::default_sentinel_t end() const noexcept { return {}; }
+
+    private:
+        friend class Database;
+
+        explicit RowStream(MappedRows<T>&& mapped) : mapped_(std::move(mapped)) {}
+
+        void advance()
+        {
+            current_.reset();
+            if (!mapped_) return;
+
+            auto row = nextRow(*mapped_);
+            if (!row)
+                current_.emplace(std::unexpected(std::move(row.error())));
+            else if (*row)
+            {
+                current_.emplace(std::in_place, std::move(**row));
+                return;
+            }
+            mapped_.reset();
+        }
+
+        std::optional<MappedRows<T>> mapped_;
+        std::optional<Result<T>> current_;
+    };
+
     /**
      * @brief Prepares a query and binds positional or named arguments.
      *
@@ -1511,73 +1586,49 @@ public:
     {
         if constexpr (detail::checkRowType<T>() & detail::checkArguments<Args...>())
         {
-            static constexpr auto MEMBERS =
-                std::define_static_array(std::meta::nonstatic_data_members_of(
-                    ^^T, std::meta::access_context::unprivileged()));
-            ErrorContext context{.location = sql.location,
-                                 .caller = Operation::fetch,
-                                 .rowType = std::string(utils::typeName<T>())};
-            auto statement = query(sql, std::forward<Args>(args)...);
-            if (!statement)
-                return std::unexpected(detail::withCaller(
-                    std::move(statement.error()), Operation::fetch, utils::typeName<T>()));
-
-            if (sqlite3_column_count(statement->nativeHandle()) == 0)
-            {
-                context.operation = Operation::read;
-                context.sql = sql.text;
-                return std::unexpected(Error{
-                    .kind = ErrorKind::resultRowsRequired,
-                    .message = "fetch<T>() requires result columns; use execute() for commands",
-                    .context = std::move(context),
-                });
-            }
-
-            std::array<int, MEMBERS.size()> columns{};
-            std::size_t index = 0;
-            template for (constexpr auto MEMBER : MEMBERS)
-            {
-                auto column = detail::findColumn(
-                    statement->nativeHandle(), std::meta::identifier_of(MEMBER), context);
-                if (!column)
-                {
-                    using Field = [:std::meta::type_of(MEMBER):];
-                    column.error().context.cppType = utils::typeName<Field>();
-                    return std::unexpected(std::move(column.error()));
-                }
-                columns[index++] = *column;
-            }
+            auto mapped = prepareRows<T>(Operation::fetch, sql, std::forward<Args>(args)...);
+            if (!mapped) return std::unexpected(std::move(mapped.error()));
 
             std::vector<T> rows;
             while (true)
             {
-                context.row = rows.size() + 1;
-                auto stepped = statement->step(context);
-                if (!stepped) return std::unexpected(std::move(stepped.error()));
-                if (!*stepped) return rows;
-
-                // A successful step guarantees a current row.
-                RowView row{statement->nativeHandle()};
-                T value{};
-                index = 0;
-                template for (constexpr auto MEMBER : MEMBERS)
-                {
-                    using Field = [:std::meta::type_of(MEMBER):];
-                    auto field = row.get<Field>(columns[index++], sql.location);
-                    if (!field)
-                    {
-                        field.error().context.caller = Operation::fetch;
-                        field.error().context.rowType = context.rowType;
-                        field.error().context.row = context.row;
-                        field.error().context.field = std::meta::identifier_of(MEMBER);
-                        return std::unexpected(std::move(field.error()));
-                    }
-                    value.[:MEMBER:] = std::move(*field);
-                }
-                rows.push_back(std::move(value));
+                auto row = nextRow(*mapped);
+                if (!row) return std::unexpected(std::move(row.error()));
+                if (!*row) return rows;
+                rows.push_back(std::move(**row));
             }
         }
         return {};
+    }
+
+    /**
+     * @brief Reads matching rows one at a time, using the same mapping as fetch().
+     *
+     * Preparation, binding, and mapping happen before this call returns.
+     * The move-only range owns the statement and can be iterated only once.
+     * Keep the database open and the result schema stable while using the range.
+     * Advancing the iterator invalidates references to the current item; move
+     * the value out to retain it. Moving or destroying the range invalidates
+     * its iterators and references.
+     * The first step or decode error is yielded once and ends the range.
+     * Stopping early or encountering an error does not roll back writes.
+     * @return Result<RowStream<T>> with the range or a setup error.
+     * @see fetch, query
+     */
+    template <typename T, typename... Args>
+    [[nodiscard]] auto stream(Sql sql, Args&&... args)
+    {
+        if constexpr (detail::checkRowType<T>() & detail::checkArguments<Args...>())
+        {
+            auto mapped = prepareRows<T>(Operation::stream, sql, std::forward<Args>(args)...);
+            using StreamResult = Result<RowStream<T>>;
+            if (!mapped) return StreamResult{std::unexpected(std::move(mapped.error()))};
+            return StreamResult{RowStream<T>{std::move(*mapped)}};
+        }
+        else
+        {
+            return std::unexpected(Error{});
+        }
     }
 
     /**
@@ -1588,6 +1639,75 @@ public:
     [[nodiscard]] sqlite3* nativeHandle() noexcept { return handle_; }
 
 private:
+    template <typename T, typename... Args>
+    [[nodiscard]] Result<MappedRows<T>> prepareRows(Operation caller, Sql sql, Args&&... args)
+    {
+        auto statement = query(sql, std::forward<Args>(args)...);
+        if (!statement)
+            return std::unexpected(detail::withCaller(
+                std::move(statement.error()), caller, utils::typeName<T>()));
+
+        ErrorContext context{.location = sql.location,
+                             .caller = caller,
+                             .rowType = std::string(utils::typeName<T>())};
+        if (sqlite3_column_count(statement->nativeHandle()) == 0)
+        {
+            context.operation = Operation::read;
+            context.sql = sql.text;
+            return std::unexpected(Error{
+                .kind = ErrorKind::resultRowsRequired,
+                .message = std::format("{}<T>() requires result columns; use execute() for commands",
+                                       toString(caller)),
+                .context = std::move(context),
+            });
+        }
+
+        MappedRows<T> mapped{std::move(*statement), std::move(context)};
+        std::size_t index = 0;
+        template for (constexpr auto MEMBER : MappedRows<T>::MEMBERS)
+        {
+            auto column = detail::findColumn(
+                mapped.statement.nativeHandle(), std::meta::identifier_of(MEMBER), mapped.context);
+            if (!column)
+            {
+                using Field = [:std::meta::type_of(MEMBER):];
+                column.error().context.cppType = utils::typeName<Field>();
+                return std::unexpected(std::move(column.error()));
+            }
+            mapped.columns[index++] = *column;
+        }
+        return mapped;
+    }
+
+    template <typename T>
+    [[nodiscard]] static Result<std::optional<T>> nextRow(MappedRows<T>& mapped)
+    {
+        auto& context = mapped.context;
+        context.row = context.row.value_or(0) + 1;
+        auto stepped = mapped.statement.step(context);
+        if (!stepped) return std::unexpected(std::move(stepped.error()));
+        if (!*stepped) return std::nullopt;
+
+        RowView row{mapped.statement.nativeHandle()};
+        Result<std::optional<T>> value{std::in_place, std::in_place};
+        std::size_t index = 0;
+        template for (constexpr auto MEMBER : MappedRows<T>::MEMBERS)
+        {
+            using Field = [:std::meta::type_of(MEMBER):];
+            auto field = row.get<Field>(mapped.columns[index++], context.location);
+            if (!field)
+            {
+                field.error().context.caller = context.caller;
+                field.error().context.rowType = context.rowType;
+                field.error().context.row = context.row;
+                field.error().context.field = std::meta::identifier_of(MEMBER);
+                return std::unexpected(std::move(field.error()));
+            }
+            (**value).[:MEMBER:] = std::move(*field);
+        }
+        return value;
+    }
+
     [[nodiscard]]
     Result<std::int64_t> executePrepared(
         Statement& statement,
@@ -1628,6 +1748,8 @@ toString(Operation operation) noexcept
         return "query";
     case Operation::fetch:
         return "fetch";
+    case Operation::stream:
+        return "stream";
     case Operation::map:
         return "mapping";
     case Operation::unknown:        return "operation";
@@ -1672,7 +1794,7 @@ Error::toString() const
     const auto& context = this->context;
     const auto CALLER = context.caller == Operation::unknown ? context.operation : context.caller;
     std::string output = "sqlpp: " + std::string(sqlpp::toString(CALLER));
-    if (CALLER == Operation::fetch && !context.rowType.empty())
+    if ((CALLER == Operation::fetch || CALLER == Operation::stream) && !context.rowType.empty())
         output += "<" + context.rowType + ">";
     output += " failed";
     if (CALLER != context.operation)

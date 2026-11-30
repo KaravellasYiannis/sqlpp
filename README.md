@@ -26,7 +26,8 @@ sqlpp::Result<std::vector<User>> addUser(sqlpp::Database& db, std::string_view n
 ```
 
 Use `execute()` for statements without result columns and `fetch<Row>()` for
-queries and `RETURNING`. Results own their data; SQL NULL maps to `std::optional`.
+queries and `RETURNING`. Use `stream<Row>()` to decode one row at a time.
+Decoded values own their data; SQL NULL maps to `std::optional`.
 See the [usage guide](docs/guide.md) for the complete example and error handling.
 
 ## Use the library

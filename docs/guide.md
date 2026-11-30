@@ -47,6 +47,30 @@ std::println("Updated {} users", *changed);
 
 See `sqlpp::Database::execute()` for SQLite's affected-row counting rules.
 
+## Stream typed rows
+
+Use `stream<Row>()` to process rows one at a time with the same field mapping as
+`fetch<Row>()`. The outer result reports prepare, binding, and mapping errors.
+The loop sees step or decoding errors as an item, then the range ends.
+
+```cpp
+auto users = db.stream<User>(
+    "SELECT id, name, email FROM users WHERE id > ?", 10);
+if (!users) return std::unexpected(std::move(users.error()));
+
+for (auto&& user : *users) {
+    if (!user) return std::unexpected(std::move(user.error()));
+    std::println("{}", user->name);
+}
+```
+
+The range owns the statement and is single-pass. Keep the database open and
+avoid schema changes while using the range. Move a row out if you need it after
+advancing. You can stop with `break`; destroy the range to release the
+unfinished statement. For writes with
+`RETURNING`, stopping early or hitting an iteration error does not roll back the
+write. Use an explicit transaction when rollback is needed.
+
 ## Binding values
 
 Pass values after the SQL string, using `?` placeholders. Values go through
@@ -72,7 +96,7 @@ auto users = db.fetch<User>(
     sqlpp::arg("name", "Ada"));
 ```
 
-Do not mix positional and named arguments. Every execute, fetch, or query call
+Do not mix positional and named arguments. Every execute, fetch, stream, or query call
 checks parameter coverage; missing, unknown, or duplicate supplied names fail.
 Repeated occurrences of the same named parameter share one binding.
 `arg()` borrows its name and value: pass it directly in the call, as above.
@@ -137,9 +161,8 @@ Build it with the same flags as the quickstart.
 
 ## Prepared statements and borrowed rows
 
-Prefer execute and fetch for ordinary operations. For row-by-row processing,
-`Database::query()` prepares and binds without stepping. `Database::prepare()`
-returns an unbound statement.
+For manual row-by-row processing, `Database::query()` prepares and binds without
+stepping. `Database::prepare()` returns an unbound statement.
 
 \include statements.cpp
 

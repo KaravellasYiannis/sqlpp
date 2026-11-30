@@ -3,8 +3,10 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <ranges>
 #include <source_location>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace
@@ -157,6 +159,80 @@ TEST(FetchTest, ReportsErrorsWhileExecutingLaterRows)
     EXPECT_EQ(rows.error().context.caller, sqlpp::Operation::fetch);
     EXPECT_EQ(rows.error().context.row, 2);
     EXPECT_TRUE(rows.error().context.field.empty());
+}
+
+TEST(StreamTest, MapsByNameAndStepsOnlyAsNeeded)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    {
+        ASSERT_SQLPP_OK(users, database.stream<FetchUser>(
+                                   "SELECT NULL AS email, ? AS name, 1 AS id "
+                                   "UNION ALL SELECT NULL, 'Grace', abs(-9223372036854775808)",
+                                   "Ada"));
+        static_assert(std::ranges::input_range<decltype(users)>);
+        auto* statement = sqlite3_next_stmt(database.nativeHandle(), nullptr);
+        ASSERT_NE(statement, nullptr);
+        EXPECT_FALSE(sqlite3_stmt_busy(statement));
+        bool sawUser = false;
+        for (auto&& user : users)
+        {
+            ASSERT_TRUE(user) << user.error();
+            EXPECT_EQ(user->id, 1);
+            EXPECT_EQ(user->name, "Ada");
+            EXPECT_FALSE(user->email);
+            EXPECT_TRUE(sqlite3_stmt_busy(statement));
+            sawUser = true;
+            break;
+        }
+        EXPECT_TRUE(sawUser);
+    }
+    EXPECT_EQ(sqlite3_next_stmt(database.nativeHandle(), nullptr), nullptr);
+}
+
+TEST(StreamTest, ValidatesMappingBeforeExecutingAndAcceptsEmptyResults)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute("CREATE TABLE numbers (id INTEGER)"));
+    auto missing = database.stream<FetchId>(
+        "INSERT INTO numbers VALUES (42) RETURNING id AS wrong_name");
+    ASSERT_FALSE(missing);
+    EXPECT_EQ(missing.error().kind, sqlpp::ErrorKind::missingColumn);
+    EXPECT_EQ(missing.error().context.caller, sqlpp::Operation::stream);
+
+    ASSERT_SQLPP_OK(rows, database.stream<FetchId>("SELECT id FROM numbers"));
+    EXPECT_TRUE(rows.begin() == rows.end());
+}
+
+TEST(StreamTest, YieldsOneIterationErrorAndThenEnds)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    for (const auto& [sql, kind, operation] : {
+             std::tuple{"SELECT 1 AS id UNION ALL SELECT 'bad' UNION ALL SELECT 3",
+                        sqlpp::ErrorKind::adapterConversion, sqlpp::Operation::read},
+             std::tuple{"SELECT 1 AS id UNION ALL SELECT abs(-9223372036854775808)",
+                        sqlpp::ErrorKind::sqliteFailure, sqlpp::Operation::step}})
+    {
+        const auto LINE = std::source_location::current().line() + 1;
+        auto rows = database.stream<FetchId>(sql);
+        ASSERT_TRUE(rows) << rows.error();
+        auto row = rows->begin();
+        ASSERT_NE(row, rows->end());
+        ASSERT_TRUE(*row) << (*row).error();
+        EXPECT_EQ((*row)->id, 1);
+
+        ++row;
+        ASSERT_NE(row, rows->end());
+        ASSERT_FALSE(*row);
+        const auto& error = (*row).error();
+        EXPECT_EQ(error.kind, kind);
+        EXPECT_EQ(error.context.operation, operation);
+        EXPECT_EQ(error.context.caller, sqlpp::Operation::stream);
+        EXPECT_EQ(error.context.row, 2);
+        EXPECT_EQ(error.context.location.line(), LINE);
+        ++row;
+        EXPECT_TRUE(row == rows->end());
+        EXPECT_EQ(sqlite3_next_stmt(database.nativeHandle(), nullptr), nullptr);
+    }
 }
 
 TEST(FetchTest, SupportsNamedArgumentsAndRejectsDuplicateBindings)
