@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structsqlpp_1_
 struct sqlpp::sqlite_adapter&lt; T &gt;</div><p>Customization point for binding and reading C++ values. </p>
 <p>A specialization may provide bind(), read(), or both. The bindable and readable concepts expose only operations supplied by the specialization. bind(sqlite3_stmt*, int, value) must return <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3" title="Adapter value or conversion/native failure, before public context is added.">AdapterResult&lt;void&gt;</a> and receives a one-based parameter index. read(sqlite3_stmt*, int) must return <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3" title="Adapter value or conversion/native failure, before public context is added.">AdapterResult&lt;T&gt;</a> and receives a zero-based column index on the current row. Readers are responsible for returned-value lifetimes. See the adapter guide. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00251">251</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00252">252</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li><a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a></li>
 </ul>
