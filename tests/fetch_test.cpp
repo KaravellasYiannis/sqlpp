@@ -83,12 +83,12 @@ TEST(FetchTest, ValidatesMissingFieldsEvenWithoutRows)
 TEST(FetchTest, RejectsDuplicateMatchingColumns)
 {
     ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
-    auto rows = database.fetch<FetchId>("SELECT 1 AS id, 2 AS id");
+    auto rows = database.fetch<FetchUser>("SELECT 1 AS name, 2 AS id, 3 AS name, 4 AS id, 5 AS id WHERE 0");
     ASSERT_FALSE(rows);
     EXPECT_EQ(rows.error().kind, sqlpp::ErrorKind::duplicateColumn);
-    EXPECT_TRUE(rows.error().message.contains("indexes 0 and 1 (zero-based)"));
+    EXPECT_TRUE(rows.error().message.contains("indexes 1 and 3 (zero-based)"));
     EXPECT_TRUE(rows.error().message.contains("distinct SQL aliases"));
-    EXPECT_TRUE(rows.error().message.contains("id"));
+    EXPECT_EQ(rows.error().context.field, "id");
 }
 
 TEST(FetchTest, ReportsFieldConversionErrorsAtTheCallSite)
