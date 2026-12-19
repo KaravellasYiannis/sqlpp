@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['library_0',['Use the library',['../index.html#autotoc_md4',1,'']]],
-  ['location_1',['location',['../structsqlpp_1_1ErrorContext.html#a0895cce63822b57d4d7fb3aa70078c7b',1,'sqlpp::ErrorContext::location'],['../structsqlpp_1_1Sql.html#a4cbdb6ef0eec2fb3a823afb3913fd9f6',1,'sqlpp::Sql::location']]]
+  ['kind_0',['kind',['../structsqlpp_1_1ErrorData.html#aae19c180001bf4361c67564dc62a0aca',1,'sqlpp::ErrorData::kind'],['../classsqlpp_1_1Error.html#a4f5e1b25cd4769f78caf559690388273',1,'sqlpp::Error::kind()'],['../classsqlpp_1_1AdapterError.html#a9c1ba520f959f951db9f2bb38d239b93',1,'sqlpp::AdapterError::kind()']]]
 ];

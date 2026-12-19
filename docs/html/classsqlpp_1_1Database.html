@@ -171,7 +171,7 @@ Static Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Unique owner of an SQLite database connection. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01772">1772</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01788">1788</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a64c23684031c669db17efbdaba5d8856" name="a64c23684031c669db17efbdaba5d8856"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a64c23684031c669db17efbdaba5d8856">&#9670;&#160;</a></span>Database()</h2>
@@ -254,7 +254,7 @@ template&lt;typename... Args&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>SQLite's changes64 count, or a prepare, bind, or step error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01883">1883</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01899">1899</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -305,7 +305,7 @@ template&lt;typename T, typename... Args&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd>All decoded rows, or the first preparation, binding, mapping, execution, or decoding error. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a026f04ea62dc1239559bea7b84a8272f" title="Executes one statement with positional or named arguments.">execute</a>, <a class="el" href="#a0ab5eebaf567c078658d5ae519315e04" title="Reads at most one row into an owning struct, matching column names to fields.">fetchOne</a>, <a class="el" href="#a6f9dd00255c6f9b689f614bb81a209b2" title="Compiles one reusable SQLite statement (SQLITE_PREPARE_PERSISTENT).">prepare</a>, <a class="el" href="#a95d8b414b1c04f15137ddaa27bcc026f" title="Prepares a query and binds positional or named arguments.">query</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02036">2036</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02052">2052</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -357,7 +357,7 @@ template&lt;typename T, typename... Args&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd>The single decoded row, <span class="tt">std::nullopt</span>, or an error. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch</a>, <a class="el" href="#a6f9dd00255c6f9b689f614bb81a209b2" title="Compiles one reusable SQLite statement (SQLITE_PREPARE_PERSISTENT).">prepare</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02067">2067</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02083">2083</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -387,7 +387,7 @@ template&lt;typename T, typename... Args&gt; </div>
 <p>Returns the underlying SQLite connection handle. </p>
 <dl class="section return"><dt>Returns</dt><dd>A borrowed handle valid until this object is destroyed, moved from, or move-assigned. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02125">2125</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02141">2141</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -435,7 +435,7 @@ template&lt;typename T, typename... Args&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The owning database object, or details of the SQLite open error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02456">2456</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02472">2472</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -514,7 +514,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An owning reusable <a class="el" href="classsqlpp_1_1Query.html" title="Reusable prepared query with pre-validated reflected column mapping.">Query&lt;T&gt;</a>, or a prepare or column-mapping error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01843">1843</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01859">1859</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -556,7 +556,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An owning prepared statement, or details of the SQLite prepare error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02476">2476</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02492">2492</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -606,7 +606,7 @@ template&lt;typename... Args&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The prepared statement, or details of a prepare or bind error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02002">2002</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02018">2018</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -643,7 +643,7 @@ template&lt;typename T, typename... Args&gt; </div>
 <p>Preparation, binding, and mapping happen before this call returns. The move-only range owns the statement and can be iterated only once. Keep the database open and the result schema stable while using the range. Advancing the iterator invalidates references to the current item; move the value out to retain it. Moving or destroying the range invalidates its iterators and references. The first step or decode error is yielded once and ends the range. Stopping early or encountering an error does not roll back writes. </p><dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4" title="An owning value or a structured Error; void represents success only.">Result&lt;RowStream&lt;T&gt;&gt;</a> with the range or a setup error. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch</a>, <a class="el" href="#a95d8b414b1c04f15137ddaa27bcc026f" title="Prepares a query and binds positional or named arguments.">query</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02098">2098</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02114">2114</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

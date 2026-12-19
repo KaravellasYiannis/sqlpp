@@ -114,15 +114,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
   <div class="headertitle"><div class="title">sqlpp </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="md_README"></a></p>
-<p>sqlpp is a lightweight, header-only SQLite library for C++26. Write SQL directly, bind C++ values, and fetch results into ordinary structs.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
-Why sqlpp?</h1>
-<p>I built sqlpp because I wanted a type-safe C++ interface to SQLite while still writing SQL myself. I wanted C++ to handle the repetitive parts—binding values, decoding rows, and closing connections—without building another ORM.</p>
-<p>C++26 reflection maps result columns to struct fields by name, with no registration macros. Supported C++ types are checked at compile time; SQL, column names, and values are checked at runtime. Errors come back as <span class="tt">std::expected</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-Quick example</h1>
-<p>Requires <b>GCC 16+ with C++26 reflection</b> and SQLite.</p>
+<div class="textblock"><p><a class="anchor" id="md_README"></a> </p><h1 align="center">sqlpp</h1>
+<p>sqlpp is a type-safe, header-only C++26 wrapper for SQLite with a small, straightforward API. Write SQL directly, pass C++ values as parameters, and fetch rows into plain structs. C++26 reflection maps columns to fields without registration macros.</p>
+<p align="center"></p>
+<p><a href="#quickstart">Quickstart</a> · <a href="#basic-apis">Basic APIs</a> · <a href="docs/guide.md">Usage guide</a> · <a href="#benchmarks">Benchmarks</a> </p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
+Why sqlpp?</h2>
+<p>I built sqlpp because I wanted a lightweight, type-safe C++ interface to SQLite that still let me write raw SQL. I wanted C++ to handle the repetitive parts—binding values, decoding rows, and closing connections—without building another ORM. The entire wrapper fits in a single header, <a href="sqlpp.hpp">sqlpp.hpp</a> at ~1,859 lines of code.</p>
+<p>C++26 reflection maps result columns to struct fields by name, with <b>no</b> registration macros. Supported C++ types are checked at compile time; SQL, column names, and values are checked at runtime. Errors come back as <span class="tt">std::expected</span>.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Quickstart</h2>
+<p><b>Requirements:</b> GCC 16+ with C++26 reflection, and SQLite development headers and libraries.</p>
+<p>Copy <a href="sqlpp.hpp">sqlpp.hpp</a> into your project. There is no separate sqlpp library to build. To compile and run the <a href="docs/examples/quickstart.cpp">quickstart example</a> from the repository root:</p>
+<div class="fragment"><div class="line">g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o quickstart</div>
+<div class="line">./quickstart</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Basic APIs</h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<span class="tt">fetch&lt;Row&gt;()</span>: collect all matching rows</h3>
+<p>Use <span class="tt">fetch&lt;Row&gt;()</span> when you want the whole result as a <span class="tt">std::vector&lt;Row&gt;</span>. Pass values in <span class="tt">?</span> order; returned column names must match the struct fields. A SQL <span class="tt">NULL</span> becomes <span class="tt">std::nullopt</span> in an optional field.</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span>User</div>
 <div class="line">{</div>
 <div class="line">    std::int64_t id;</div>
@@ -131,33 +141,76 @@ Quick example</h1>
 <div class="line">};</div>
 <div class="line"> </div>
 <div class="line"><a class="code hl_typedef" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">sqlpp::Result&lt;std::vector&lt;User&gt;</a>&gt;</div>
-<div class="line">findUsersByName(<a class="code hl_class" href="classsqlpp_1_1Database.html">sqlpp::Database</a>&amp; db, std::string_view name, std::int64_t minId)</div>
+<div class="line">findUsersByName(<a class="code hl_class" href="classsqlpp_1_1Database.html">sqlpp::Database</a>&amp; db, std::string_view name, std::int64_t age)</div>
 <div class="line">{</div>
 <div class="line">    <span class="keywordflow">return</span> db.<a class="code hl_function" href="classsqlpp_1_1Database.html#a1d798270c9f0da3d81835deb01b8e1cc">fetch</a>&lt;User&gt;(</div>
-<div class="line">        <span class="stringliteral">&quot;SELECT id, name, email FROM users WHERE name = ? AND id &gt;= ?&quot;</span>,</div>
-<div class="line">        name, minId);</div>
+<div class="line">        <span class="stringliteral">&quot;SELECT id, name, email FROM users WHERE name = ? AND age &gt;= ?&quot;</span>,</div>
+<div class="line">        name, age);</div>
 <div class="line">}</div>
-<div class="ttc" id="aclasssqlpp_1_1Database_html"><div class="ttname"><a href="classsqlpp_1_1Database.html">sqlpp::Database</a></div><div class="ttdoc">Unique owner of an SQLite database connection.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l01772">sqlpp.hpp:1773</a></div></div>
-<div class="ttc" id="aclasssqlpp_1_1Database_html_a1d798270c9f0da3d81835deb01b8e1cc"><div class="ttname"><a href="classsqlpp_1_1Database.html#a1d798270c9f0da3d81835deb01b8e1cc">sqlpp::Database::fetch</a></div><div class="ttdeci">Result&lt; std::vector&lt; T &gt; &gt; fetch(Sql sql, Args &amp;&amp;... args)</div><div class="ttdoc">Reads all rows into owning structs, matching column names to fields.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l02036">sqlpp.hpp:2036</a></div></div>
-<div class="ttc" id="anamespacesqlpp_html_a9cb9cfbffa33682c4e5a59878805bce4"><div class="ttname"><a href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">sqlpp::Result</a></div><div class="ttdeci">std::expected&lt; T, Error &gt; Result</div><div class="ttdoc">An owning value or a structured Error; void represents success only.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l00206">sqlpp.hpp:206</a></div></div>
-</div><!-- fragment --><p>Use <span class="tt">execute()</span> for statements without result columns, <span class="tt">fetch&lt;Row&gt;()</span> or <span class="tt">fetchOne&lt;Row&gt;()</span> for queries and <span class="tt">RETURNING</span>, and <span class="tt">stream&lt;Row&gt;()</span> to decode one row at a time. For repeated queries or bulk loops, prepare once with <span class="tt">prepare&lt;Row&gt;()</span> (<span class="tt"><a class="el" href="classsqlpp_1_1Query.html" title="Reusable prepared query with pre-validated reflected column mapping.">sqlpp::Query</a>&lt;Row&gt;</span>) or <span class="tt">prepare()</span> (<span class="tt"><a class="el" href="classsqlpp_1_1Statement.html" title="Unique owner of a prepared SQLite statement.">sqlpp::Statement</a></span>). Decoded values own their data; SQL NULL maps to <span class="tt">std::optional</span>. See the <a href="docs/examples/minimal.cpp">runnable SELECT example</a> for opening a database and handling errors.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-What makes sqlpp different?</h1>
+<div class="ttc" id="aclasssqlpp_1_1Database_html"><div class="ttname"><a href="classsqlpp_1_1Database.html">sqlpp::Database</a></div><div class="ttdoc">Unique owner of an SQLite database connection.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l01788">sqlpp.hpp:1789</a></div></div>
+<div class="ttc" id="aclasssqlpp_1_1Database_html_a1d798270c9f0da3d81835deb01b8e1cc"><div class="ttname"><a href="classsqlpp_1_1Database.html#a1d798270c9f0da3d81835deb01b8e1cc">sqlpp::Database::fetch</a></div><div class="ttdeci">Result&lt; std::vector&lt; T &gt; &gt; fetch(Sql sql, Args &amp;&amp;... args)</div><div class="ttdoc">Reads all rows into owning structs, matching column names to fields.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l02052">sqlpp.hpp:2052</a></div></div>
+<div class="ttc" id="anamespacesqlpp_html_a9cb9cfbffa33682c4e5a59878805bce4"><div class="ttname"><a href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">sqlpp::Result</a></div><div class="ttdeci">std::expected&lt; T, Error &gt; Result</div><div class="ttdoc">An owning value or a structured Error; void represents success only.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l00212">sqlpp.hpp:212</a></div></div>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+<span class="tt">execute()</span>: run a statement without result columns</h3>
+<p>Use <span class="tt">execute()</span> for writes without <span class="tt">RETURNING</span> or for schema changes. For an <span class="tt">INSERT</span>, <span class="tt">UPDATE</span>, or <span class="tt">DELETE</span>, it returns the number of rows directly changed.</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> inserted = db.execute(<span class="stringliteral">&quot;INSERT INTO users (name, age) VALUES (?, ?)&quot;</span>, <span class="stringliteral">&quot;Ada&quot;</span>, 36);</div>
+<div class="line"><span class="keywordflow">if</span> (!inserted) <span class="keywordflow">return</span> std::unexpected(std::move(inserted.error()));</div>
+<div class="line">std::println(<span class="stringliteral">&quot;Inserted {} row(s)&quot;</span>, *inserted);</div>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+<span class="tt">fetchOne&lt;Row&gt;()</span>: look up at most one row</h3>
+<p>Use <span class="tt">fetchOne&lt;Row&gt;()</span> for a lookup by primary key or another unique value. Zero rows gives you <span class="tt">std::nullopt</span>; more than one row is an error.</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> user = db.fetchOne&lt;User&gt;(<span class="stringliteral">&quot;SELECT id, name, email FROM users WHERE id = ?&quot;</span>, 1);</div>
+<div class="line"><span class="keywordflow">if</span> (!user) <span class="keywordflow">return</span> std::unexpected(std::move(user.error()));</div>
+<div class="line"><span class="keywordflow">if</span> (*user) std::println(<span class="stringliteral">&quot;{}&quot;</span>, (*user)-&gt;name);</div>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
+<span class="tt">stream&lt;Row&gt;()</span>: process rows one at a time</h3>
+<p>Use <span class="tt">stream&lt;Row&gt;()</span> when you don't need to collect the whole result. Check for errors both when opening the stream and as you read each row.</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> users = db.stream&lt;User&gt;(<span class="stringliteral">&quot;SELECT id, name, email FROM users WHERE age &gt;= ?&quot;</span>, 18);</div>
+<div class="line"><span class="keywordflow">if</span> (!users) <span class="keywordflow">return</span> std::unexpected(std::move(users.error()));</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp;&amp; user : *users)</div>
+<div class="line">{</div>
+<div class="line">    <span class="keywordflow">if</span> (!user) <span class="keywordflow">return</span> std::unexpected(std::move(user.error()));</div>
+<div class="line">    std::println(<span class="stringliteral">&quot;{}&quot;</span>, user-&gt;name);</div>
+<div class="line">}</div>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<span class="tt">prepare&lt;Row&gt;()</span>: reuse a typed query</h3>
+<p>Use <span class="tt">prepare&lt;Row&gt;()</span> to run the same query with different values. The returned <span class="tt"><a class="el" href="classsqlpp_1_1Query.html" title="Reusable prepared query with pre-validated reflected column mapping.">sqlpp::Query</a>&lt;Row&gt;</span> maps columns once and supports <span class="tt">fetch()</span> and <span class="tt">fetchOne()</span>.</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> byId = db.prepare&lt;User&gt;(<span class="stringliteral">&quot;SELECT id, name, email FROM users WHERE id = ?&quot;</span>);</div>
+<div class="line"><span class="keywordflow">if</span> (!byId) <span class="keywordflow">return</span> std::unexpected(std::move(byId.error()));</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keyword">auto</span> <span class="keywordtype">id</span> : {1, 2})</div>
+<div class="line">{</div>
+<div class="line">    <span class="keyword">auto</span> user = byId-&gt;fetchOne(<span class="keywordtype">id</span>);</div>
+<div class="line">    <span class="keywordflow">if</span> (!user) <span class="keywordflow">return</span> std::unexpected(std::move(user.error()));</div>
+<div class="line">    <span class="keywordflow">if</span> (*user) std::println(<span class="stringliteral">&quot;{}&quot;</span>, (*user)-&gt;name);</div>
+<div class="line">}</div>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<span class="tt">prepare()</span>: reuse a statement for writes</h3>
+<p>Use <span class="tt">prepare()</span> to avoid preparing the same SQL on every iteration of a write loop. Call <span class="tt">execute()</span> on the returned <span class="tt"><a class="el" href="classsqlpp_1_1Statement.html" title="Unique owner of a prepared SQLite statement.">sqlpp::Statement</a></span> with new values each time.</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> updateAge = db.prepare(<span class="stringliteral">&quot;UPDATE users SET age = age + ? WHERE id = ?&quot;</span>);</div>
+<div class="line"><span class="keywordflow">if</span> (!updateAge) <span class="keywordflow">return</span> std::unexpected(std::move(updateAge.error()));</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keyword">auto</span> <span class="keywordtype">id</span> : {1, 2})</div>
+<div class="line">{</div>
+<div class="line">    <span class="keyword">auto</span> changed = updateAge-&gt;execute(1, <span class="keywordtype">id</span>);</div>
+<div class="line">    <span class="keywordflow">if</span> (!changed) <span class="keywordflow">return</span> std::unexpected(std::move(changed.error()));</div>
+<div class="line">}</div>
+</div><!-- fragment --><p>See the <a href="docs/examples/minimal.cpp">runnable SELECT example</a> for opening a database and printing errors. For more detail, see the <a class="el" href="md_docs_2guide.html" title="Usage guide">usage guide</a>.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+What makes sqlpp different?</h2>
 <p>With sqlpp, you write SQL and define a struct for the <b>result of the query</b>. C++26 reflection matches the returned column names to struct fields, so you can reorder the <span class="tt">SELECT</span> list or alias columns without maintaining a separate mapping. The same approach works for a single table, a join, or an aggregate query.</p>
 <p>Built-in readers reject unexpected <span class="tt">NULL</span>, incompatible SQLite types, and numeric overflow. Database and mapping errors are returned as <span class="tt">std::expected&lt;T, <a class="el" href="classsqlpp_1_1Error.html" title="Compact owning handle to diagnostic information for a failed operation.">sqlpp::Error</a>&gt;</span>. The trade-off is a newer toolchain: sqlpp requires C++26 reflection, and SQLite still checks the SQL at runtime.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Use the library</h1>
-<p>Copy <span class="tt"><a class="el" href="sqlpp_8hpp.html" title="Header-only SQLite access with bound values and reflected owning rows.">sqlpp.hpp</a></span> into your project. There is no library to build. Install SQLite headers and libraries, then compile with reflection enabled and link SQLite:</p>
-<div class="fragment"><div class="line">g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o quickstart</div>
-<div class="line">./quickstart</div>
-</div><!-- fragment --><p>Your compiler and standard library must support C++26 reflection. SQLite is a separate dependency; GoogleTest is needed only for developing sqlpp.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
-Documentation</h1>
-<p>Generated HTML is included in <span class="tt">docs/html/</span>, with expanded examples and a searchable API reference. No Doxygen installation is needed to read it:</p>
-<div class="fragment"><div class="line">./docs.sh</div>
-</div><!-- fragment --><p>This opens <span class="tt">docs/html/index.html</span> in your browser on Linux or macOS. You can also open that file directly. To rebuild the HTML, install Doxygen and run <span class="tt">./docs.sh generate</span>. Start with the <a class="el" href="md_docs_2guide.html" title="Usage guide">usage guide</a>, then <a class="el" href="md_docs_2adapters.html" title="Custom value adapters">custom adapters</a> or the <span class="tt"><a class="el" href="classsqlpp_1_1Database.html" title="Unique owner of an SQLite database connection.">sqlpp::Database</a></span>, <span class="tt"><a class="el" href="classsqlpp_1_1Query.html" title="Reusable prepared query with pre-validated reflected column mapping.">sqlpp::Query</a></span>, <span class="tt"><a class="el" href="classsqlpp_1_1Statement.html" title="Unique owner of a prepared SQLite statement.">sqlpp::Statement</a></span>, and <span class="tt"><a class="el" href="classsqlpp_1_1RowView.html" title="Borrowed access to a prepared statement&#39;s current row.">sqlpp::RowView</a></span> API reference.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
-Benchmarks</h1>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+Documentation</h2>
+<ul>
+<li><a class="el" href="md_docs_2guide.html" title="Usage guide">Usage guide</a>: binding values, mapping rows, handling errors, and managing transactions.</li>
+<li><a class="el" href="md_docs_2adapters.html" title="Custom value adapters">Custom adapters</a>: binding and reading your own types.</li>
+<li><a href="docs/examples/">Runnable examples</a>: from a minimal query to prepared statements and transactions.</li>
+</ul>
+<p>The checkout includes a searchable HTML API reference. Run <span class="tt">./docs.sh</span> to open it on Linux or macOS, or open <span class="tt">docs/html/index.html</span> directly. To rebuild it, install Doxygen and run <span class="tt">./docs.sh generate</span>.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+Benchmarks</h2>
 <p>In-memory comparison on SQLite 3.54.1 (<span class="tt">SQLITE_OPEN_NOMUTEX</span>, <span class="tt">-O2 -DNDEBUG</span>, isolated process per library, median of 5 runs after 1 warmup). All three paths link the same system SQLite library; fixture setup, statement preparation for reused queries/inserts, verification, and cleanup are outside the timings.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -175,16 +228,10 @@ Benchmarks</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Batch inserts (100,000 rows, 1 tx)  </td><td class="markdownTableBodyRight">21.13 ms (211.3 ns/row)  </td><td class="markdownTableBodyRight">20.13 ms (201.3 ns/row)  </td><td class="markdownTableBodyRight">20.51 ms (205.1 ns/row)  </td></tr>
 </table>
-<p>The narrow row is <span class="tt">(int64_t, string)</span> with a 33-byte owned string; the wide row has 8 columns (<span class="tt">int64_t</span>, two <span class="tt">string</span>s, <span class="tt">optional&lt;string&gt;</span>, <span class="tt">int32_t</span>, <span class="tt">double</span>, <span class="tt">bool</span>, and <span class="tt">optional&lt;int64_t&gt;</span>).</p>
-<p>Compared to unchecked raw SQLite reads and manual column indexing, <span class="tt"><a class="el" href="namespacesqlpp.html" title="SQLite ownership, typed queries, and structured errors.">sqlpp</a></span> spends a few tens of nanoseconds per row to provide:</p>
-<ul>
-<li><b>Automatic reflection mapping</b> by exact column name (rejecting missing or duplicate columns upfront before stepping).</li>
-<li><b>Strict runtime type and NULL safety</b> on every column (<span class="tt">sqlite3_column_type</span> checks, <span class="tt">std::optional&lt;T&gt;</span> for nullable columns, and numeric overflow checks on narrower integer/floating-point types).</li>
-<li><b>Structured <span class="tt">std::expected&lt;T, Error&gt;</span> diagnostics</b> with SQL, row/column context, and source locations, plus parameter count and result-column validation on every execution.</li>
-<li><b>Owning values</b> with no dangling pointers after stepping or resetting.</li>
-</ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
-Development</h1>
+<p>In these read workloads, sqlpp took about <b>17–58 ns more per row</b> than raw SQLite. That's because the raw path reads columns by index and sqlpp maps by name and validates values as it decodes them into owning C++ types.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+Development</h2>
+<p>Feel free to <a href="https://github.com/KaravellasYiannis/sqlpp/issues">open an issue</a> to report a bug or suggest an improvement, or <a href="https://github.com/KaravellasYiannis/sqlpp/pulls">submit a pull request</a>.</p>
 <p>With GoogleTest installed, run <span class="tt">./test.sh</span> (debug) or <span class="tt">./test.sh release</span>.</p>
 <p>Enable the optional documentation hook once per clone:</p>
 <div class="fragment"><div class="line">git config core.hooksPath .githooks</div>

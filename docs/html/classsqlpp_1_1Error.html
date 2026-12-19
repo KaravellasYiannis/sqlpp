@@ -122,14 +122,24 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classsqlpp_1_1
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a0a57fce74390b2b851d7f82bfe12f8b2" id="r_a0a57fce74390b2b851d7f82bfe12f8b2"><td class="memItemLeft"><a id="a0a57fce74390b2b851d7f82bfe12f8b2" name="a0a57fce74390b2b851d7f82bfe12f8b2"></a>
+&#160;</td><td class="memItemRight"><b>Error</b> ()=default</td></tr>
+<tr class="memdesc:a0a57fce74390b2b851d7f82bfe12f8b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an empty error handle. <br /></td></tr>
 <tr class="memitem:a7625fa9fe853ff1d8212215bfb8b3ca0" id="r_a7625fa9fe853ff1d8212215bfb8b3ca0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7625fa9fe853ff1d8212215bfb8b3ca0">Error</a> (<a class="el" href="structsqlpp_1_1ErrorData.html">ErrorData</a> data)</td></tr>
 <tr class="memdesc:a7625fa9fe853ff1d8212215bfb8b3ca0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates error details on the cold failure path.  <br /></td></tr>
 <tr class="memitem:a53ec9d9e624e666e8121b2653137d111" id="r_a53ec9d9e624e666e8121b2653137d111"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a53ec9d9e624e666e8121b2653137d111">Error</a> (const Error &amp;other)</td></tr>
-<tr class="memitem:a54f6c3e41a01e172e260b1f4431c9623" id="r_a54f6c3e41a01e172e260b1f4431c9623"><td class="memItemLeft">Error &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a54f6c3e41a01e172e260b1f4431c9623">operator=</a> (const Error &amp;other)</td></tr>
+<tr class="memdesc:a53ec9d9e624e666e8121b2653137d111"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the error and its diagnostic payload.  <br /></td></tr>
+<tr class="memitem:a54f6c3e41a01e172e260b1f4431c9623" id="r_a54f6c3e41a01e172e260b1f4431c9623"><td class="memItemLeft"><a class="el" href="#a0a57fce74390b2b851d7f82bfe12f8b2">Error</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a54f6c3e41a01e172e260b1f4431c9623">operator=</a> (const <a class="el" href="#a0a57fce74390b2b851d7f82bfe12f8b2">Error</a> &amp;other)</td></tr>
+<tr class="memdesc:a54f6c3e41a01e172e260b1f4431c9623"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this error with a copy of another error.  <br /></td></tr>
 <tr class="memitem:a8762810a418370d9cfccd4a77015fd26" id="r_a8762810a418370d9cfccd4a77015fd26"><td class="memItemLeft"><a id="a8762810a418370d9cfccd4a77015fd26" name="a8762810a418370d9cfccd4a77015fd26"></a>
 &#160;</td><td class="memItemRight"><b>Error</b> (Error &amp;&amp;) noexcept=default</td></tr>
+<tr class="memdesc:a8762810a418370d9cfccd4a77015fd26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transfers ownership of the error payload. <br /></td></tr>
 <tr class="memitem:a5c35875aef8973ad17abdfe60d59b08c" id="r_a5c35875aef8973ad17abdfe60d59b08c"><td class="memItemLeft"><a id="a5c35875aef8973ad17abdfe60d59b08c" name="a5c35875aef8973ad17abdfe60d59b08c"></a>
-Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp;) noexcept=default</td></tr>
+<a class="el" href="#a0a57fce74390b2b851d7f82bfe12f8b2">Error</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#a0a57fce74390b2b851d7f82bfe12f8b2">Error</a> &amp;&amp;) noexcept=default</td></tr>
+<tr class="memdesc:a5c35875aef8973ad17abdfe60d59b08c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this error by moving from another error. <br /></td></tr>
+<tr class="memitem:a04c9403773685c8c3be7ffea1b96941a" id="r_a04c9403773685c8c3be7ffea1b96941a"><td class="memItemLeft"><a id="a04c9403773685c8c3be7ffea1b96941a" name="a04c9403773685c8c3be7ffea1b96941a"></a>
+&#160;</td><td class="memItemRight"><b>~Error</b> ()=default</td></tr>
+<tr class="memdesc:a04c9403773685c8c3be7ffea1b96941a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the owned error payload. <br /></td></tr>
 <tr class="memitem:a4f5e1b25cd4769f78caf559690388273" id="r_a4f5e1b25cd4769f78caf559690388273"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789">ErrorKind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4f5e1b25cd4769f78caf559690388273">kind</a> () const noexcept</td></tr>
 <tr class="memdesc:a4f5e1b25cd4769f78caf559690388273"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the structured error classification.  <br /></td></tr>
 <tr class="memitem:ad7951d58e0306ae83e914f51af03e484" id="r_ad7951d58e0306ae83e914f51af03e484"><td class="memItemLeft">std::optional&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad7951d58e0306ae83e914f51af03e484">sqliteCode</a> () const noexcept</td></tr>
@@ -175,7 +185,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Allocates error details on the cold failure path. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00119">119</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00120">120</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -202,7 +212,9 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00122">122</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Copies the error and its diagnostic payload. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00124">124</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -232,7 +244,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Returns a mutable reference to the diagnostic context. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00163">163</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00169">169</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -261,7 +273,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Returns the SQL, source location, and value context. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00157">157</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00163">163</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -290,7 +302,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Returns the structured error classification. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00139">139</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00145">145</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -319,7 +331,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Returns a mutable reference to the explanation message. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00154">154</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00160">160</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -348,7 +360,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Returns the human-readable explanation of the failure. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00148">148</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00154">154</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -362,9 +374,9 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Error &amp; sqlpp::Error::operator= </td>
+          <td class="memname"><a class="el" href="#a0a57fce74390b2b851d7f82bfe12f8b2">Error</a> &amp; sqlpp::Error::operator= </td>
           <td>(</td>
-          <td class="paramtype">const Error &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a0a57fce74390b2b851d7f82bfe12f8b2">Error</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -375,7 +387,9 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00125">125</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Replaces this error with a copy of another error. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00128">128</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -404,7 +418,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Returns the native SQLite result code, when present. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00142">142</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00148">148</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -433,7 +447,7 @@ Error &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (Error &amp;&amp
 
 <p>Formats all available diagnostic fields for display. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02228">2228</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02244">2244</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

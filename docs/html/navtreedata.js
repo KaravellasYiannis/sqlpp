@@ -25,24 +25,31 @@
 var NAVTREE =
 [
   [ "sqlpp", "index.html", [
-    [ "Why sqlpp?", "index.html#autotoc_md1", null ],
-    [ "Quick example", "index.html#autotoc_md2", null ],
-    [ "What makes sqlpp different?", "index.html#autotoc_md3", null ],
-    [ "Use the library", "index.html#autotoc_md4", null ],
-    [ "Documentation", "index.html#autotoc_md5", null ],
-    [ "Benchmarks", "index.html#autotoc_md6", null ],
-    [ "Development", "index.html#autotoc_md7", null ],
     [ "Usage guide", "md_docs_2guide.html", [
-      [ "Setup and first query", "md_docs_2guide.html#autotoc_md9", null ],
-      [ "Execute and fetch", "md_docs_2guide.html#autotoc_md10", null ],
-      [ "Stream typed rows", "md_docs_2guide.html#autotoc_md11", null ],
-      [ "Binding values", "md_docs_2guide.html#autotoc_md12", null ],
-      [ "Mapping rows and NULL", "md_docs_2guide.html#autotoc_md13", null ],
-      [ "Errors and transactions", "md_docs_2guide.html#autotoc_md14", null ],
-      [ "Prepared statements and borrowed rows", "md_docs_2guide.html#autotoc_md15", null ]
+      [ "Why sqlpp?", "index.html#autotoc_md0", null ],
+      [ "Quickstart", "index.html#autotoc_md1", null ],
+      [ "Basic APIs", "index.html#autotoc_md2", [
+        [ "<span class=\"tt\">fetch&lt;Row&gt;()</span>: collect all matching rows", "index.html#autotoc_md3", null ],
+        [ "<span class=\"tt\">execute()</span>: run a statement without result columns", "index.html#autotoc_md4", null ],
+        [ "<span class=\"tt\">fetchOne&lt;Row&gt;()</span>: look up at most one row", "index.html#autotoc_md5", null ],
+        [ "<span class=\"tt\">stream&lt;Row&gt;()</span>: process rows one at a time", "index.html#autotoc_md6", null ],
+        [ "<span class=\"tt\">prepare&lt;Row&gt;()</span>: reuse a typed query", "index.html#autotoc_md7", null ],
+        [ "<span class=\"tt\">prepare()</span>: reuse a statement for writes", "index.html#autotoc_md8", null ]
+      ] ],
+      [ "What makes sqlpp different?", "index.html#autotoc_md9", null ],
+      [ "Documentation", "index.html#autotoc_md10", null ],
+      [ "Benchmarks", "index.html#autotoc_md11", null ],
+      [ "Development", "index.html#autotoc_md12", null ],
+      [ "Setup and first query", "md_docs_2guide.html#autotoc_md14", null ],
+      [ "Execute and fetch", "md_docs_2guide.html#autotoc_md15", null ],
+      [ "Stream typed rows", "md_docs_2guide.html#autotoc_md16", null ],
+      [ "Binding values", "md_docs_2guide.html#autotoc_md17", null ],
+      [ "Mapping rows and NULL", "md_docs_2guide.html#autotoc_md18", null ],
+      [ "Errors and transactions", "md_docs_2guide.html#autotoc_md19", null ],
+      [ "Prepared statements and borrowed rows", "md_docs_2guide.html#autotoc_md20", null ]
     ] ],
     [ "Custom value adapters", "md_docs_2adapters.html", [
-      [ "Example: an enum", "md_docs_2adapters.html#autotoc_md17", null ]
+      [ "Example: an enum", "md_docs_2adapters.html#autotoc_md22", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -79,7 +86,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"structsqlpp_1_1ErrorContext.html#a4c7a40f00664c3ba559958404724ebb0"
+"namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1fb327da0839ad9520fdc747fef04578"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

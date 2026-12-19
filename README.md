@@ -1,22 +1,50 @@
-# sqlpp
+<h1 align="center">sqlpp</h1>
 
-sqlpp is a lightweight, header-only SQLite library for C++26. Write SQL directly,
-bind C++ values, and fetch results into ordinary structs.
+sqlpp is a type-safe, header-only C++26 wrapper for SQLite with a small,
+straightforward API. Write SQL directly, pass C++ values as parameters, and
+fetch rows into plain structs. C++26 reflection maps columns to fields without
+registration macros.
+
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#basic-apis">Basic APIs</a> ·
+  <a href="docs/guide.md">Usage guide</a> ·
+  <a href="#benchmarks">Benchmarks</a>
+</p>
 
 ## Why sqlpp?
 
-I built sqlpp because I wanted a type-safe C++ interface to SQLite while still
-writing SQL myself. I wanted C++ to handle the repetitive parts—binding values,
-decoding rows, and closing connections—without building another ORM.
+I built sqlpp because I wanted a lightweight, type-safe C++ interface to SQLite
+that still let me write raw SQL. I wanted C++ to handle the repetitive
+parts—binding values, decoding rows, and closing connections—without building
+another ORM. The entire wrapper fits in a single header, [sqlpp.hpp](sqlpp.hpp) at ~1,859 lines of code.
 
-C++26 reflection maps result columns to struct fields by name, with no
+C++26 reflection maps result columns to struct fields by name, with **no**
 registration macros. Supported C++ types are checked at compile time; SQL,
 column names, and values are checked at runtime. Errors come back as
 `std::expected`.
 
-## Quick example
+## Quickstart
 
-Requires **GCC 16+ with C++26 reflection** and SQLite.
+**Requirements:** GCC 16+ with C++26 reflection, and SQLite development headers
+and libraries.
+
+Copy [sqlpp.hpp](sqlpp.hpp) into your project. There is no separate sqlpp library
+to build. To compile and run the [quickstart example](docs/examples/quickstart.cpp)
+from the repository root:
+
+```sh
+g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o quickstart
+./quickstart
+```
+
+## Basic APIs
+
+### `fetch<Row>()`: collect all matching rows
+
+Use `fetch<Row>()` when you want the whole result as a `std::vector<Row>`.
+Pass values in `?` order; returned column names must match the struct fields.
+A SQL `NULL` becomes `std::nullopt` in an optional field.
 
 ```cpp
 struct User
@@ -27,21 +55,87 @@ struct User
 };
 
 sqlpp::Result<std::vector<User>>
-findUsersByName(sqlpp::Database& db, std::string_view name, std::int64_t minId)
+findUsersByName(sqlpp::Database& db, std::string_view name, std::int64_t age)
 {
     return db.fetch<User>(
-        "SELECT id, name, email FROM users WHERE name = ? AND id >= ?",
-        name, minId);
+        "SELECT id, name, email FROM users WHERE name = ? AND age >= ?",
+        name, age);
 }
 ```
 
-Use `execute()` for statements without result columns, `fetch<Row>()` or
-`fetchOne<Row>()` for queries and `RETURNING`, and `stream<Row>()` to decode one
-row at a time. For repeated queries or bulk loops, prepare once with
-`prepare<Row>()` (`sqlpp::Query<Row>`) or `prepare()` (`sqlpp::Statement`).
-Decoded values own their data; SQL NULL maps to `std::optional`.
+### `execute()`: run a statement without result columns
+
+Use `execute()` for writes without `RETURNING` or for schema changes. For an
+`INSERT`, `UPDATE`, or `DELETE`, it returns the number of rows directly changed.
+
+```cpp
+auto inserted = db.execute("INSERT INTO users (name, age) VALUES (?, ?)", "Ada", 36);
+if (!inserted) return std::unexpected(std::move(inserted.error()));
+std::println("Inserted {} row(s)", *inserted);
+```
+
+### `fetchOne<Row>()`: look up at most one row
+
+Use `fetchOne<Row>()` for a lookup by primary key or another unique value.
+Zero rows gives you `std::nullopt`; more than one row is an error.
+
+```cpp
+auto user = db.fetchOne<User>("SELECT id, name, email FROM users WHERE id = ?", 1);
+if (!user) return std::unexpected(std::move(user.error()));
+if (*user) std::println("{}", (*user)->name);
+```
+
+### `stream<Row>()`: process rows one at a time
+
+Use `stream<Row>()` when you don't need to collect the whole result. Check for
+errors both when opening the stream and as you read each row.
+
+```cpp
+auto users = db.stream<User>("SELECT id, name, email FROM users WHERE age >= ?", 18);
+if (!users) return std::unexpected(std::move(users.error()));
+
+for (auto&& user : *users)
+{
+    if (!user) return std::unexpected(std::move(user.error()));
+    std::println("{}", user->name);
+}
+```
+
+### `prepare<Row>()`: reuse a typed query
+
+Use `prepare<Row>()` to run the same query with different values. The returned
+`sqlpp::Query<Row>` maps columns once and supports `fetch()` and `fetchOne()`.
+
+```cpp
+auto byId = db.prepare<User>("SELECT id, name, email FROM users WHERE id = ?");
+if (!byId) return std::unexpected(std::move(byId.error()));
+
+for (auto id : {1, 2})
+{
+    auto user = byId->fetchOne(id);
+    if (!user) return std::unexpected(std::move(user.error()));
+    if (*user) std::println("{}", (*user)->name);
+}
+```
+
+### `prepare()`: reuse a statement for writes
+
+Use `prepare()` to avoid preparing the same SQL on every iteration of a write
+loop. Call `execute()` on the returned `sqlpp::Statement` with new values each time.
+
+```cpp
+auto updateAge = db.prepare("UPDATE users SET age = age + ? WHERE id = ?");
+if (!updateAge) return std::unexpected(std::move(updateAge.error()));
+
+for (auto id : {1, 2})
+{
+    auto changed = updateAge->execute(1, id);
+    if (!changed) return std::unexpected(std::move(changed.error()));
+}
+```
+
 See the [runnable SELECT example](docs/examples/minimal.cpp) for opening a
-database and handling errors.
+database and printing errors. For more detail, see the [usage guide](docs/guide.md).
 
 ## What makes sqlpp different?
 
@@ -55,33 +149,17 @@ overflow. Database and mapping errors are returned as `std::expected<T, sqlpp::E
 The trade-off is a newer toolchain: sqlpp requires C++26 reflection, and SQLite
 still checks the SQL at runtime.
 
-## Use the library
-
-Copy `sqlpp.hpp` into your project. There is no library to build. Install SQLite
-headers and libraries, then compile with reflection enabled and link SQLite:
-
-```sh
-g++ -std=c++26 -freflection -I. docs/examples/quickstart.cpp -lsqlite3 -o quickstart
-./quickstart
-```
-
-Your compiler and standard library must support C++26 reflection. SQLite is a
-separate dependency; GoogleTest is needed only for developing sqlpp.
-
 ## Documentation
 
-Generated HTML is included in `docs/html/`, with expanded examples and a
-searchable API reference. No Doxygen installation is needed to read it:
+- [Usage guide](docs/guide.md): binding values, mapping rows, handling errors,
+  and managing transactions.
+- [Custom adapters](docs/adapters.md): binding and reading your own types.
+- [Runnable examples](docs/examples/): from a minimal query to prepared
+  statements and transactions.
 
-```sh
-./docs.sh
-```
-
-This opens `docs/html/index.html` in your browser on Linux or macOS. You can also
-open that file directly. To rebuild the HTML, install Doxygen and run
-`./docs.sh generate`.
-Start with the [usage guide](docs/guide.md), then [custom adapters](docs/adapters.md)
-or the `sqlpp::Database`, `sqlpp::Query`, `sqlpp::Statement`, and `sqlpp::RowView` API reference.
+The checkout includes a searchable HTML API reference. Run `./docs.sh` to
+open it on Linux or macOS, or open `docs/html/index.html` directly. To rebuild
+it, install Doxygen and run `./docs.sh generate`.
 
 ## Benchmarks
 
@@ -99,24 +177,15 @@ reused queries/inserts, verification, and cleanup are outside the timings.
 | Iterate wide rows (200,000 rows, 8 cols) | 47.40 ms (237.0 ns/row) | 52.46 ms (262.3 ns/row) | 37.98 ms (189.9 ns/row) |
 | Batch inserts (100,000 rows, 1 tx) | 21.13 ms (211.3 ns/row) | 20.13 ms (201.3 ns/row) | 20.51 ms (205.1 ns/row) |
 
-The narrow row is `(int64_t, string)` with a 33-byte owned string; the wide row
-has 8 columns (`int64_t`, two `string`s, `optional<string>`, `int32_t`,
-`double`, `bool`, and `optional<int64_t>`).
-
-Compared to unchecked raw SQLite reads and manual column indexing, `sqlpp`
-spends a few tens of nanoseconds per row to provide:
-
-- **Automatic reflection mapping** by exact column name (rejecting missing or
-  duplicate columns upfront before stepping).
-- **Strict runtime type and NULL safety** on every column (`sqlite3_column_type`
-  checks, `std::optional<T>` for nullable columns, and numeric overflow checks
-  on narrower integer/floating-point types).
-- **Structured `std::expected<T, Error>` diagnostics** with SQL, row/column
-  context, and source locations, plus parameter count and result-column
-  validation on every execution.
-- **Owning values** with no dangling pointers after stepping or resetting.
+In these read workloads, sqlpp took about **17–58 ns more per row** than raw
+SQLite. That's because the raw path reads columns by index and sqlpp maps by name and validates
+values as it decodes them into owning C++ types.
 
 ## Development
+
+Feel free to [open an issue](https://github.com/KaravellasYiannis/sqlpp/issues)
+to report a bug or suggest an improvement, or
+[submit a pull request](https://github.com/KaravellasYiannis/sqlpp/pulls).
 
 With GoogleTest installed, run `./test.sh` (debug) or `./test.sh release`.
 

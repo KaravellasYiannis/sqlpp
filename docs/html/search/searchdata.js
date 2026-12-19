@@ -1,6 +1,6 @@
 var indexSectionsWithContent =
 {
-  0: "abcdefgiklmnopqrstuvw~",
+  0: ":abcdefgiklmnopqrstuvw~",
   1: "adefinoqrs",
   2: "s",
   3: "s",
@@ -10,7 +10,7 @@ var indexSectionsWithContent =
   7: "aeo",
   8: "abcdefmnopqrsu",
   9: "s",
-  10: "abcdefglmnpqrstuvw",
+  10: ":abcdefglmnopqrstuvw",
   11: "bnrt"
 };
 

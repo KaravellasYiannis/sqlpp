@@ -1,7 +1,6 @@
 var hierarchy =
 [
     [ "sqlpp::AdapterError", "classsqlpp_1_1AdapterError.html", null ],
-    [ "sqlpp::AdapterError::Data", "structsqlpp_1_1AdapterError_1_1Data.html", null ],
     [ "sqlpp::Database", "classsqlpp_1_1Database.html", null ],
     [ "sqlpp::Error", "classsqlpp_1_1Error.html", null ],
     [ "sqlpp::ErrorContext", "structsqlpp_1_1ErrorContext.html", null ],

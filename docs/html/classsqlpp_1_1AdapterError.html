@@ -120,34 +120,44 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classsqlpp_1_1
 
 <p><code>#include &lt;<a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>&gt;</code></p>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:Data" id="r_Data"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1AdapterError_1_1Data.html">Data</a></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a57f136228c786a847ea4b86a629ffcce" id="r_a57f136228c786a847ea4b86a629ffcce"><td class="memItemLeft"><a id="a57f136228c786a847ea4b86a629ffcce" name="a57f136228c786a847ea4b86a629ffcce"></a>
+&#160;</td><td class="memItemRight"><b>AdapterError</b> ()=default</td></tr>
+<tr class="memdesc:a57f136228c786a847ea4b86a629ffcce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an empty adapter error handle. <br /></td></tr>
 <tr class="memitem:a8ec0d7547c0df5f116644374bcbb5331" id="r_a8ec0d7547c0df5f116644374bcbb5331"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8ec0d7547c0df5f116644374bcbb5331">AdapterError</a> (const AdapterError &amp;other)</td></tr>
-<tr class="memitem:a50704f2141ee43e5f03df3a88f3ac5ef" id="r_a50704f2141ee43e5f03df3a88f3ac5ef"><td class="memItemLeft">AdapterError &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a50704f2141ee43e5f03df3a88f3ac5ef">operator=</a> (const AdapterError &amp;other)</td></tr>
+<tr class="memdesc:a8ec0d7547c0df5f116644374bcbb5331"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the adapter error and its payload.  <br /></td></tr>
+<tr class="memitem:a50704f2141ee43e5f03df3a88f3ac5ef" id="r_a50704f2141ee43e5f03df3a88f3ac5ef"><td class="memItemLeft"><a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a50704f2141ee43e5f03df3a88f3ac5ef">operator=</a> (const <a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> &amp;other)</td></tr>
+<tr class="memdesc:a50704f2141ee43e5f03df3a88f3ac5ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this adapter error with a copy of another.  <br /></td></tr>
 <tr class="memitem:a41da3ae48bd62d28fe92f51c63a3b2dd" id="r_a41da3ae48bd62d28fe92f51c63a3b2dd"><td class="memItemLeft"><a id="a41da3ae48bd62d28fe92f51c63a3b2dd" name="a41da3ae48bd62d28fe92f51c63a3b2dd"></a>
 &#160;</td><td class="memItemRight"><b>AdapterError</b> (AdapterError &amp;&amp;) noexcept=default</td></tr>
+<tr class="memdesc:a41da3ae48bd62d28fe92f51c63a3b2dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transfers ownership of the adapter error payload. <br /></td></tr>
 <tr class="memitem:a1cb8f7836cef32b5e64aa95b85af5754" id="r_a1cb8f7836cef32b5e64aa95b85af5754"><td class="memItemLeft"><a id="a1cb8f7836cef32b5e64aa95b85af5754" name="a1cb8f7836cef32b5e64aa95b85af5754"></a>
-AdapterError &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (AdapterError &amp;&amp;) noexcept=default</td></tr>
+<a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (<a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> &amp;&amp;) noexcept=default</td></tr>
+<tr class="memdesc:a1cb8f7836cef32b5e64aa95b85af5754"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this adapter error by moving from another. <br /></td></tr>
+<tr class="memitem:a188aeb3e101a48dc9df5d602b0d3362e" id="r_a188aeb3e101a48dc9df5d602b0d3362e"><td class="memItemLeft"><a id="a188aeb3e101a48dc9df5d602b0d3362e" name="a188aeb3e101a48dc9df5d602b0d3362e"></a>
+&#160;</td><td class="memItemRight"><b>~AdapterError</b> ()=default</td></tr>
+<tr class="memdesc:a188aeb3e101a48dc9df5d602b0d3362e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the owned adapter error payload. <br /></td></tr>
 <tr class="memitem:a9c1ba520f959f951db9f2bb38d239b93" id="r_a9c1ba520f959f951db9f2bb38d239b93"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#abcf1097cd2cf3c3f652c9fac4ab028bf">AdapterErrorKind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9c1ba520f959f951db9f2bb38d239b93">kind</a> () const noexcept</td></tr>
+<tr class="memdesc:a9c1ba520f959f951db9f2bb38d239b93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns whether SQLite failed or value conversion failed.  <br /></td></tr>
 <tr class="memitem:af463a7960cd265a6df41a05438052cf0" id="r_af463a7960cd265a6df41a05438052cf0"><td class="memItemLeft">std::optional&lt; int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af463a7960cd265a6df41a05438052cf0">sqliteCode</a> () const noexcept</td></tr>
+<tr class="memdesc:af463a7960cd265a6df41a05438052cf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the native SQLite code for sqliteFailure, when present.  <br /></td></tr>
 <tr class="memitem:a3f6722f3ff9412e2af88fbd013164f41" id="r_a3f6722f3ff9412e2af88fbd013164f41"><td class="memItemLeft">const std::string &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a3f6722f3ff9412e2af88fbd013164f41">message</a> () const noexcept</td></tr>
+<tr class="memdesc:a3f6722f3ff9412e2af88fbd013164f41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the human-readable explanation of the failure.  <br /></td></tr>
 <tr class="memitem:ac3d8d219fa20c170b740fdb1f8c47b1c" id="r_ac3d8d219fa20c170b740fdb1f8c47b1c"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ac3d8d219fa20c170b740fdb1f8c47b1c">takeMessage</a> () noexcept</td></tr>
+<tr class="memdesc:ac3d8d219fa20c170b740fdb1f8c47b1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the explanation message out of this adapter error.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a593b3db6a24f561c4b8a836ad3305e94" id="r_a593b3db6a24f561c4b8a836ad3305e94"><td class="memItemLeft">static AdapterError&#160;</td><td class="memItemRight"><a class="el" href="#a593b3db6a24f561c4b8a836ad3305e94">sqliteFailure</a> (int code)</td></tr>
+<tr class="memitem:a593b3db6a24f561c4b8a836ad3305e94" id="r_a593b3db6a24f561c4b8a836ad3305e94"><td class="memItemLeft">static <a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a>&#160;</td><td class="memItemRight"><a class="el" href="#a593b3db6a24f561c4b8a836ad3305e94">sqliteFailure</a> (int code)</td></tr>
 <tr class="memdesc:a593b3db6a24f561c4b8a836ad3305e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an adapter error from a native SQLite failure code.  <br /></td></tr>
-<tr class="memitem:a77c8ec4461a2b61724883ba33e12b02d" id="r_a77c8ec4461a2b61724883ba33e12b02d"><td class="memItemLeft">static AdapterError&#160;</td><td class="memItemRight"><a class="el" href="#a77c8ec4461a2b61724883ba33e12b02d">conversionFailure</a> (std::string message)</td></tr>
+<tr class="memitem:a77c8ec4461a2b61724883ba33e12b02d" id="r_a77c8ec4461a2b61724883ba33e12b02d"><td class="memItemLeft">static <a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a>&#160;</td><td class="memItemRight"><a class="el" href="#a77c8ec4461a2b61724883ba33e12b02d">conversionFailure</a> (std::string message)</td></tr>
 <tr class="memdesc:a77c8ec4461a2b61724883ba33e12b02d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an adapter error explaining a rejected value conversion.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Adapter failure before SQL and call-site context is attached. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00248">248</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00254">254</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a8ec0d7547c0df5f116644374bcbb5331" name="a8ec0d7547c0df5f116644374bcbb5331"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8ec0d7547c0df5f116644374bcbb5331">&#9670;&#160;</a></span>AdapterError()</h2>
@@ -172,7 +182,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00260">260</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Copies the adapter error and its payload. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00261">261</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -187,7 +199,7 @@ Static Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">AdapterError sqlpp::AdapterError::conversionFailure </td>
+          <td class="memname"><a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> sqlpp::AdapterError::conversionFailure </td>
           <td>(</td>
           <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
           <td></td>
@@ -202,7 +214,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Creates an adapter error explaining a rejected value conversion. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00307">307</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00316">316</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -229,7 +241,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00276">276</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Returns whether SQLite failed or value conversion failed. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00282">282</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -256,7 +270,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00286">286</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Returns the human-readable explanation of the failure. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00294">294</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -270,9 +286,9 @@ Static Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">AdapterError &amp; sqlpp::AdapterError::operator= </td>
+          <td class="memname"><a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> &amp; sqlpp::AdapterError::operator= </td>
           <td>(</td>
-          <td class="paramtype">const AdapterError &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>other</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -283,7 +299,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00263">263</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Replaces this adapter error with a copy of another. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00265">265</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -310,7 +328,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00281">281</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Returns the native SQLite code for sqliteFailure, when present. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00288">288</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -324,7 +344,7 @@ Static Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">AdapterError sqlpp::AdapterError::sqliteFailure </td>
+          <td class="memname"><a class="el" href="#a57f136228c786a847ea4b86a629ffcce">AdapterError</a> sqlpp::AdapterError::sqliteFailure </td>
           <td>(</td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>code</em></span></td><td>)</td>
           <td></td>
@@ -339,7 +359,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Creates an adapter error from a native SQLite failure code. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00297">297</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00306">306</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -366,7 +386,9 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00291">291</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p>Moves the explanation message out of this adapter error. </p>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00300">300</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

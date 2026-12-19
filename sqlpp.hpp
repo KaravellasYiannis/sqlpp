@@ -113,15 +113,18 @@ struct ErrorData
 class Error
 {
 public:
+    /** @brief Creates an empty error handle. */
     Error() = default;
 
     /** @brief Allocates error details on the cold failure path. */
     [[gnu::cold, gnu::noinline]] Error(ErrorData data)
         : data_(std::make_unique<ErrorData>(std::move(data))) { }
 
+    /** @brief Copies the error and its diagnostic payload. */
     Error(const Error& other)
         : data_(other.data_ ? std::make_unique<ErrorData>(*other.data_) : nullptr) { }
 
+    /** @brief Replaces this error with a copy of another error. */
     Error& operator=(const Error& other)
     {
         if (this != &other)
@@ -131,8 +134,11 @@ public:
         return *this;
     }
 
+    /** @brief Transfers ownership of the error payload. */
     Error(Error&&) noexcept = default;
+    /** @brief Replaces this error by moving from another error. */
     Error& operator=(Error&&) noexcept = default;
+    /** @brief Destroys the owned error payload. */
     ~Error() = default;
 
     /** @brief Returns the structured error classification. */
@@ -248,18 +254,14 @@ enum class AdapterErrorKind
 class AdapterError
 {
 public:
-    struct Data
-    {
-        AdapterErrorKind kind{};         ///< Whether SQLite failed or value conversion failed.
-        std::optional<int> sqliteCode{}; ///< Native SQLite code for sqliteFailure; otherwise absent.
-        std::string message{};           ///< Human-readable explanation of the failure.
-    };
-
+    /** @brief Creates an empty adapter error handle. */
     AdapterError() = default;
 
+    /** @brief Copies the adapter error and its payload. */
     AdapterError(const AdapterError& other)
         : data_(other.data_ ? std::make_unique<Data>(*other.data_) : nullptr) { }
 
+    /** @brief Replaces this adapter error with a copy of another. */
     AdapterError& operator=(const AdapterError& other)
     {
         if (this != &other)
@@ -269,25 +271,32 @@ public:
         return *this;
     }
 
+    /** @brief Transfers ownership of the adapter error payload. */
     AdapterError(AdapterError&&) noexcept = default;
+    /** @brief Replaces this adapter error by moving from another. */
     AdapterError& operator=(AdapterError&&) noexcept = default;
+    /** @brief Destroys the owned adapter error payload. */
     ~AdapterError() = default;
 
+    /** @brief Returns whether SQLite failed or value conversion failed. */
     [[nodiscard]] AdapterErrorKind kind() const noexcept
     {
         return data_ ? data_->kind : AdapterErrorKind{};
     }
 
+    /** @brief Returns the native SQLite code for sqliteFailure, when present. */
     [[nodiscard]] std::optional<int> sqliteCode() const noexcept
     {
         return data_ ? data_->sqliteCode : std::nullopt;
     }
 
+    /** @brief Returns the human-readable explanation of the failure. */
     [[nodiscard]] const std::string& message() const noexcept
     {
         return data_ ? data_->message : emptyString();
     }
 
+    /** @brief Moves the explanation message out of this adapter error. */
     [[nodiscard]] std::string takeMessage() noexcept
     {
         return data_ ? std::move(data_->message) : std::string{};
@@ -314,6 +323,13 @@ public:
     }
 
 private:
+    struct Data
+    {
+        AdapterErrorKind kind{};
+        std::optional<int> sqliteCode{};
+        std::string message{};
+    };
+
     explicit AdapterError(Data data) : data_(std::make_unique<Data>(std::move(data))) {}
 
     static const std::string& emptyString() noexcept

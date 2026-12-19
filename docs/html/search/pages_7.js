@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['library_0',['Use the library',['../index.html#autotoc_md4',1,'']]]
+  ['guide_0',['Usage guide',['../md_docs_2guide.html',1,'']]]
 ];

@@ -5,7 +5,6 @@ var sqlpp_8hpp =
     [ "sqlpp::Error", "classsqlpp_1_1Error.html", "classsqlpp_1_1Error" ],
     [ "std::formatter&lt; sqlpp::Error &gt;", "structstd_1_1formatter_3_01sqlpp_1_1Error_01_4.html", "structstd_1_1formatter_3_01sqlpp_1_1Error_01_4" ],
     [ "sqlpp::AdapterError", "classsqlpp_1_1AdapterError.html", "classsqlpp_1_1AdapterError" ],
-    [ "sqlpp::AdapterError::Data", "structsqlpp_1_1AdapterError_1_1Data.html", "structsqlpp_1_1AdapterError_1_1Data" ],
     [ "sqlpp::sqlite_adapter&lt; std::nullptr_t &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4" ],
     [ "sqlpp::sqlite_adapter&lt; T &gt;", "structsqlpp_1_1sqlite__adapter_3_01T_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01T_01_4" ],
     [ "sqlpp::sqlite_adapter&lt; std::string_view &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4" ],

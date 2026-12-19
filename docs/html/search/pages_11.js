@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['what_20makes_20sqlpp_20different_0',['What makes sqlpp different?',['../index.html#autotoc_md3',1,'']]],
-  ['why_20sqlpp_1',['Why sqlpp?',['../index.html#autotoc_md1',1,'']]]
+  ['up_20at_20most_20one_20row_0',['&lt;span class=&quot;tt&quot;&gt;fetchOne&amp;lt;Row&amp;gt;()&lt;/span&gt;: look up at most one row',['../index.html#autotoc_md5',1,'']]],
+  ['usage_20guide_1',['Usage guide',['../md_docs_2guide.html',1,'']]]
 ];

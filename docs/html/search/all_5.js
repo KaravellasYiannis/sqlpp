@@ -1,10 +1,14 @@
 var searchData=
 [
-  ['fetch_0',['fetch',['../md_docs_2guide.html#autotoc_md10',1,'Execute and fetch'],['../classsqlpp_1_1Query.html#afed5f9fa66901956f6e1561c76053f6a',1,'sqlpp::Query::fetch()'],['../classsqlpp_1_1Database.html#a1d798270c9f0da3d81835deb01b8e1cc',1,'sqlpp::Database::fetch()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0',1,'sqlpp::fetch']]],
-  ['fetchone_1',['fetchOne',['../classsqlpp_1_1Query.html#a1438133f0780185533b7cb1cc5e891e9',1,'sqlpp::Query::fetchOne()'],['../classsqlpp_1_1Database.html#a0ab5eebaf567c078658d5ae519315e04',1,'sqlpp::Database::fetchOne()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aae222908562db228c11ff9c4d857ead49',1,'sqlpp::fetchOne']]],
-  ['field_2',['field',['../structsqlpp_1_1ErrorContext.html#a29eaaaa9da6c7f4a9983f130b0386cd9',1,'sqlpp::ErrorContext']]],
-  ['first_20query_3',['Setup and first query',['../md_docs_2guide.html#autotoc_md9',1,'']]],
-  ['format_4',['format',['../structstd_1_1formatter_3_01sqlpp_1_1Error_01_4.html#a00c25648c697c34e2e8308232aa6c9d8',1,'std::formatter&lt; sqlpp::Error &gt;']]],
-  ['formaterror_5',['formatError',['../namespacesqlpp.html#acf5b4a9940aab0c263f11d43d1fc8c86',1,'sqlpp']]],
-  ['formatter_3c_20sqlpp_3a_3aerror_20_3e_6',['formatter&lt; sqlpp::Error &gt;',['../structstd_1_1formatter_3_01sqlpp_1_1Error_01_4.html',1,'std']]]
+  ['end_0',['end',['../classsqlpp_1_1Database_1_1RowStream.html#af150482eb61184fe41aa7d0f0be565df',1,'sqlpp::Database::RowStream']]],
+  ['enum_1',['Example: an enum',['../md_docs_2adapters.html#autotoc_md22',1,'']]],
+  ['error_2',['Error',['../classsqlpp_1_1Error.html',1,'sqlpp::Error'],['../classsqlpp_1_1Error.html#a0a57fce74390b2b851d7f82bfe12f8b2',1,'sqlpp::Error::Error()=default'],['../classsqlpp_1_1Error.html#a7625fa9fe853ff1d8212215bfb8b3ca0',1,'sqlpp::Error::Error(ErrorData data)'],['../classsqlpp_1_1Error.html#a53ec9d9e624e666e8121b2653137d111',1,'sqlpp::Error::Error(const Error &amp;other)'],['../classsqlpp_1_1Error.html#a8762810a418370d9cfccd4a77015fd26',1,'sqlpp::Error::Error(Error &amp;&amp;) noexcept=default']]],
+  ['errorcontext_3',['ErrorContext',['../structsqlpp_1_1ErrorContext.html',1,'sqlpp']]],
+  ['errordata_4',['ErrorData',['../structsqlpp_1_1ErrorData.html',1,'sqlpp']]],
+  ['errorkind_5',['ErrorKind',['../namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789',1,'sqlpp']]],
+  ['errors_20and_20transactions_6',['Errors and transactions',['../md_docs_2guide.html#autotoc_md19',1,'']]],
+  ['example_3a_20an_20enum_7',['Example: an enum',['../md_docs_2adapters.html#autotoc_md22',1,'']]],
+  ['execute_8',['execute',['../classsqlpp_1_1Statement.html#a7db683fa1d1c5e55b45d9ac6130424ff',1,'sqlpp::Statement::execute()'],['../classsqlpp_1_1Database.html#a026f04ea62dc1239559bea7b84a8272f',1,'sqlpp::Database::execute()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaec0cd3cb91fe82b9501f62a528eb07a9',1,'sqlpp::execute']]],
+  ['execute_20_3a_20run_20a_20statement_20without_20result_20columns_9',['&lt;span class=&quot;tt&quot;&gt;execute()&lt;/span&gt;: run a statement without result columns',['../index.html#autotoc_md4',1,'']]],
+  ['execute_20and_20fetch_10',['Execute and fetch',['../md_docs_2guide.html#autotoc_md15',1,'']]]
 ];
