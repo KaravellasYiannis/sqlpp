@@ -9,7 +9,7 @@ struct Value
 template <>
 struct sqlpp::sqlite_adapter<Value>
 {
-    static sqlpp::AdapterResult<Value> read(sqlite3_stmt*, int);
+    static sqlpp::AdapterResult<Value> read(sqlite3_stmt*, int, int);
 };
 struct Row
 {

@@ -25,8 +25,10 @@ sqlpp::Result<std::vector<User>> addUser(sqlpp::Database& db, std::string_view n
 }
 ```
 
-Use `execute()` for statements without result columns and `fetch<Row>()` for
-queries and `RETURNING`. Use `stream<Row>()` to decode one row at a time.
+Use `execute()` for statements without result columns, `fetch<Row>()` or
+`fetchOne<Row>()` for queries and `RETURNING`, and `stream<Row>()` to decode one
+row at a time. For repeated queries or bulk loops, prepare once with
+`prepare<Row>()` (`sqlpp::Query<Row>`) or `prepare()` (`sqlpp::Statement`).
 Decoded values own their data; SQL NULL maps to `std::optional`.
 See the [usage guide](docs/guide.md) for the complete example and error handling.
 
@@ -56,7 +58,7 @@ This opens `docs/html/index.html` in your browser on Linux or macOS. You can als
 open that file directly. To rebuild the HTML, install Doxygen and run
 `./docs.sh generate`.
 Start with the [usage guide](docs/guide.md), then [custom adapters](docs/adapters.md)
-or the `sqlpp::Database`, `sqlpp::Statement`, and `sqlpp::RowView` API reference.
+or the `sqlpp::Database`, `sqlpp::Query`, `sqlpp::Statement`, and `sqlpp::RowView` API reference.
 
 ## Development
 

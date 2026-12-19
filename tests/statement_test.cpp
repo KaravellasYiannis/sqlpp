@@ -74,6 +74,31 @@ TEST(StatementTest, Moves)
     EXPECT_TRUE(hasRow);
 }
 
+TEST(StatementTest, ExecutesRepeatedlyWithReset)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute("CREATE TABLE items (id INTEGER PRIMARY KEY)"));
+    ASSERT_SQLPP_OK(insert, database.prepare("INSERT INTO items VALUES (?)"));
+
+    ASSERT_SQLPP_OK(first, insert.execute(1));
+    EXPECT_EQ(first, 1);
+    ASSERT_SQLPP_OK(second, insert.execute(2));
+    EXPECT_EQ(second, 1);
+
+    auto duplicate = insert.execute(1);
+    ASSERT_FALSE(duplicate);
+    EXPECT_EQ(duplicate.error().kind, sqlpp::ErrorKind::sqliteFailure);
+
+    // Statement stays usable after a failed execution.
+    ASSERT_SQLPP_OK(third, insert.execute(3));
+    EXPECT_EQ(third, 1);
+
+    ASSERT_SQLPP_OK(select, database.prepare("SELECT id FROM items"));
+    auto rejected = select.execute();
+    ASSERT_FALSE(rejected);
+    EXPECT_EQ(rejected.error().kind, sqlpp::ErrorKind::resultRowsNotAllowed);
+}
+
 static_assert(!std::is_default_constructible_v<sqlpp::Statement>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Statement>);
 static_assert(std::is_move_constructible_v<sqlpp::Statement>);

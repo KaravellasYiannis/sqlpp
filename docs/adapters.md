@@ -8,9 +8,10 @@ specialization before calls that use it.
   a one-based SQLite parameter index. Its value parameter must accept the
   caller's argument. Copy borrowed input as needed; SQLite's `SQLITE_TRANSIENT`
   option copies text and blob data.
-- `static sqlpp::AdapterResult<T> read(sqlite3_stmt*, int column)` receives a
-  zero-based column index on the current row. Return an owning T, or document
-  and enforce any custom lifetime requirements.
+- `static sqlpp::AdapterResult<T> read(sqlite3_stmt*, int column, int storageType)`
+  receives a zero-based column index and its SQLite storage class (`SQLITE_INTEGER`,
+  `SQLITE_FLOAT`, `SQLITE_TEXT`, `SQLITE_BLOB`, or `SQLITE_NULL`) on the current row.
+  Return an owning T, or document and enforce any custom lifetime requirements.
 
 The return types must match exactly. `sqlpp::bindable<T>` and
 `sqlpp::readable<T>` expose whether these operations are available.

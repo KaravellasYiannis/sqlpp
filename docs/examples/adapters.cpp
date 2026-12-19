@@ -25,9 +25,9 @@ struct sqlpp::sqlite_adapter<Priority>
         return std::unexpected(sqlpp::AdapterError::conversionFailure("Unknown priority"));
     }
 
-    static sqlpp::AdapterResult<Priority> read(sqlite3_stmt* statement, int column)
+    static sqlpp::AdapterResult<Priority> read(sqlite3_stmt* statement, int column, int storageType)
     {
-        auto value = sqlpp::sqlite_adapter<int>::read(statement, column);
+        auto value = sqlpp::sqlite_adapter<int>::read(statement, column, storageType);
         if (!value) return std::unexpected(std::move(value.error()));
         switch (*value)
         {

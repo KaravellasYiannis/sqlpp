@@ -11,7 +11,7 @@ struct Value
 template <>
 struct sqlpp::sqlite_adapter<Value>
 {
-    static Value read(sqlite3_stmt*, int);
+    static Value read(sqlite3_stmt*, int, int);
 };
 void
 read(sqlpp::RowView& row)

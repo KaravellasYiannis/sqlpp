@@ -22,8 +22,12 @@ Output:
 ```
 
 `Database` closes automatically. Use a file path instead of `":memory:"` to open
-or create a persistent database. For a query without any table setup, see
-`docs/examples/minimal.cpp`.
+or create a persistent database. Pass `sqlpp::OpenOptions` to control read-only
+access, file creation, or SQLite threading mode: connections default to
+`SQLITE_OPEN_NOMUTEX` (separate connections per thread are safe; do not use the
+same connection concurrently without external synchronization). Set
+`{.serialized = true}` for `SQLITE_OPEN_FULLMUTEX`. For a query without any
+table setup, see `docs/examples/minimal.cpp`.
 
 Reflection is required even when you do not map structs. Clang/clangd 23 cannot
 analyze the library because they lack reflection support.
@@ -35,6 +39,13 @@ analyze the library because they lack reflection support.
   Ignore the count for other statements.
 - `fetch<Row>(sql, values...)` runs SQL **with result columns**, including
   `INSERT ... RETURNING`. It returns `Result<std::vector<Row>>`.
+- `fetchOne<Row>(sql, values...)` returns `Result<std::optional<Row>>`: `std::nullopt`
+  for zero rows, the row for one row, or `ErrorKind::multipleRows` if more than one row
+  is produced.
+- For repeated queries or bulk loops, `db.prepare(sql)` returns a reusable `Statement`
+  with `stmt->execute(values...)`, and `db.prepare<Row>(sql)` returns a reusable
+  `Query<Row>` (mapping columns once upfront) with `query->fetch(values...)` and
+  `query->fetchOne(values...)`.
 
 Fetch is eager: built-in decoded values own their data, an empty result succeeds,
 and an error returns no partial collection. Each call accepts one SQL statement.
@@ -43,6 +54,11 @@ and an error returns no partial collection. Each call accepts one SQL statement.
 auto changed = db.execute("UPDATE users SET email = ? WHERE id = ?", "ada@example.org", 1);
 if (!changed) return std::unexpected(std::move(changed.error()));
 std::println("Updated {} users", *changed);
+
+auto byId = db.prepare<User>("SELECT id, name, email FROM users WHERE id = ?");
+if (!byId) return std::unexpected(std::move(byId.error()));
+auto user = byId->fetchOne(1);
+if (!user) return std::unexpected(std::move(user.error()));
 ```
 
 See `sqlpp::Database::execute()` for SQLite's affected-row counting rules.
@@ -96,7 +112,7 @@ auto users = db.fetch<User>(
     sqlpp::arg("name", "Ada"));
 ```
 
-Do not mix positional and named arguments. Every execute, fetch, stream, or query call
+Do not mix positional and named arguments. Every execute, fetch, fetchOne, stream, or query call
 checks parameter coverage; missing, unknown, or duplicate supplied names fail.
 Repeated occurrences of the same named parameter share one binding.
 `arg()` borrows its name and value: pass it directly in the call, as above.
@@ -162,7 +178,8 @@ Build it with the same flags as the quickstart.
 ## Prepared statements and borrowed rows
 
 For manual row-by-row processing, `Database::query()` prepares and binds without
-stepping. `Database::prepare()` returns an unbound statement.
+stepping. `Database::prepare()` returns a persistent, unbound `Statement` that
+can be stepped manually or reused for commands via `Statement::execute()`.
 
 \include statements.cpp
 

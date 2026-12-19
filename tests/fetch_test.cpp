@@ -348,4 +348,60 @@ TEST(FetchTest, RejectsUnrepresentableBoundValues)
         EXPECT_EQ(real.error().kind, sqlpp::ErrorKind::adapterConversion);
     }
 }
+TEST(FetchTest, FetchOneHandlesZeroOneAndMultipleRows)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_SQLPP_OK(empty, database.fetchOne<FetchId>("SELECT 1 AS id WHERE 0"));
+    EXPECT_FALSE(empty.has_value());
+
+    ASSERT_SQLPP_OK(single, database.fetchOne<FetchId>("SELECT ? AS id", 42));
+    ASSERT_TRUE(single.has_value());
+    EXPECT_EQ(single->id, 42);
+
+    auto multiple = database.fetchOne<FetchId>("SELECT 1 AS id UNION ALL SELECT 2");
+    ASSERT_FALSE(multiple);
+    EXPECT_EQ(multiple.error().kind, sqlpp::ErrorKind::multipleRows);
+    EXPECT_EQ(multiple.error().context.caller, sqlpp::Operation::fetchOne);
+    EXPECT_EQ(multiple.error().context.row, 2);
+}
+
+TEST(FetchTest, PreparedQueryMapsOnceAndReusesStatement)
+{
+    ASSERT_SQLPP_OK(database, sqlpp::Database::open(":memory:"));
+    ASSERT_TRUE(database.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT)"));
+    ASSERT_TRUE(database.execute("INSERT INTO users VALUES (1, 'Ada', 'ada@example.org'), (2, 'Grace', NULL)"));
+
+    auto badMapping = database.prepare<FetchUser>("SELECT id, name FROM users");
+    ASSERT_FALSE(badMapping);
+    EXPECT_EQ(badMapping.error().kind, sqlpp::ErrorKind::missingColumn);
+
+    ASSERT_SQLPP_OK(byId,
+                    database.prepare<FetchUser>("SELECT id, name, email FROM users WHERE id = ?"));
+    ASSERT_SQLPP_OK(ada, byId.fetchOne(1));
+    ASSERT_TRUE(ada.has_value());
+    EXPECT_EQ(ada->name, "Ada");
+    EXPECT_EQ(ada->email, "ada@example.org");
+
+    ASSERT_SQLPP_OK(grace, byId.fetchOne(2));
+    ASSERT_TRUE(grace.has_value());
+    EXPECT_EQ(grace->name, "Grace");
+    EXPECT_FALSE(grace->email.has_value());
+
+    ASSERT_SQLPP_OK(none, byId.fetchOne(99));
+    EXPECT_FALSE(none.has_value());
+
+    ASSERT_SQLPP_OK(all, database.prepare<FetchId>("SELECT id FROM users WHERE id >= ? ORDER BY id"));
+    ASSERT_SQLPP_OK(rows, all.fetch(1));
+    ASSERT_EQ(rows.size(), 2);
+    EXPECT_EQ(rows[0].id, 1);
+    EXPECT_EQ(rows[1].id, 2);
+
+    auto multiple = all.fetchOne(1);
+    ASSERT_FALSE(multiple);
+    EXPECT_EQ(multiple.error().kind, sqlpp::ErrorKind::multipleRows);
+}
+
+static_assert(!std::is_default_constructible_v<sqlpp::Query<FetchId>>);
+static_assert(!std::is_copy_constructible_v<sqlpp::Query<FetchId>>);
+static_assert(std::is_move_constructible_v<sqlpp::Query<FetchId>>);
 } // namespace

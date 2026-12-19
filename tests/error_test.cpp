@@ -14,7 +14,7 @@ struct RejectedValue
 template <>
 struct sqlpp::sqlite_adapter<RejectedValue>
 {
-    static sqlpp::AdapterResult<RejectedValue> read(sqlite3_stmt*, int)
+    static sqlpp::AdapterResult<RejectedValue> read(sqlite3_stmt*, int, int)
     {
         return std::unexpected(
             sqlpp::AdapterError::conversionFailure("identifier must be positive"));

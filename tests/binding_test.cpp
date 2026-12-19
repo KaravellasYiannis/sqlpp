@@ -120,7 +120,7 @@ TEST(BindingTest, ChecksUnsignedIntegerBoundaries)
 
     ASSERT_TRUE(statement.reset());
     const auto LOCATION = std::source_location::current();
-    auto overflow = statement.bind(1, MAXIMUM + 1, {.location = LOCATION});
+    auto overflow = statement.bind(1, MAXIMUM + 1, LOCATION);
     ASSERT_FALSE(overflow);
     EXPECT_EQ(overflow.error().kind, sqlpp::ErrorKind::adapterConversion);
     EXPECT_FALSE(overflow.error().sqliteCode);

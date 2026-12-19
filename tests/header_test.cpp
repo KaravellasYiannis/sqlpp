@@ -17,9 +17,9 @@ struct sqlpp::sqlite_adapter<UserId>
         return sqlpp::sqlite_adapter<int>::bind(statement, index, id.value);
     }
 
-    static sqlpp::AdapterResult<UserId> read(sqlite3_stmt* statement, int column)
+    static sqlpp::AdapterResult<UserId> read(sqlite3_stmt* statement, int column, int storageType)
     {
-        auto value = sqlpp::sqlite_adapter<int>::read(statement, column);
+        auto value = sqlpp::sqlite_adapter<int>::read(statement, column, storageType);
         if (!value)
         {
             return std::unexpected(value.error());

@@ -157,6 +157,22 @@ TEST(DatabaseTest, VariadicQueryCapturesCallerLocation)
     EXPECT_EQ(result.error().context.location.line(), EXPECTED_LINE);
 }
 
+TEST(DatabaseTest, SupportsOpenOptions)
+{
+    ASSERT_SQLPP_OK(serialized, sqlpp::Database::open(":memory:", {.serialized = true}));
+    EXPECT_TRUE(serialized.execute("CREATE TABLE items (id INTEGER)"));
+
+    auto missing =
+        sqlpp::Database::open("/nonexistent_sqlpp_dir/test.db", {.create = false});
+    ASSERT_FALSE(missing);
+    EXPECT_EQ(missing.error().kind, sqlpp::ErrorKind::sqliteFailure);
+
+    ASSERT_SQLPP_OK(readOnly, sqlpp::Database::open(":memory:", {.readOnly = true}));
+    auto write = readOnly.execute("CREATE TABLE items (id INTEGER)");
+    ASSERT_FALSE(write);
+    EXPECT_EQ(write.error().kind, sqlpp::ErrorKind::sqliteFailure);
+}
+
 static_assert(!std::is_default_constructible_v<sqlpp::Database>);
 static_assert(!std::is_copy_constructible_v<sqlpp::Database>);
 static_assert(std::is_move_constructible_v<sqlpp::Database>);
