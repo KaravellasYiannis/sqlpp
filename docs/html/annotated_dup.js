@@ -2,8 +2,9 @@ var annotated_dup =
 [
     [ "sqlpp", "namespacesqlpp.html", [
       [ "ErrorContext", "structsqlpp_1_1ErrorContext.html", "structsqlpp_1_1ErrorContext" ],
-      [ "Error", "structsqlpp_1_1Error.html", "structsqlpp_1_1Error" ],
-      [ "AdapterError", "structsqlpp_1_1AdapterError.html", "structsqlpp_1_1AdapterError" ],
+      [ "ErrorData", "structsqlpp_1_1ErrorData.html", "structsqlpp_1_1ErrorData" ],
+      [ "Error", "classsqlpp_1_1Error.html", "classsqlpp_1_1Error" ],
+      [ "AdapterError", "classsqlpp_1_1AdapterError.html", "classsqlpp_1_1AdapterError" ],
       [ "sqlite_adapter", "structsqlpp_1_1sqlite__adapter.html", null ],
       [ "sqlite_adapter&lt; std::nullptr_t &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4" ],
       [ "sqlite_adapter&lt; T &gt;", "structsqlpp_1_1sqlite__adapter_3_01T_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01T_01_4" ],

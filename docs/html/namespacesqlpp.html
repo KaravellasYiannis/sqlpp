@@ -127,10 +127,12 @@ Namespaces</h2></td></tr>
 Classes</h2></td></tr>
 <tr class="memitem:ErrorContext" id="r_ErrorContext"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Diagnostic information for a failed SQLite or sqlpp operation.  <a href="structsqlpp_1_1ErrorContext.html#details">More...</a><br /></td></tr>
-<tr class="memitem:Error" id="r_Error"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1Error.html">Error</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Diagnostic information for a failed SQLite or sqlpp operation.  <a href="structsqlpp_1_1Error.html#details">More...</a><br /></td></tr>
-<tr class="memitem:AdapterError" id="r_AdapterError"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1AdapterError.html">AdapterError</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adapter failure before SQL and call-site context is attached.  <a href="structsqlpp_1_1AdapterError.html#details">More...</a><br /></td></tr>
+<tr class="memitem:ErrorData" id="r_ErrorData"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1ErrorData.html">ErrorData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stored diagnostic payload owned by <a class="el" href="classsqlpp_1_1Error.html" title="Compact owning handle to diagnostic information for a failed operation.">Error</a> on the cold failure path.  <a href="structsqlpp_1_1ErrorData.html#details">More...</a><br /></td></tr>
+<tr class="memitem:Error" id="r_Error"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Error.html">Error</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compact owning handle to diagnostic information for a failed operation.  <a href="classsqlpp_1_1Error.html#details">More...</a><br /></td></tr>
+<tr class="memitem:AdapterError" id="r_AdapterError"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1AdapterError.html">AdapterError</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adapter failure before SQL and call-site context is attached.  <a href="classsqlpp_1_1AdapterError.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlite_5Fadapter" id="r_sqlite_5Fadapter"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1sqlite__adapter.html">sqlite_adapter</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Customization point for binding and reading C++ values.  <a href="structsqlpp_1_1sqlite__adapter.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlite_5Fadapter_3C_20std_3A_3Anullptr_5Ft_20_3E" id="r_sqlite_5Fadapter_3C_20std_3A_3Anullptr_5Ft_20_3E"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html">sqlite_adapter&lt; std::nullptr_t &gt;</a></td></tr>
@@ -178,10 +180,10 @@ Concepts</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a9cb9cfbffa33682c4e5a59878805bce4" id="r_a9cb9cfbffa33682c4e5a59878805bce4"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
-<tr class="memitem:a9cb9cfbffa33682c4e5a59878805bce4 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a9cb9cfbffa33682c4e5a59878805bce4">Result</a> = std::expected&lt;T, <a class="el" href="structsqlpp_1_1Error.html">Error</a>&gt;</td></tr>
-<tr class="memdesc:a9cb9cfbffa33682c4e5a59878805bce4"><td class="mdescLeft">&#160;</td><td class="mdescRight">An owning value or a structured <a class="el" href="structsqlpp_1_1Error.html" title="Diagnostic information for a failed SQLite or sqlpp operation.">Error</a>; void represents success only.  <br /></td></tr>
+<tr class="memitem:a9cb9cfbffa33682c4e5a59878805bce4 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a9cb9cfbffa33682c4e5a59878805bce4">Result</a> = std::expected&lt;T, <a class="el" href="classsqlpp_1_1Error.html">Error</a>&gt;</td></tr>
+<tr class="memdesc:a9cb9cfbffa33682c4e5a59878805bce4"><td class="mdescLeft">&#160;</td><td class="mdescRight">An owning value or a structured <a class="el" href="classsqlpp_1_1Error.html" title="Compact owning handle to diagnostic information for a failed operation.">Error</a>; void represents success only.  <br /></td></tr>
 <tr class="memitem:ad648664277bca4ab610644de526b0be3" id="r_ad648664277bca4ab610644de526b0be3"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
-<tr class="memitem:ad648664277bca4ab610644de526b0be3 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ad648664277bca4ab610644de526b0be3">AdapterResult</a> = std::expected&lt;T, <a class="el" href="structsqlpp_1_1AdapterError.html">AdapterError</a>&gt;</td></tr>
+<tr class="memitem:ad648664277bca4ab610644de526b0be3 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ad648664277bca4ab610644de526b0be3">AdapterResult</a> = std::expected&lt;T, <a class="el" href="classsqlpp_1_1AdapterError.html">AdapterError</a>&gt;</td></tr>
 <tr class="memdesc:ad648664277bca4ab610644de526b0be3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adapter value or conversion/native failure, before public context is added.  <br /></td></tr>
 <tr class="memitem:a81ecb3122c70dcef1661bcb4be91a889" id="r_a81ecb3122c70dcef1661bcb4be91a889"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#a81ecb3122c70dcef1661bcb4be91a889">Blob</a> = std::vector&lt;std::byte&gt;</td></tr>
 <tr class="memdesc:a81ecb3122c70dcef1661bcb4be91a889"><td class="mdescLeft">&#160;</td><td class="mdescRight">Owned sequence of bytes used for SQLite BLOB values.  <br /></td></tr>
@@ -249,12 +251,12 @@ Functions</h2></td></tr>
 <tr class="memdesc:a56591adf44629d86d2de5d42e9aff45b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a display name for an operation.  <br /></td></tr>
 <tr class="memitem:a3073cd39c1c75a930992ef614aac3622" id="r_a3073cd39c1c75a930992ef614aac3622"><td class="memItemLeft">std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a3073cd39c1c75a930992ef614aac3622">toString</a> (<a class="el" href="#a8186c2782b5961eeb9baaed5cafca789">ErrorKind</a> kind) noexcept</td></tr>
 <tr class="memdesc:a3073cd39c1c75a930992ef614aac3622"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a display name for an error classification.  <br /></td></tr>
-<tr class="memitem:acf5b4a9940aab0c263f11d43d1fc8c86" id="r_acf5b4a9940aab0c263f11d43d1fc8c86"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#acf5b4a9940aab0c263f11d43d1fc8c86">formatError</a> (const <a class="el" href="structsqlpp_1_1Error.html">Error</a> &amp;error)</td></tr>
-<tr class="memdesc:acf5b4a9940aab0c263f11d43d1fc8c86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Free-function form of <a class="el" href="structsqlpp_1_1Error.html#ab41658df92f25f4abb4345d520c50a01" title="Formats all available diagnostic fields for display.">Error::toString()</a>.  <br /></td></tr>
-<tr class="memitem:a5d4563437e04b4169a7338a2fa2ddf48" id="r_a5d4563437e04b4169a7338a2fa2ddf48"><td class="memItemLeft">std::ostream &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a5d4563437e04b4169a7338a2fa2ddf48">operator&lt;&lt;</a> (std::ostream &amp;stream, const <a class="el" href="structsqlpp_1_1Error.html">Error</a> &amp;error)</td></tr>
+<tr class="memitem:acf5b4a9940aab0c263f11d43d1fc8c86" id="r_acf5b4a9940aab0c263f11d43d1fc8c86"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#acf5b4a9940aab0c263f11d43d1fc8c86">formatError</a> (const <a class="el" href="classsqlpp_1_1Error.html">Error</a> &amp;error)</td></tr>
+<tr class="memdesc:acf5b4a9940aab0c263f11d43d1fc8c86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Free-function form of <a class="el" href="classsqlpp_1_1Error.html#ab41658df92f25f4abb4345d520c50a01" title="Formats all available diagnostic fields for display.">Error::toString()</a>.  <br /></td></tr>
+<tr class="memitem:a5d4563437e04b4169a7338a2fa2ddf48" id="r_a5d4563437e04b4169a7338a2fa2ddf48"><td class="memItemLeft">std::ostream &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a5d4563437e04b4169a7338a2fa2ddf48">operator&lt;&lt;</a> (std::ostream &amp;stream, const <a class="el" href="classsqlpp_1_1Error.html">Error</a> &amp;error)</td></tr>
 <tr class="memdesc:a5d4563437e04b4169a7338a2fa2ddf48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes all available diagnostic fields to a stream.  <br /></td></tr>
-<tr class="memitem:a6e6afc690caa8a6ddf3a9217ee0e5fd8" id="r_a6e6afc690caa8a6ddf3a9217ee0e5fd8"><td class="memItemLeft"><a class="el" href="#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6e6afc690caa8a6ddf3a9217ee0e5fd8">sqliteResult</a> (int code) noexcept</td></tr>
-<tr class="memdesc:a6e6afc690caa8a6ddf3a9217ee0e5fd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts SQLITE_OK to success and any other code to an adapter error.  <br /></td></tr>
+<tr class="memitem:a2b5ef6a3e12995175e9f9437eda4a04a" id="r_a2b5ef6a3e12995175e9f9437eda4a04a"><td class="memItemLeft"><a class="el" href="#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2b5ef6a3e12995175e9f9437eda4a04a">sqliteResult</a> (int code)</td></tr>
+<tr class="memdesc:a2b5ef6a3e12995175e9f9437eda4a04a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts SQLITE_OK to success and any other code to an adapter error.  <br /></td></tr>
 <tr class="memitem:a69759a2743a44737d72722d964a0a581" id="r_a69759a2743a44737d72722d964a0a581"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a69759a2743a44737d72722d964a0a581 template"><td class="memItemLeft"><a class="el" href="structsqlpp_1_1NamedArg.html">NamedArg</a>&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a69759a2743a44737d72722d964a0a581">arg</a> (std::string_view name, const T &amp;value)</td></tr>
 <tr class="memdesc:a69759a2743a44737d72722d964a0a581"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a named argument for binding to a prepared statement.  <br /></td></tr>
@@ -296,7 +298,7 @@ template&lt;typename T&gt; </div>
 
 <p>Adapter lookup type; normalizes text inputs to std::string_view. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00581">581</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00713">713</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -309,14 +311,14 @@ template&lt;typename T&gt; </div>
 template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#ad648664277bca4ab610644de526b0be3">sqlpp::AdapterResult</a> = std::expected&lt;T, <a class="el" href="structsqlpp_1_1AdapterError.html">AdapterError</a>&gt;</td>
+          <td class="memname">using <a class="el" href="#ad648664277bca4ab610644de526b0be3">sqlpp::AdapterResult</a> = std::expected&lt;T, <a class="el" href="classsqlpp_1_1AdapterError.html">AdapterError</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Adapter value or conversion/native failure, before public context is added. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00201">201</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00330">330</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -334,7 +336,7 @@ template&lt;typename T&gt; </div>
 
 <p>Owned sequence of bytes used for SQLite BLOB values. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00514">514</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00646">646</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -354,7 +356,7 @@ template&lt;typename T&gt; </div>
 
 <p>Removes reference and cv qualifiers from an argument type. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00561">561</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00693">693</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -367,14 +369,14 @@ template&lt;typename T&gt; </div>
 template&lt;typename T&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a9cb9cfbffa33682c4e5a59878805bce4">sqlpp::Result</a> = std::expected&lt;T, <a class="el" href="structsqlpp_1_1Error.html">Error</a>&gt;</td>
+          <td class="memname">using <a class="el" href="#a9cb9cfbffa33682c4e5a59878805bce4">sqlpp::Result</a> = std::expected&lt;T, <a class="el" href="classsqlpp_1_1Error.html">Error</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>An owning value or a structured <a class="el" href="structsqlpp_1_1Error.html" title="Diagnostic information for a failed SQLite or sqlpp operation.">Error</a>; void represents success only. </p>
+<p>An owning value or a structured <a class="el" href="classsqlpp_1_1Error.html" title="Compact owning handle to diagnostic information for a failed operation.">Error</a>; void represents success only. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00131">131</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00206">206</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -407,7 +409,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00166">166</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00241">241</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -565,7 +567,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A non-owning named argument. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01121">1121</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01253">1253</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -581,7 +583,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">std::string sqlpp::formatError </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structsqlpp_1_1Error.html">Error</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>error</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="classsqlpp_1_1Error.html">Error</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>error</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -592,9 +594,9 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Free-function form of <a class="el" href="structsqlpp_1_1Error.html#ab41658df92f25f4abb4345d520c50a01" title="Formats all available diagnostic fields for display.">Error::toString()</a>. </p>
+<p>Free-function form of <a class="el" href="classsqlpp_1_1Error.html#ab41658df92f25f4abb4345d520c50a01" title="Formats all available diagnostic fields for display.">Error::toString()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00121">121</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00196">196</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -615,7 +617,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structsqlpp_1_1Error.html">Error</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>error</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="classsqlpp_1_1Error.html">Error</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>error</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -627,12 +629,12 @@ template&lt;typename T&gt; </div>
 
 <p>Writes all available diagnostic fields to a stream. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02133">2133</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02277">2277</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a6e6afc690caa8a6ddf3a9217ee0e5fd8" name="a6e6afc690caa8a6ddf3a9217ee0e5fd8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e6afc690caa8a6ddf3a9217ee0e5fd8">&#9670;&#160;</a></span>sqliteResult()</h2>
+<a id="a2b5ef6a3e12995175e9f9437eda4a04a" name="a2b5ef6a3e12995175e9f9437eda4a04a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b5ef6a3e12995175e9f9437eda4a04a">&#9670;&#160;</a></span>sqliteResult()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -649,14 +651,14 @@ template&lt;typename T&gt; </div>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
 <p>Converts SQLITE_OK to success and any other code to an adapter error. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00204">204</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00333">333</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -685,7 +687,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns a display name for an error classification. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02057">2057</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02201">2201</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -714,7 +716,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns a display name for an operation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02032">2032</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02176">2176</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -749,7 +751,7 @@ template&lt;typename T&gt; </div>
 </div><!-- fragment -->
 <p>Whether T is a character array accepted as text input. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00565">565</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00697">697</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -777,7 +779,7 @@ template&lt;typename T&gt; </div>
 
 <p>Whether a type is a <a class="el" href="structsqlpp_1_1NamedArg.html" title="Non-owning association between a parameter name and bound value.">NamedArg</a> specialization. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01131">1131</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01263">1263</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -805,7 +807,7 @@ template&lt;typename T&gt; </div>
 
 <p>Recognizes a named argument wrapper. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01135">1135</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01267">1267</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -833,7 +835,7 @@ template&lt;typename T&gt; </div>
 
 <p>Whether a type is a std::optional specialization. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00678">678</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00810">810</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -861,7 +863,7 @@ template&lt;typename T&gt; </div>
 
 <p>Recognizes nullable std::optional values. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00682">682</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00814">814</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

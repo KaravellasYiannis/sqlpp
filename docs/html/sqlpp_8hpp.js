@@ -1,9 +1,11 @@
 var sqlpp_8hpp =
 [
     [ "sqlpp::ErrorContext", "structsqlpp_1_1ErrorContext.html", "structsqlpp_1_1ErrorContext" ],
-    [ "sqlpp::Error", "structsqlpp_1_1Error.html", "structsqlpp_1_1Error" ],
+    [ "sqlpp::ErrorData", "structsqlpp_1_1ErrorData.html", "structsqlpp_1_1ErrorData" ],
+    [ "sqlpp::Error", "classsqlpp_1_1Error.html", "classsqlpp_1_1Error" ],
     [ "std::formatter&lt; sqlpp::Error &gt;", "structstd_1_1formatter_3_01sqlpp_1_1Error_01_4.html", "structstd_1_1formatter_3_01sqlpp_1_1Error_01_4" ],
-    [ "sqlpp::AdapterError", "structsqlpp_1_1AdapterError.html", "structsqlpp_1_1AdapterError" ],
+    [ "sqlpp::AdapterError", "classsqlpp_1_1AdapterError.html", "classsqlpp_1_1AdapterError" ],
+    [ "sqlpp::AdapterError::Data", "structsqlpp_1_1AdapterError_1_1Data.html", "structsqlpp_1_1AdapterError_1_1Data" ],
     [ "sqlpp::sqlite_adapter&lt; std::nullptr_t &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullptr__t_01_4" ],
     [ "sqlpp::sqlite_adapter&lt; T &gt;", "structsqlpp_1_1sqlite__adapter_3_01T_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01T_01_4" ],
     [ "sqlpp::sqlite_adapter&lt; std::string_view &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1string__view_01_4" ],
@@ -72,7 +74,7 @@ var sqlpp_8hpp =
     [ "sqlpp::arg", "namespacesqlpp.html#a69759a2743a44737d72722d964a0a581", null ],
     [ "sqlpp::formatError", "namespacesqlpp.html#acf5b4a9940aab0c263f11d43d1fc8c86", null ],
     [ "sqlpp::operator<<", "namespacesqlpp.html#a5d4563437e04b4169a7338a2fa2ddf48", null ],
-    [ "sqlpp::sqliteResult", "namespacesqlpp.html#a6e6afc690caa8a6ddf3a9217ee0e5fd8", null ],
+    [ "sqlpp::sqliteResult", "namespacesqlpp.html#a2b5ef6a3e12995175e9f9437eda4a04a", null ],
     [ "sqlpp::toString", "namespacesqlpp.html#a3073cd39c1c75a930992ef614aac3622", null ],
     [ "sqlpp::toString", "namespacesqlpp.html#a56591adf44629d86d2de5d42e9aff45b", null ],
     [ "sqlpp::utils::typeName", "namespacesqlpp_1_1utils.html#a6437ebf38d0db8025fe1954e94ad1369", null ],

@@ -25,20 +25,24 @@
 var NAVTREE =
 [
   [ "sqlpp", "index.html", [
-    [ "Use the library", "index.html#autotoc_md1", null ],
-    [ "Documentation", "index.html#autotoc_md2", null ],
-    [ "Development", "index.html#autotoc_md3", null ],
+    [ "Why sqlpp?", "index.html#autotoc_md1", null ],
+    [ "Quick example", "index.html#autotoc_md2", null ],
+    [ "What makes sqlpp different?", "index.html#autotoc_md3", null ],
+    [ "Use the library", "index.html#autotoc_md4", null ],
+    [ "Documentation", "index.html#autotoc_md5", null ],
+    [ "Benchmarks", "index.html#autotoc_md6", null ],
+    [ "Development", "index.html#autotoc_md7", null ],
     [ "Usage guide", "md_docs_2guide.html", [
-      [ "Setup and first query", "md_docs_2guide.html#autotoc_md5", null ],
-      [ "Execute and fetch", "md_docs_2guide.html#autotoc_md6", null ],
-      [ "Stream typed rows", "md_docs_2guide.html#autotoc_md7", null ],
-      [ "Binding values", "md_docs_2guide.html#autotoc_md8", null ],
-      [ "Mapping rows and NULL", "md_docs_2guide.html#autotoc_md9", null ],
-      [ "Errors and transactions", "md_docs_2guide.html#autotoc_md10", null ],
-      [ "Prepared statements and borrowed rows", "md_docs_2guide.html#autotoc_md11", null ]
+      [ "Setup and first query", "md_docs_2guide.html#autotoc_md9", null ],
+      [ "Execute and fetch", "md_docs_2guide.html#autotoc_md10", null ],
+      [ "Stream typed rows", "md_docs_2guide.html#autotoc_md11", null ],
+      [ "Binding values", "md_docs_2guide.html#autotoc_md12", null ],
+      [ "Mapping rows and NULL", "md_docs_2guide.html#autotoc_md13", null ],
+      [ "Errors and transactions", "md_docs_2guide.html#autotoc_md14", null ],
+      [ "Prepared statements and borrowed rows", "md_docs_2guide.html#autotoc_md15", null ]
     ] ],
     [ "Custom value adapters", "md_docs_2adapters.html", [
-      [ "Example: an enum", "md_docs_2adapters.html#autotoc_md13", null ]
+      [ "Example: an enum", "md_docs_2adapters.html#autotoc_md17", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -75,7 +79,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"structsqlpp_1_1ErrorContext.html#ada04cd64ae329d1899f71f249cdf0a52"
+"structsqlpp_1_1ErrorContext.html#a4c7a40f00664c3ba559958404724ebb0"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

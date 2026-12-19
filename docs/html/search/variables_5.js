@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['message_0',['message',['../structsqlpp_1_1Error.html#a04a490b00b66e26f9d445d1a8725d6d7',1,'sqlpp::Error::message'],['../structsqlpp_1_1AdapterError.html#a8c8eae369188b9636d91f9a83f98dbaa',1,'sqlpp::AdapterError::message']]]
+  ['message_0',['message',['../structsqlpp_1_1ErrorData.html#a945ad0304e2f267339e526c034eb2cb2',1,'sqlpp::ErrorData::message'],['../structsqlpp_1_1AdapterError_1_1Data.html#a6393b8a3416181b8a15d81ebe92fd137',1,'sqlpp::AdapterError::Data::message']]]
 ];

@@ -1,9 +1,4 @@
 var searchData=
 [
-  ['open_0',['open',['../classsqlpp_1_1Database.html#a2a6ae4cbde11e4e42526ab8f29e5f1e5',1,'sqlpp::Database']]],
-  ['operator_2a_1',['operator*',['../classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html#a65ad825307fc4632f78026b62c8387ba',1,'sqlpp::Database::RowStream::Iterator']]],
-  ['operator_2b_2b_2',['operator++',['../classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html#a90d577390639e3fdf6bd55db2c57774a',1,'sqlpp::Database::RowStream::Iterator::operator++()'],['../classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html#a76a80eb685bc4fffe467120ef961ed48',1,'sqlpp::Database::RowStream::Iterator::operator++(int)']]],
-  ['operator_3c_3c_3',['operator&lt;&lt;',['../namespacesqlpp.html#a5d4563437e04b4169a7338a2fa2ddf48',1,'sqlpp']]],
-  ['operator_3d_4',['operator=',['../classsqlpp_1_1Statement.html#a61ebc52357dc37d33f8e278b35efbb8c',1,'sqlpp::Statement::operator=(const Statement &amp;)=delete'],['../classsqlpp_1_1Statement.html#aa8d9df10aaa33d5a55605ffd34ab832b',1,'sqlpp::Statement::operator=(Statement &amp;&amp;other) noexcept=default'],['../classsqlpp_1_1Query.html#ab62c58161188939e7aad27f56fb9424d',1,'sqlpp::Query::operator=(const Query &amp;)=delete'],['../classsqlpp_1_1Query.html#abbc50a882517ce188e27f8f2cfd9627e',1,'sqlpp::Query::operator=(Query &amp;&amp;other) noexcept=default'],['../classsqlpp_1_1Database.html#a5767a43ff70c542727a1695d80ba5a51',1,'sqlpp::Database::operator=(const Database &amp;)=delete'],['../classsqlpp_1_1Database.html#ab65b5ab392032455daed2b46832b4fd6',1,'sqlpp::Database::operator=(Database &amp;&amp;other) noexcept=default']]],
-  ['operator_3d_3d_5',['operator==',['../classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html#a4ccdea3030c1c891d7f39f9076f72cb6',1,'sqlpp::Database::RowStream::Iterator']]]
+  ['message_0',['message',['../classsqlpp_1_1Error.html#a18a9b6360b47ff0e7d90d9b61c168c9c',1,'sqlpp::Error::message() const noexcept'],['../classsqlpp_1_1Error.html#a9d2b57668e23e16e20fa3fd5e6a8f735',1,'sqlpp::Error::message()']]]
 ];
