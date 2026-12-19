@@ -4,7 +4,8 @@ Standard: Latest
 IndentWidth: 4
 ContinuationIndentWidth: 4
 AccessModifierOffset: -4
-UseTab: Never
+TabWidth: 4
+UseTab: ForContinuationAndIndentation
 ColumnLimit: 100
 BreakBeforeBraces: Allman
 NamespaceIndentation: None
