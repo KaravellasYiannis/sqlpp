@@ -17,8 +17,10 @@ var namespacesqlpp =
     [ "sqlite_adapter&lt; std::nullopt_t &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullopt__t_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullopt__t_01_4" ],
     [ "RowView", "classsqlpp_1_1RowView.html", "classsqlpp_1_1RowView" ],
     [ "NamedArg", "structsqlpp_1_1NamedArg.html", "structsqlpp_1_1NamedArg" ],
+    [ "Query", "classsqlpp_1_1Query.html", "classsqlpp_1_1Query" ],
     [ "Statement", "classsqlpp_1_1Statement.html", "classsqlpp_1_1Statement" ],
     [ "Sql", "structsqlpp_1_1Sql.html", "structsqlpp_1_1Sql" ],
+    [ "OpenOptions", "structsqlpp_1_1OpenOptions.html", "structsqlpp_1_1OpenOptions" ],
     [ "Database", "classsqlpp_1_1Database.html", "classsqlpp_1_1Database" ],
     [ "text_bindable", "conceptsqlpp_1_1text__bindable.html", null ],
     [ "bindable", "conceptsqlpp_1_1bindable.html", null ],
@@ -48,7 +50,8 @@ var namespacesqlpp =
       [ "resultRowsNotAllowed", "namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a8b2a1a3fa36ee5833bff0dd012c7d865", null ],
       [ "resultRowsRequired", "namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc", null ],
       [ "missingColumn", "namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a68361971886a7c8159671fc35d1e310a", null ],
-      [ "duplicateColumn", "namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a310c8c95e56b654f6736d28cf5185be5", null ]
+      [ "duplicateColumn", "namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a310c8c95e56b654f6736d28cf5185be5", null ],
+      [ "multipleRows", "namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a71a72fd07a607f9d9b7e73bf6ce5a471", null ]
     ] ],
     [ "Operation", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8a", [
       [ "unknown", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaad921d60486366258809553a3db49a4a", null ],
@@ -62,6 +65,7 @@ var namespacesqlpp =
       [ "read", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaecae13117d6f0584c25a9da6c8f8415e", null ],
       [ "query", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1b1cc7f086b3f074da452bc3129981eb", null ],
       [ "fetch", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0", null ],
+      [ "fetchOne", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aae222908562db228c11ff9c4d857ead49", null ],
       [ "map", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae", null ],
       [ "stream", "namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b", null ]
     ] ],

@@ -133,14 +133,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5767a43ff70c542727a1695d80ba5a51" id="r_a5767a43ff70c542727a1695d80ba5a51"><td class="memItemLeft"><a id="a5767a43ff70c542727a1695d80ba5a51" name="a5767a43ff70c542727a1695d80ba5a51"></a>
 <a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &amp;)=delete</td></tr>
 <tr class="memdesc:a5767a43ff70c542727a1695d80ba5a51"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classsqlpp_1_1Database.html" title="Unique owner of an SQLite database connection.">Database</a> connections cannot be copy-assigned. <br /></td></tr>
-<tr class="memitem:ad4862e7158ecc13b606146e90ffd52fc" id="r_ad4862e7158ecc13b606146e90ffd52fc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad4862e7158ecc13b606146e90ffd52fc">Database</a> (Database &amp;&amp;other) noexcept</td></tr>
-<tr class="memdesc:ad4862e7158ecc13b606146e90ffd52fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transfers ownership of an open SQLite connection.  <br /></td></tr>
-<tr class="memitem:af09186dc7b7b291e8e93af1c5cc5c1c9" id="r_af09186dc7b7b291e8e93af1c5cc5c1c9"><td class="memItemLeft"><a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af09186dc7b7b291e8e93af1c5cc5c1c9">operator=</a> (<a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &amp;&amp;other) noexcept</td></tr>
-<tr class="memdesc:af09186dc7b7b291e8e93af1c5cc5c1c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this connection with one owned by another object.  <br /></td></tr>
-<tr class="memitem:a243743b0c3a889387a3a3275e0cbe903" id="r_a243743b0c3a889387a3a3275e0cbe903"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a243743b0c3a889387a3a3275e0cbe903">~Database</a> ()</td></tr>
-<tr class="memdesc:a243743b0c3a889387a3a3275e0cbe903"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the owned SQLite connection.  <br /></td></tr>
-<tr class="memitem:aec6d1b32b513c9c2b92f42250b602807" id="r_aec6d1b32b513c9c2b92f42250b602807"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1Statement.html">Statement</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aec6d1b32b513c9c2b92f42250b602807">prepare</a> (std::string_view sql, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:aec6d1b32b513c9c2b92f42250b602807"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiles exactly one executable SQLite statement.  <br /></td></tr>
+<tr class="memitem:a64c23684031c669db17efbdaba5d8856" id="r_a64c23684031c669db17efbdaba5d8856"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a64c23684031c669db17efbdaba5d8856">Database</a> (Database &amp;&amp;other) noexcept=default</td></tr>
+<tr class="memdesc:a64c23684031c669db17efbdaba5d8856"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transfers ownership of an open SQLite connection.  <br /></td></tr>
+<tr class="memitem:ab65b5ab392032455daed2b46832b4fd6" id="r_ab65b5ab392032455daed2b46832b4fd6"><td class="memItemLeft"><a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab65b5ab392032455daed2b46832b4fd6">operator=</a> (<a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &amp;&amp;other) noexcept=default</td></tr>
+<tr class="memdesc:ab65b5ab392032455daed2b46832b4fd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this connection with one owned by another object.  <br /></td></tr>
+<tr class="memitem:aeb19ee86d5bce01b70e3bfa3a38e8d09" id="r_aeb19ee86d5bce01b70e3bfa3a38e8d09"><td class="memItemLeft"><a id="aeb19ee86d5bce01b70e3bfa3a38e8d09" name="aeb19ee86d5bce01b70e3bfa3a38e8d09"></a>
+&#160;</td><td class="memItemRight"><b>~Database</b> ()=default</td></tr>
+<tr class="memdesc:aeb19ee86d5bce01b70e3bfa3a38e8d09"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the owned SQLite connection. <br /></td></tr>
+<tr class="memitem:a6f9dd00255c6f9b689f614bb81a209b2" id="r_a6f9dd00255c6f9b689f614bb81a209b2"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1Statement.html">Statement</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6f9dd00255c6f9b689f614bb81a209b2">prepare</a> (std::string_view sql, std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:a6f9dd00255c6f9b689f614bb81a209b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiles one reusable SQLite statement (<span class="tt">SQLITE_PREPARE_PERSISTENT</span>).  <br /></td></tr>
+<tr class="memitem:a428913d50e9e413e1d349bac5463315d" id="r_a428913d50e9e413e1d349bac5463315d"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a428913d50e9e413e1d349bac5463315d template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1Query.html">Query</a>&lt; T &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a428913d50e9e413e1d349bac5463315d">prepare</a> (<a class="el" href="structsqlpp_1_1Sql.html">Sql</a> sql)</td></tr>
+<tr class="memdesc:a428913d50e9e413e1d349bac5463315d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiles one reusable typed query with upfront column mapping.  <br /></td></tr>
 <tr class="memitem:a026f04ea62dc1239559bea7b84a8272f" id="r_a026f04ea62dc1239559bea7b84a8272f"><td class="memTemplParams" colspan="2">template&lt;typename... Args&gt; </td></tr>
 <tr class="memitem:a026f04ea62dc1239559bea7b84a8272f template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a026f04ea62dc1239559bea7b84a8272f">execute</a> (<a class="el" href="structsqlpp_1_1Sql.html">Sql</a> sql, Args &amp;&amp;... args)</td></tr>
 <tr class="memdesc:a026f04ea62dc1239559bea7b84a8272f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes one statement with positional or named arguments.  <br /></td></tr>
@@ -150,24 +154,27 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1d798270c9f0da3d81835deb01b8e1cc" id="r_a1d798270c9f0da3d81835deb01b8e1cc"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Args&gt; </td></tr>
 <tr class="memitem:a1d798270c9f0da3d81835deb01b8e1cc template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::vector&lt; T &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc">fetch</a> (<a class="el" href="structsqlpp_1_1Sql.html">Sql</a> sql, Args &amp;&amp;... args)</td></tr>
 <tr class="memdesc:a1d798270c9f0da3d81835deb01b8e1cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads all rows into owning structs, matching column names to fields.  <br /></td></tr>
-<tr class="memitem:a659ece40e68ecd20d5de9db98a34d446" id="r_a659ece40e68ecd20d5de9db98a34d446"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Args&gt; </td></tr>
-<tr class="memitem:a659ece40e68ecd20d5de9db98a34d446 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a659ece40e68ecd20d5de9db98a34d446">stream</a> (<a class="el" href="structsqlpp_1_1Sql.html">Sql</a> sql, Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:a659ece40e68ecd20d5de9db98a34d446"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads matching rows one at a time, using the same mapping as <a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch()</a>.  <br /></td></tr>
+<tr class="memitem:a0ab5eebaf567c078658d5ae519315e04" id="r_a0ab5eebaf567c078658d5ae519315e04"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Args&gt; </td></tr>
+<tr class="memitem:a0ab5eebaf567c078658d5ae519315e04 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::optional&lt; T &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0ab5eebaf567c078658d5ae519315e04">fetchOne</a> (<a class="el" href="structsqlpp_1_1Sql.html">Sql</a> sql, Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:a0ab5eebaf567c078658d5ae519315e04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads at most one row into an owning struct, matching column names to fields.  <br /></td></tr>
+<tr class="memitem:a8e1a0df78d3b21b3fde4f9d2c300608c" id="r_a8e1a0df78d3b21b3fde4f9d2c300608c"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Args&gt; </td></tr>
+<tr class="memitem:a8e1a0df78d3b21b3fde4f9d2c300608c template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1Database_1_1RowStream.html">RowStream</a>&lt; T &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8e1a0df78d3b21b3fde4f9d2c300608c">stream</a> (<a class="el" href="structsqlpp_1_1Sql.html">Sql</a> sql, Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:a8e1a0df78d3b21b3fde4f9d2c300608c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads matching rows one at a time, using the same mapping as <a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch()</a>.  <br /></td></tr>
 <tr class="memitem:aebe3b1c5389ca04b64f234795cc6fbbf" id="r_aebe3b1c5389ca04b64f234795cc6fbbf"><td class="memItemLeft">sqlite3 *&#160;</td><td class="memItemRight"><a class="el" href="#aebe3b1c5389ca04b64f234795cc6fbbf">nativeHandle</a> () noexcept</td></tr>
 <tr class="memdesc:aebe3b1c5389ca04b64f234795cc6fbbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the underlying SQLite connection handle.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a90b0d7f1dce70091a277110a66e41246" id="r_a90b0d7f1dce70091a277110a66e41246"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a90b0d7f1dce70091a277110a66e41246">open</a> (std::string_view path, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a90b0d7f1dce70091a277110a66e41246"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens or creates a SQLite database.  <br /></td></tr>
+<tr class="memitem:a2a6ae4cbde11e4e42526ab8f29e5f1e5" id="r_a2a6ae4cbde11e4e42526ab8f29e5f1e5"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="#ac2eef738e4919b1bca8fe0150f5ba1fb">Database</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2a6ae4cbde11e4e42526ab8f29e5f1e5">open</a> (std::string_view path, <a class="el" href="structsqlpp_1_1OpenOptions.html">OpenOptions</a> options={}, std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:a2a6ae4cbde11e4e42526ab8f29e5f1e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens or creates a SQLite database.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Unique owner of an SQLite database connection. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01272">1272</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01627">1627</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ad4862e7158ecc13b606146e90ffd52fc" name="ad4862e7158ecc13b606146e90ffd52fc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad4862e7158ecc13b606146e90ffd52fc">&#9670;&#160;</a></span>Database()</h2>
+<a id="a64c23684031c669db17efbdaba5d8856" name="a64c23684031c669db17efbdaba5d8856"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64c23684031c669db17efbdaba5d8856">&#9670;&#160;</a></span>Database()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -184,7 +191,7 @@ Static Public Member Functions</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -196,37 +203,6 @@ Static Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02068">2068</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a243743b0c3a889387a3a3275e0cbe903" name="a243743b0c3a889387a3a3275e0cbe903"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a243743b0c3a889387a3a3275e0cbe903">&#9670;&#160;</a></span>~Database()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">sqlpp::Database::~Database </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Closes the owned SQLite connection. </p>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02085">2085</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -278,7 +254,7 @@ template&lt;typename... Args&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>SQLite's changes64 count, or a prepare, bind, or step error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01369">1369</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01738">1738</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -327,9 +303,61 @@ template&lt;typename T, typename... Args&gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>All decoded rows, or the first preparation, binding, mapping, execution, or decoding error. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a026f04ea62dc1239559bea7b84a8272f" title="Executes one statement with positional or named arguments.">execute</a>, <a class="el" href="#a95d8b414b1c04f15137ddaa27bcc026f" title="Prepares a query and binds positional or named arguments.">query</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a026f04ea62dc1239559bea7b84a8272f" title="Executes one statement with positional or named arguments.">execute</a>, <a class="el" href="#a0ab5eebaf567c078658d5ae519315e04" title="Reads at most one row into an owning struct, matching column names to fields.">fetchOne</a>, <a class="el" href="#a6f9dd00255c6f9b689f614bb81a209b2" title="Compiles one reusable SQLite statement (SQLITE_PREPARE_PERSISTENT).">prepare</a>, <a class="el" href="#a95d8b414b1c04f15137ddaa27bcc026f" title="Prepares a query and binds positional or named arguments.">query</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01514">1514</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01892">1892</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0ab5eebaf567c078658d5ae519315e04" name="a0ab5eebaf567c078658d5ae519315e04"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ab5eebaf567c078658d5ae519315e04">&#9670;&#160;</a></span>fetchOne()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename... Args&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::optional&lt; T &gt; &gt; sqlpp::Database::fetchOne </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsqlpp_1_1Sql.html">Sql</a></td>          <td class="paramname"><span class="paramname"><em>sql</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Args &amp;&amp;...</td>          <td class="paramname"><span class="paramname"><em>args</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reads at most one row into an owning struct, matching column names to fields. </p>
+<p>Returns <span class="tt">std::nullopt</span> when no rows match, the decoded row when one row matches, or <span class="tt"><a class="el" href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a71a72fd07a607f9d9b7e73bf6ce5a471" title="fetchOne() received more than one result row.">ErrorKind::multipleRows</a></span> if more than one row is produced. Uses the same compile-time checks and upfront column mapping as <span class="tt"><a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch</a>&lt;T&gt;()</span>.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>Public aggregate result type with readable, writable fields. </td></tr>
+    <tr><td class="paramname">Args</td><td>Bound argument types; positional and named values cannot mix. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sql</td><td>One SQL statement with result columns, including RETURNING. </td></tr>
+    <tr><td class="paramname">args</td><td>Values to bind through SQLite's binding API. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The single decoded row, <span class="tt">std::nullopt</span>, or an error. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch</a>, <a class="el" href="#a6f9dd00255c6f9b689f614bb81a209b2" title="Compiles one reusable SQLite statement (SQLITE_PREPARE_PERSISTENT).">prepare</a> </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01923">1923</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -359,12 +387,12 @@ template&lt;typename T, typename... Args&gt; </div>
 <p>Returns the underlying SQLite connection handle. </p>
 <dl class="section return"><dt>Returns</dt><dd>A borrowed handle valid until this object is destroyed, moved from, or move-assigned. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01568">1568</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01981">1981</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a90b0d7f1dce70091a277110a66e41246" name="a90b0d7f1dce70091a277110a66e41246"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90b0d7f1dce70091a277110a66e41246">&#9670;&#160;</a></span>open()</h2>
+<a id="a2a6ae4cbde11e4e42526ab8f29e5f1e5" name="a2a6ae4cbde11e4e42526ab8f29e5f1e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a6ae4cbde11e4e42526ab8f29e5f1e5">&#9670;&#160;</a></span>open()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -380,7 +408,12 @@ template&lt;typename T, typename... Args&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structsqlpp_1_1OpenOptions.html">OpenOptions</a></td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -391,22 +424,23 @@ template&lt;typename T, typename... Args&gt; </div>
 </div><div class="memdoc">
 
 <p>Opens or creates a SQLite database. </p>
-<p>The connection is opened for serialized, read-write access.</p>
+<p>By default opens read-write with <span class="tt">SQLITE_OPEN_NOMUTEX</span> (multi-thread mode): separate <span class="tt"><a class="el" href="classsqlpp_1_1Database.html" title="Unique owner of an SQLite database connection.">Database</a></span> connections may be used concurrently from different threads, while a single connection and its statements must not be shared concurrently without external synchronization. Set <span class="tt">options.serialized = true</span> to enable SQLite's connection-level mutex (<span class="tt">SQLITE_OPEN_FULLMUTEX</span>).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>Filesystem path accepted by SQLite. </td></tr>
-    <tr><td class="paramname">context</td><td>Diagnostic context; defaults to the calling location. </td></tr>
+    <tr><td class="paramname">options</td><td>Access and threading options. </td></tr>
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The owning database object, or details of the SQLite open error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02094">2094</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02314">2314</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="af09186dc7b7b291e8e93af1c5cc5c1c9" name="af09186dc7b7b291e8e93af1c5cc5c1c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af09186dc7b7b291e8e93af1c5cc5c1c9">&#9670;&#160;</a></span>operator=()</h2>
+<a id="ab65b5ab392032455daed2b46832b4fd6" name="ab65b5ab392032455daed2b46832b4fd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab65b5ab392032455daed2b46832b4fd6">&#9670;&#160;</a></span>operator=()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -423,7 +457,7 @@ template&lt;typename T, typename... Args&gt; </div>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -437,12 +471,55 @@ template&lt;typename T, typename... Args&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>This object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02072">2072</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+</div>
+</div>
+<a id="a428913d50e9e413e1d349bac5463315d" name="a428913d50e9e413e1d349bac5463315d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a428913d50e9e413e1d349bac5463315d">&#9670;&#160;</a></span>prepare() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1Query.html">Query</a>&lt; T &gt; &gt; sqlpp::Database::prepare </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsqlpp_1_1Sql.html">Sql</a></td>          <td class="paramname"><span class="paramname"><em>sql</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compiles one reusable typed query with upfront column mapping. </p>
+<p>Prepares with <span class="tt">SQLITE_PREPARE_PERSISTENT</span> and validates the reflected field mapping once before returning. Call <span class="tt"><a class="el" href="classsqlpp_1_1Query.html#afed5f9fa66901956f6e1561c76053f6a" title="Executes the prepared query and decodes all matching rows.">Query::fetch()</a></span> or <span class="tt"><a class="el" href="classsqlpp_1_1Query.html#a1438133f0780185533b7cb1cc5e891e9" title="Executes the prepared query and decodes at most one row.">Query::fetchOne()</a></span> to execute repeatedly without re-preparing or re-mapping.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>Public aggregate result type with readable, writable fields. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sql</td><td>One SQL statement with result columns, including RETURNING. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An owning reusable <a class="el" href="classsqlpp_1_1Query.html" title="Reusable prepared query with pre-validated reflected column mapping.">Query&lt;T&gt;</a>, or a prepare or column-mapping error. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01698">1698</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="aec6d1b32b513c9c2b92f42250b602807" name="aec6d1b32b513c9c2b92f42250b602807"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec6d1b32b513c9c2b92f42250b602807">&#9670;&#160;</a></span>prepare()</h2>
+<a id="a6f9dd00255c6f9b689f614bb81a209b2" name="a6f9dd00255c6f9b689f614bb81a209b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f9dd00255c6f9b689f614bb81a209b2">&#9670;&#160;</a></span>prepare() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -458,7 +535,7 @@ template&lt;typename T, typename... Args&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -468,18 +545,18 @@ template&lt;typename T, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Compiles exactly one executable SQLite statement. </p>
+<p>Compiles one reusable SQLite statement (<span class="tt">SQLITE_PREPARE_PERSISTENT</span>). </p>
 <p>Empty SQL and additional executable statements are rejected. Trailing whitespace and comments are allowed.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">sql</td><td>SQL text to prepare. </td></tr>
-    <tr><td class="paramname">context</td><td>Diagnostic context; defaults to the calling location. </td></tr>
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An owning prepared statement, or details of the SQLite prepare error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02158">2158</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02334">2334</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -513,7 +590,7 @@ template&lt;typename... Args&gt; </div>
 </div><div class="memdoc">
 
 <p>Prepares a query and binds positional or named arguments. </p>
-<p>The returned statement has not been stepped. Call <a class="el" href="classsqlpp_1_1Statement.html#a27b16cab584e411f2628305044dcf174" title="Advances the statement to its next result.">Statement::step()</a> to iterate over its rows. All parameters must be covered. Prefer ordinary <span class="tt">?</span> placeholders for positional binding; sparse numbered placeholders use SQLite's index-based count. Named arguments may include <span class="tt">:</span>, <span class="tt">@</span>, or <span class="tt">$</span>; use the full prefix to disambiguate parameters with the same text and different prefixes.</p>
+<p>The returned statement has not been stepped. Call <a class="el" href="classsqlpp_1_1Statement.html#a3f14e48618e43ae653ca2e29bdd6a1b9" title="Advances the statement to its next result.">Statement::step()</a> to iterate over its rows. All parameters must be covered. Prefer ordinary <span class="tt">?</span> placeholders for positional binding; sparse numbered placeholders use SQLite's index-based count. Named arguments may include <span class="tt">:</span>, <span class="tt">@</span>, or <span class="tt">$</span>; use the full prefix to disambiguate parameters with the same text and different prefixes.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Args</td><td>Parameter value types. </td></tr>
@@ -529,12 +606,12 @@ template&lt;typename... Args&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The prepared statement, or details of a prepare or bind error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01476">1476</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01858">1858</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a659ece40e68ecd20d5de9db98a34d446" name="a659ece40e68ecd20d5de9db98a34d446"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a659ece40e68ecd20d5de9db98a34d446">&#9670;&#160;</a></span>stream()</h2>
+<a id="a8e1a0df78d3b21b3fde4f9d2c300608c" name="a8e1a0df78d3b21b3fde4f9d2c300608c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e1a0df78d3b21b3fde4f9d2c300608c">&#9670;&#160;</a></span>stream()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -545,7 +622,7 @@ template&lt;typename T, typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">auto sqlpp::Database::stream </td>
+          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1Database_1_1RowStream.html">RowStream</a>&lt; T &gt; &gt; sqlpp::Database::stream </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="structsqlpp_1_1Sql.html">Sql</a></td>          <td class="paramname"><span class="paramname"><em>sql</em></span>, </td>
         </tr>
@@ -566,7 +643,7 @@ template&lt;typename T, typename... Args&gt; </div>
 <p>Preparation, binding, and mapping happen before this call returns. The move-only range owns the statement and can be iterated only once. Keep the database open and the result schema stable while using the range. Advancing the iterator invalidates references to the current item; move the value out to retain it. Moving or destroying the range invalidates its iterators and references. The first step or decode error is yielded once and ends the range. Stopping early or encountering an error does not roll back writes. </p><dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4" title="An owning value or a structured Error; void represents success only.">Result&lt;RowStream&lt;T&gt;&gt;</a> with the range or a setup error. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1d798270c9f0da3d81835deb01b8e1cc" title="Reads all rows into owning structs, matching column names to fields.">fetch</a>, <a class="el" href="#a95d8b414b1c04f15137ddaa27bcc026f" title="Prepares a query and binds positional or named arguments.">query</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01548">1548</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01954">1954</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

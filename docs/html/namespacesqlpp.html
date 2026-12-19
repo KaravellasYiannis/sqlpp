@@ -153,10 +153,14 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Borrowed access to a prepared statement's current row.  <a href="classsqlpp_1_1RowView.html#details">More...</a><br /></td></tr>
 <tr class="memitem:NamedArg" id="r_NamedArg"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1NamedArg.html">NamedArg</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-owning association between a parameter name and bound value.  <a href="structsqlpp_1_1NamedArg.html#details">More...</a><br /></td></tr>
+<tr class="memitem:Query" id="r_Query"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Query.html">Query</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable prepared query with pre-validated reflected column mapping.  <a href="classsqlpp_1_1Query.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Statement" id="r_Statement"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Statement.html">Statement</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unique owner of a prepared SQLite statement.  <a href="classsqlpp_1_1Statement.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Sql" id="r_Sql"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1Sql.html">Sql</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">SQL text paired with the source location of the calling expression.  <a href="structsqlpp_1_1Sql.html#details">More...</a><br /></td></tr>
+<tr class="memitem:OpenOptions" id="r_OpenOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1OpenOptions.html">OpenOptions</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options controlling how a SQLite database connection is opened.  <a href="structsqlpp_1_1OpenOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Database" id="r_Database"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Database.html">Database</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unique owner of an SQLite database connection.  <a href="classsqlpp_1_1Database.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
@@ -204,9 +208,10 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aaecae13117d6f0584c25a9da6c8f8415e">read</a>
 , <a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aa1b1cc7f086b3f074da452bc3129981eb">query</a>
 , <a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0">fetch</a>
-, <a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae">map</a>
+, <a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aae222908562db228c11ff9c4d857ead49">fetchOne</a>
 , <br />
-&#160;&#160;<a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b">stream</a>
+&#160;&#160;<a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae">map</a>
+, <a class="el" href="#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b">stream</a>
 <br />
  }</td></tr>
 <tr class="memdesc:ad12de13880b70c73eb512c1183e7ca8a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#ad12de13880b70c73eb512c1183e7ca8a" title="Operation being performed at the current context.">Operation</a> being performed at the current context.  <a href="#ad12de13880b70c73eb512c1183e7ca8a">More...</a><br /></td></tr>
@@ -229,6 +234,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc">resultRowsRequired</a>
 , <a class="el" href="#a8186c2782b5961eeb9baaed5cafca789a68361971886a7c8159671fc35d1e310a">missingColumn</a>
 , <a class="el" href="#a8186c2782b5961eeb9baaed5cafca789a310c8c95e56b654f6736d28cf5185be5">duplicateColumn</a>
+, <a class="el" href="#a8186c2782b5961eeb9baaed5cafca789a71a72fd07a607f9d9b7e73bf6ce5a471">multipleRows</a>
 <br />
  }</td></tr>
 <tr class="memdesc:a8186c2782b5961eeb9baaed5cafca789"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classifies native SQLite and library validation failures.  <a href="#a8186c2782b5961eeb9baaed5cafca789">More...</a><br /></td></tr>
@@ -290,7 +296,7 @@ template&lt;typename T&gt; </div>
 
 <p>Adapter lookup type; normalizes text inputs to std::string_view. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00490">490</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00581">581</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -310,7 +316,7 @@ template&lt;typename T&gt; </div>
 
 <p>Adapter value or conversion/native failure, before public context is added. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00196">196</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00201">201</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -328,7 +334,7 @@ template&lt;typename T&gt; </div>
 
 <p>Owned sequence of bytes used for SQLite BLOB values. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00423">423</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00514">514</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -348,7 +354,7 @@ template&lt;typename T&gt; </div>
 
 <p>Removes reference and cv qualifiers from an argument type. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00470">470</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00561">561</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -368,7 +374,7 @@ template&lt;typename T&gt; </div>
 
 <p>An owning value or a structured <a class="el" href="structsqlpp_1_1Error.html" title="Diagnostic information for a failed SQLite or sqlpp operation.">Error</a>; void represents success only. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00126">126</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00131">131</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -401,7 +407,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00161">161</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00166">166</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -451,15 +457,17 @@ template&lt;typename T&gt; </div>
 </td></tr>
 <tr><td class="fieldname"><a id="a8186c2782b5961eeb9baaed5cafca789a8b2a1a3fa36ee5833bff0dd012c7d865" name="a8186c2782b5961eeb9baaed5cafca789a8b2a1a3fa36ee5833bff0dd012c7d865"></a>resultRowsNotAllowed&#160;</td><td class="fielddoc"><p>execute() received a statement with result columns. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc" name="a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc"></a>resultRowsRequired&#160;</td><td class="fielddoc"><p>fetch() or stream() received a statement without result columns. </p>
+<tr><td class="fieldname"><a id="a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc" name="a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc"></a>resultRowsRequired&#160;</td><td class="fielddoc"><p>fetch(), fetchOne(), prepare&lt;T&gt;(), or stream() received no result columns. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a8186c2782b5961eeb9baaed5cafca789a68361971886a7c8159671fc35d1e310a" name="a8186c2782b5961eeb9baaed5cafca789a68361971886a7c8159671fc35d1e310a"></a>missingColumn&#160;</td><td class="fielddoc"><p>A reflected field has no matching result column. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a8186c2782b5961eeb9baaed5cafca789a310c8c95e56b654f6736d28cf5185be5" name="a8186c2782b5961eeb9baaed5cafca789a310c8c95e56b654f6736d28cf5185be5"></a>duplicateColumn&#160;</td><td class="fielddoc"><p>A reflected field matches more than one result column. </p>
 </td></tr>
+<tr><td class="fieldname"><a id="a8186c2782b5961eeb9baaed5cafca789a71a72fd07a607f9d9b7e73bf6ce5a471" name="a8186c2782b5961eeb9baaed5cafca789a71a72fd07a607f9d9b7e73bf6ce5a471"></a>multipleRows&#160;</td><td class="fielddoc"><p>fetchOne() received more than one result row. </p>
+</td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00062">62</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00066">66</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -507,13 +515,15 @@ template&lt;typename T&gt; </div>
 </td></tr>
 <tr><td class="fieldname"><a id="ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0" name="ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0"></a>fetch&#160;</td><td class="fielddoc"><p>Fetch an owning collection of decoded rows. </p>
 </td></tr>
+<tr><td class="fieldname"><a id="ad12de13880b70c73eb512c1183e7ca8aae222908562db228c11ff9c4d857ead49" name="ad12de13880b70c73eb512c1183e7ca8aae222908562db228c11ff9c4d857ead49"></a>fetchOne&#160;</td><td class="fielddoc"><p>Fetch at most one decoded row. </p>
+</td></tr>
 <tr><td class="fieldname"><a id="ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae" name="ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae"></a>map&#160;</td><td class="fielddoc"><p>Match result columns to reflected fields. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b" name="ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b"></a>stream&#160;</td><td class="fielddoc"><p>Read decoded rows incrementally. </p>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00044">44</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00047">47</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -555,7 +565,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A non-owning named argument. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00910">910</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01121">1121</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -584,7 +594,7 @@ template&lt;typename T&gt; </div>
 
 <p>Free-function form of <a class="el" href="structsqlpp_1_1Error.html#ab41658df92f25f4abb4345d520c50a01" title="Formats all available diagnostic fields for display.">Error::toString()</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00116">116</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00121">121</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -617,7 +627,7 @@ template&lt;typename T&gt; </div>
 
 <p>Writes all available diagnostic fields to a stream. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01810">1810</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02133">2133</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -646,7 +656,7 @@ template&lt;typename T&gt; </div>
 
 <p>Converts SQLITE_OK to success and any other code to an adapter error. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00199">199</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00204">204</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -675,7 +685,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns a display name for an error classification. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01723">1723</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02057">2057</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -704,7 +714,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns a display name for an operation. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01696">1696</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02032">2032</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -739,7 +749,7 @@ template&lt;typename T&gt; </div>
 </div><!-- fragment -->
 <p>Whether T is a character array accepted as text input. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00474">474</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00565">565</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -767,7 +777,7 @@ template&lt;typename T&gt; </div>
 
 <p>Whether a type is a <a class="el" href="structsqlpp_1_1NamedArg.html" title="Non-owning association between a parameter name and bound value.">NamedArg</a> specialization. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00920">920</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01131">1131</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -795,7 +805,7 @@ template&lt;typename T&gt; </div>
 
 <p>Recognizes a named argument wrapper. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00924">924</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01135">1135</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -823,7 +833,7 @@ template&lt;typename T&gt; </div>
 
 <p>Whether a type is a std::optional specialization. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00589">589</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00678">678</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -851,7 +861,7 @@ template&lt;typename T&gt; </div>
 
 <p>Recognizes nullable std::optional values. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00593">593</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00682">682</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

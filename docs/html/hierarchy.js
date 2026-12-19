@@ -9,6 +9,8 @@ var hierarchy =
     ] ],
     [ "sqlpp::Database::RowStream&lt; T &gt;::Iterator", "classsqlpp_1_1Database_1_1RowStream_1_1Iterator.html", null ],
     [ "sqlpp::NamedArg&lt; T &gt;", "structsqlpp_1_1NamedArg.html", null ],
+    [ "sqlpp::OpenOptions", "structsqlpp_1_1OpenOptions.html", null ],
+    [ "sqlpp::Query&lt; T &gt;", "classsqlpp_1_1Query.html", null ],
     [ "sqlpp::Database::RowStream&lt; T &gt;", "classsqlpp_1_1Database_1_1RowStream.html", null ],
     [ "sqlpp::RowView", "classsqlpp_1_1RowView.html", null ],
     [ "sqlpp::Sql", "structsqlpp_1_1Sql.html", null ],

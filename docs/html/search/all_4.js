@@ -7,6 +7,6 @@ var searchData=
   ['errorkind_4',['ErrorKind',['../namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789',1,'sqlpp']]],
   ['errors_20and_20transactions_5',['Errors and transactions',['../md_docs_2guide.html#autotoc_md10',1,'']]],
   ['example_3a_20an_20enum_6',['Example: an enum',['../md_docs_2adapters.html#autotoc_md13',1,'']]],
-  ['execute_7',['execute',['../classsqlpp_1_1Database.html#a026f04ea62dc1239559bea7b84a8272f',1,'sqlpp::Database::execute()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaec0cd3cb91fe82b9501f62a528eb07a9',1,'sqlpp::execute']]],
+  ['execute_7',['execute',['../classsqlpp_1_1Statement.html#a7db683fa1d1c5e55b45d9ac6130424ff',1,'sqlpp::Statement::execute()'],['../classsqlpp_1_1Database.html#a026f04ea62dc1239559bea7b84a8272f',1,'sqlpp::Database::execute()'],['../namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaec0cd3cb91fe82b9501f62a528eb07a9',1,'sqlpp::execute']]],
   ['execute_20and_20fetch_8',['Execute and fetch',['../md_docs_2guide.html#autotoc_md6',1,'']]]
 ];

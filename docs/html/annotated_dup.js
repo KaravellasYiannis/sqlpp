@@ -15,8 +15,10 @@ var annotated_dup =
       [ "sqlite_adapter&lt; std::nullopt_t &gt;", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullopt__t_01_4.html", "structsqlpp_1_1sqlite__adapter_3_01std_1_1nullopt__t_01_4" ],
       [ "RowView", "classsqlpp_1_1RowView.html", "classsqlpp_1_1RowView" ],
       [ "NamedArg", "structsqlpp_1_1NamedArg.html", "structsqlpp_1_1NamedArg" ],
+      [ "Query", "classsqlpp_1_1Query.html", "classsqlpp_1_1Query" ],
       [ "Statement", "classsqlpp_1_1Statement.html", "classsqlpp_1_1Statement" ],
       [ "Sql", "structsqlpp_1_1Sql.html", "structsqlpp_1_1Sql" ],
+      [ "OpenOptions", "structsqlpp_1_1OpenOptions.html", "structsqlpp_1_1OpenOptions" ],
       [ "Database", "classsqlpp_1_1Database.html", "classsqlpp_1_1Database" ]
     ] ],
     [ "std", null, [

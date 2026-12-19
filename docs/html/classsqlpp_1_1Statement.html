@@ -128,54 +128,52 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a61ebc52357dc37d33f8e278b35efbb8c" id="r_a61ebc52357dc37d33f8e278b35efbb8c"><td class="memItemLeft"><a id="a61ebc52357dc37d33f8e278b35efbb8c" name="a61ebc52357dc37d33f8e278b35efbb8c"></a>
 <a class="el" href="#a29e8ff2939912d20c384798491b60677">Statement</a> &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (const <a class="el" href="#a29e8ff2939912d20c384798491b60677">Statement</a> &amp;)=delete</td></tr>
 <tr class="memdesc:a61ebc52357dc37d33f8e278b35efbb8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepared statements cannot be copy-assigned. <br /></td></tr>
-<tr class="memitem:aaf6ea8ac57ea68b5bbe5dfc0e5c074fe" id="r_aaf6ea8ac57ea68b5bbe5dfc0e5c074fe"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aaf6ea8ac57ea68b5bbe5dfc0e5c074fe">Statement</a> (Statement &amp;&amp;other) noexcept</td></tr>
-<tr class="memdesc:aaf6ea8ac57ea68b5bbe5dfc0e5c074fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transfers ownership of a prepared SQLite statement.  <br /></td></tr>
-<tr class="memitem:a52b3a7daec586851c18d7c2cdacc5d8f" id="r_a52b3a7daec586851c18d7c2cdacc5d8f"><td class="memItemLeft"><a class="el" href="#a29e8ff2939912d20c384798491b60677">Statement</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a52b3a7daec586851c18d7c2cdacc5d8f">operator=</a> (<a class="el" href="#a29e8ff2939912d20c384798491b60677">Statement</a> &amp;&amp;other) noexcept</td></tr>
-<tr class="memdesc:a52b3a7daec586851c18d7c2cdacc5d8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this statement with one owned by another object.  <br /></td></tr>
-<tr class="memitem:a1f96defcab25f72fdb29a720d5b78264" id="r_a1f96defcab25f72fdb29a720d5b78264"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1f96defcab25f72fdb29a720d5b78264">~Statement</a> ()</td></tr>
-<tr class="memdesc:a1f96defcab25f72fdb29a720d5b78264"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finalizes the owned SQLite statement.  <br /></td></tr>
-<tr class="memitem:adb0c4e993a32e82c5d371aa45e40199c" id="r_adb0c4e993a32e82c5d371aa45e40199c"><td class="memTemplParams" colspan="2">template&lt;bindable T&gt; </td></tr>
-<tr class="memitem:adb0c4e993a32e82c5d371aa45e40199c template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#adb0c4e993a32e82c5d371aa45e40199c">bind</a> (int index, T &amp;&amp;value, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:adb0c4e993a32e82c5d371aa45e40199c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a supported C++ value to a one-based parameter index.  <br /></td></tr>
-<tr class="memitem:a51e30e54d231be5ba03f10e28d03a90b" id="r_a51e30e54d231be5ba03f10e28d03a90b"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; <br />
-requires (!bindable&lt;T&gt;)</td></tr>
-<tr class="memitem:a51e30e54d231be5ba03f10e28d03a90b template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a51e30e54d231be5ba03f10e28d03a90b">bind</a> (int, T &amp;&amp;, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a>={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a51e30e54d231be5ba03f10e28d03a90b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Produces a focused diagnostic for unsupported indexed values.  <br /></td></tr>
-<tr class="memitem:a0d73499e05b2877dd6ad0075636bb404" id="r_a0d73499e05b2877dd6ad0075636bb404"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; <br />
-requires (!bindable&lt;T&gt;)</td></tr>
-<tr class="memitem:a0d73499e05b2877dd6ad0075636bb404 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0d73499e05b2877dd6ad0075636bb404">bind</a> (std::string_view, T &amp;&amp;, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a>={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a0d73499e05b2877dd6ad0075636bb404"><td class="mdescLeft">&#160;</td><td class="mdescRight">Produces a focused diagnostic for unsupported named values.  <br /></td></tr>
-<tr class="memitem:a1d0d654d48594259955969c276161f83" id="r_a1d0d654d48594259955969c276161f83"><td class="memTemplParams" colspan="2">template&lt;bindable T&gt; </td></tr>
-<tr class="memitem:a1d0d654d48594259955969c276161f83 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1d0d654d48594259955969c276161f83">bind</a> (std::string_view name, T &amp;&amp;value, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a1d0d654d48594259955969c276161f83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a value by SQL parameter name.  <br /></td></tr>
+<tr class="memitem:abc2ea963f281e6e98f28f7ead2adfaf7" id="r_abc2ea963f281e6e98f28f7ead2adfaf7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abc2ea963f281e6e98f28f7ead2adfaf7">Statement</a> (Statement &amp;&amp;other) noexcept=default</td></tr>
+<tr class="memdesc:abc2ea963f281e6e98f28f7ead2adfaf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transfers ownership of a prepared SQLite statement.  <br /></td></tr>
+<tr class="memitem:aa8d9df10aaa33d5a55605ffd34ab832b" id="r_aa8d9df10aaa33d5a55605ffd34ab832b"><td class="memItemLeft"><a class="el" href="#a29e8ff2939912d20c384798491b60677">Statement</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aa8d9df10aaa33d5a55605ffd34ab832b">operator=</a> (<a class="el" href="#a29e8ff2939912d20c384798491b60677">Statement</a> &amp;&amp;other) noexcept=default</td></tr>
+<tr class="memdesc:aa8d9df10aaa33d5a55605ffd34ab832b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces this statement with one owned by another object.  <br /></td></tr>
+<tr class="memitem:a53fe364de609099cb086354bec28a5f5" id="r_a53fe364de609099cb086354bec28a5f5"><td class="memItemLeft"><a id="a53fe364de609099cb086354bec28a5f5" name="a53fe364de609099cb086354bec28a5f5"></a>
+&#160;</td><td class="memItemRight"><b>~Statement</b> ()=default</td></tr>
+<tr class="memdesc:a53fe364de609099cb086354bec28a5f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finalizes the owned SQLite statement. <br /></td></tr>
+<tr class="memitem:a7e3e4b08d57eb36108eeb538932baee1" id="r_a7e3e4b08d57eb36108eeb538932baee1"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a7e3e4b08d57eb36108eeb538932baee1 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7e3e4b08d57eb36108eeb538932baee1">bind</a> (int index, T &amp;&amp;value, std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:a7e3e4b08d57eb36108eeb538932baee1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a supported C++ value to a one-based parameter index.  <br /></td></tr>
+<tr class="memitem:a2a65a8f7df14a7b27ba7307dde8ddf88" id="r_a2a65a8f7df14a7b27ba7307dde8ddf88"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a2a65a8f7df14a7b27ba7307dde8ddf88 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2a65a8f7df14a7b27ba7307dde8ddf88">bind</a> (std::string_view name, T &amp;&amp;value, std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:a2a65a8f7df14a7b27ba7307dde8ddf88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a value by SQL parameter name.  <br /></td></tr>
 <tr class="memitem:a17f6875a41f8872a398666be4acecb24" id="r_a17f6875a41f8872a398666be4acecb24"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a17f6875a41f8872a398666be4acecb24">parameterCount</a> () const noexcept</td></tr>
 <tr class="memdesc:a17f6875a41f8872a398666be4acecb24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of bind parameters in the statement. Sparse numbered placeholders such as <span class="tt">?5</span> use SQLite's highest-index count.  <br /></td></tr>
-<tr class="memitem:ab6fd93e95404739a6ea8220cb907dab4" id="r_ab6fd93e95404739a6ea8220cb907dab4"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
-<tr class="memitem:ab6fd93e95404739a6ea8220cb907dab4 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab6fd93e95404739a6ea8220cb907dab4">bind</a> (const <a class="el" href="structsqlpp_1_1NamedArg.html">NamedArg</a>&lt; T &gt; &amp;argument, <a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:ab6fd93e95404739a6ea8220cb907dab4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a <a class="el" href="structsqlpp_1_1NamedArg.html" title="Non-owning association between a parameter name and bound value.">NamedArg</a> using the matching typed bind overload.  <br /></td></tr>
-<tr class="memitem:a27b16cab584e411f2628305044dcf174" id="r_a27b16cab584e411f2628305044dcf174"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a27b16cab584e411f2628305044dcf174">step</a> (<a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a27b16cab584e411f2628305044dcf174"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the statement to its next result.  <br /></td></tr>
-<tr class="memitem:ae2a64230d1db683b8f26542634b44cca" id="r_ae2a64230d1db683b8f26542634b44cca"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1RowView.html">RowView</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae2a64230d1db683b8f26542634b44cca">currentRow</a> (<a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()}) const</td></tr>
-<tr class="memdesc:ae2a64230d1db683b8f26542634b44cca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a borrowed view of the current result row.  <br /></td></tr>
-<tr class="memitem:a671e9ba2cbf217af428649420fe4f487" id="r_a671e9ba2cbf217af428649420fe4f487"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a671e9ba2cbf217af428649420fe4f487">reset</a> (<a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a671e9ba2cbf217af428649420fe4f487"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rewinds the statement while preserving existing bindings.  <br /></td></tr>
-<tr class="memitem:a56f67cffa87b48a134655c3c12ad2aa6" id="r_a56f67cffa87b48a134655c3c12ad2aa6"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a56f67cffa87b48a134655c3c12ad2aa6">clearBindings</a> (<a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a> context={ .location=std::source_location::current()})</td></tr>
-<tr class="memdesc:a56f67cffa87b48a134655c3c12ad2aa6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces every bound parameter value with SQL NULL.  <br /></td></tr>
+<tr class="memitem:acdfee900a53701d25229466bf0828c34" id="r_acdfee900a53701d25229466bf0828c34"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:acdfee900a53701d25229466bf0828c34 template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acdfee900a53701d25229466bf0828c34">bind</a> (const <a class="el" href="structsqlpp_1_1NamedArg.html">NamedArg</a>&lt; T &gt; &amp;argument, std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:acdfee900a53701d25229466bf0828c34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a <a class="el" href="structsqlpp_1_1NamedArg.html" title="Non-owning association between a parameter name and bound value.">NamedArg</a> using the matching typed bind overload.  <br /></td></tr>
+<tr class="memitem:a7db683fa1d1c5e55b45d9ac6130424ff" id="r_a7db683fa1d1c5e55b45d9ac6130424ff"><td class="memTemplParams" colspan="2">template&lt;typename... Args&gt; </td></tr>
+<tr class="memitem:a7db683fa1d1c5e55b45d9ac6130424ff template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::int64_t &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7db683fa1d1c5e55b45d9ac6130424ff">execute</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:a7db683fa1d1c5e55b45d9ac6130424ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes this prepared statement with positional or named arguments.  <br /></td></tr>
+<tr class="memitem:a3f14e48618e43ae653ca2e29bdd6a1b9" id="r_a3f14e48618e43ae653ca2e29bdd6a1b9"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3f14e48618e43ae653ca2e29bdd6a1b9">step</a> (std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:a3f14e48618e43ae653ca2e29bdd6a1b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances the statement to its next result.  <br /></td></tr>
+<tr class="memitem:a83acae73817fa4518ac076342ddd430a" id="r_a83acae73817fa4518ac076342ddd430a"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1RowView.html">RowView</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a83acae73817fa4518ac076342ddd430a">currentRow</a> (std::source_location location=std::source_location::current()) const</td></tr>
+<tr class="memdesc:a83acae73817fa4518ac076342ddd430a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a borrowed view of the current result row.  <br /></td></tr>
+<tr class="memitem:ac7ce2457ca66875901f9880c9ab8ee0d" id="r_ac7ce2457ca66875901f9880c9ab8ee0d"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac7ce2457ca66875901f9880c9ab8ee0d">reset</a> (std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:ac7ce2457ca66875901f9880c9ab8ee0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rewinds the statement while preserving existing bindings.  <br /></td></tr>
+<tr class="memitem:af80ac5f198f8925fd1d0377ff9496e97" id="r_af80ac5f198f8925fd1d0377ff9496e97"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af80ac5f198f8925fd1d0377ff9496e97">clearBindings</a> (std::source_location location=std::source_location::current())</td></tr>
+<tr class="memdesc:af80ac5f198f8925fd1d0377ff9496e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces every bound parameter value with SQL NULL.  <br /></td></tr>
 <tr class="memitem:aa52652256f99ce4c4644abcb8bb32338" id="r_aa52652256f99ce4c4644abcb8bb32338"><td class="memItemLeft">sqlite3_stmt *&#160;</td><td class="memItemRight"><a class="el" href="#aa52652256f99ce4c4644abcb8bb32338">nativeHandle</a> () noexcept</td></tr>
 <tr class="memdesc:aa52652256f99ce4c4644abcb8bb32338"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the underlying prepared-statement handle.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
 <tr class="memitem:a6efef52d7a939622bbc934ff6b90ffe0" id="r_a6efef52d7a939622bbc934ff6b90ffe0"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a6efef52d7a939622bbc934ff6b90ffe0">Database</a></td></tr>
+<tr class="memitem:ac4631ae0173c324dc84781c944ebb28a" id="r_ac4631ae0173c324dc84781c944ebb28a"><td class="memTemplParams" colspan="2">template&lt;typename&gt; </td></tr>
+<tr class="memitem:ac4631ae0173c324dc84781c944ebb28a template"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#ac4631ae0173c324dc84781c944ebb28a">Query</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Unique owner of a prepared SQLite statement. </p>
 <p>May outlive its <a class="el" href="classsqlpp_1_1Database.html" title="Unique owner of an SQLite database connection.">Database</a> wrapper: SQLite defers closing the connection until outstanding statements are finalized. Obtain one via prepare() or query(). </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00972">972</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01178">1178</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="aaf6ea8ac57ea68b5bbe5dfc0e5c074fe" name="aaf6ea8ac57ea68b5bbe5dfc0e5c074fe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaf6ea8ac57ea68b5bbe5dfc0e5c074fe">&#9670;&#160;</a></span>Statement()</h2>
+<a id="abc2ea963f281e6e98f28f7ead2adfaf7" name="abc2ea963f281e6e98f28f7ead2adfaf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc2ea963f281e6e98f28f7ead2adfaf7">&#9670;&#160;</a></span>Statement()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -192,7 +190,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -205,42 +203,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01824">1824</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a1f96defcab25f72fdb29a720d5b78264" name="a1f96defcab25f72fdb29a720d5b78264"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1f96defcab25f72fdb29a720d5b78264">&#9670;&#160;</a></span>~Statement()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">sqlpp::Statement::~Statement </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Finalizes the owned SQLite statement. </p>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01841">1841</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
-
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ab6fd93e95404739a6ea8220cb907dab4" name="ab6fd93e95404739a6ea8220cb907dab4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab6fd93e95404739a6ea8220cb907dab4">&#9670;&#160;</a></span>bind() <span class="overload">[1/5]</span></h2>
+<a id="acdfee900a53701d25229466bf0828c34" name="acdfee900a53701d25229466bf0828c34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdfee900a53701d25229466bf0828c34">&#9670;&#160;</a></span>bind() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -258,7 +225,7 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -278,23 +245,23 @@ template&lt;typename T&gt; </div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">argument</td><td>Parameter name and value to bind. </td></tr>
-    <tr><td class="paramname">context</td><td>Diagnostic context; defaults to the calling location. </td></tr>
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of the bind error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01097">1097</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01257">1257</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="adb0c4e993a32e82c5d371aa45e40199c" name="adb0c4e993a32e82c5d371aa45e40199c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adb0c4e993a32e82c5d371aa45e40199c">&#9670;&#160;</a></span>bind() <span class="overload">[2/5]</span></h2>
+<a id="a7e3e4b08d57eb36108eeb538932baee1" name="a7e3e4b08d57eb36108eeb538932baee1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e3e4b08d57eb36108eeb538932baee1">&#9670;&#160;</a></span>bind() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;bindable T&gt; </div>
+template&lt;typename T&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -312,7 +279,7 @@ template&lt;bindable T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -327,64 +294,23 @@ template&lt;bindable T&gt; </div>
   <table class="params">
     <tr><td class="paramname">index</td><td>Parameter index. </td></tr>
     <tr><td class="paramname">value</td><td>Value to bind. </td></tr>
-    <tr><td class="paramname">context</td><td>Diagnostic context; defaults to the calling location. </td></tr>
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of an unknown parameter or SQLite bind error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01005">1005</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01212">1212</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a51e30e54d231be5ba03f10e28d03a90b" name="a51e30e54d231be5ba03f10e28d03a90b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a51e30e54d231be5ba03f10e28d03a90b">&#9670;&#160;</a></span>bind() <span class="overload">[3/5]</span></h2>
+<a id="a2a65a8f7df14a7b27ba7307dde8ddf88" name="a2a65a8f7df14a7b27ba7307dde8ddf88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a65a8f7df14a7b27ba7307dde8ddf88">&#9670;&#160;</a></span>bind() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename T&gt; <br />
-requires (!bindable&lt;T&gt;)</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt; sqlpp::Statement::bind </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">T &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Produces a focused diagnostic for unsupported indexed values. </p>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01031">1031</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a1d0d654d48594259955969c276161f83" name="a1d0d654d48594259955969c276161f83"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d0d654d48594259955969c276161f83">&#9670;&#160;</a></span>bind() <span class="overload">[4/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;bindable T&gt; </div>
+template&lt;typename T&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -402,7 +328,7 @@ template&lt;bindable T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -417,59 +343,18 @@ template&lt;bindable T&gt; </div>
   <table class="params">
     <tr><td class="paramname">name</td><td>Name with or without a colon, at-sign, or dollar prefix. </td></tr>
     <tr><td class="paramname">value</td><td>Value copied or converted by the selected adapter. </td></tr>
-    <tr><td class="paramname">context</td><td>Diagnostic context; defaults to the calling location. </td></tr>
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or an unknown-parameter, SQLite, or conversion error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01068">1068</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01228">1228</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a0d73499e05b2877dd6ad0075636bb404" name="a0d73499e05b2877dd6ad0075636bb404"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0d73499e05b2877dd6ad0075636bb404">&#9670;&#160;</a></span>bind() <span class="overload">[5/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; <br />
-requires (!bindable&lt;T&gt;)</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt; sqlpp::Statement::bind </td>
-          <td>(</td>
-          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">T &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Produces a focused diagnostic for unsupported named values. </p>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01048">1048</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a56f67cffa87b48a134655c3c12ad2aa6" name="a56f67cffa87b48a134655c3c12ad2aa6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a56f67cffa87b48a134655c3c12ad2aa6">&#9670;&#160;</a></span>clearBindings()</h2>
+<a id="af80ac5f198f8925fd1d0377ff9496e97" name="af80ac5f198f8925fd1d0377ff9496e97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af80ac5f198f8925fd1d0377ff9496e97">&#9670;&#160;</a></span>clearBindings()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -480,7 +365,7 @@ requires (!bindable&lt;T&gt;)</div>
         <tr>
           <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt; sqlpp::Statement::clearBindings </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span></td><td>)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -492,14 +377,20 @@ requires (!bindable&lt;T&gt;)</div>
 </div><div class="memdoc">
 
 <p>Replaces every bound parameter value with SQL NULL. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of the SQLite clear-bindings error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01905">1905</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02174">2174</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="ae2a64230d1db683b8f26542634b44cca" name="ae2a64230d1db683b8f26542634b44cca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae2a64230d1db683b8f26542634b44cca">&#9670;&#160;</a></span>currentRow()</h2>
+<a id="a83acae73817fa4518ac076342ddd430a" name="a83acae73817fa4518ac076342ddd430a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83acae73817fa4518ac076342ddd430a">&#9670;&#160;</a></span>currentRow()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -510,7 +401,7 @@ requires (!bindable&lt;T&gt;)</div>
         <tr>
           <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; <a class="el" href="classsqlpp_1_1RowView.html">RowView</a> &gt; sqlpp::Statement::currentRow </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span></td><td>)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -522,10 +413,61 @@ requires (!bindable&lt;T&gt;)</div>
 </div><div class="memdoc">
 
 <p>Returns a borrowed view of the current result row. </p>
-<p>A row is available only after <a class="el" href="#a27b16cab584e411f2628305044dcf174" title="Advances the statement to its next result.">step()</a> returns true. The view is invalidated by another <a class="el" href="#a27b16cab584e411f2628305044dcf174" title="Advances the statement to its next result.">step()</a>, <a class="el" href="#a671e9ba2cbf217af428649420fe4f487" title="Rewinds the statement while preserving existing bindings.">reset()</a>, move, assignment, or destruction. Invalidated views must not be used.</p>
+<p>A row is available only after <a class="el" href="#a3f14e48618e43ae653ca2e29bdd6a1b9" title="Advances the statement to its next result.">step()</a> returns true. The view is invalidated by another <a class="el" href="#a3f14e48618e43ae653ca2e29bdd6a1b9" title="Advances the statement to its next result.">step()</a>, <a class="el" href="#ac7ce2457ca66875901f9880c9ab8ee0d" title="Rewinds the statement while preserving existing bindings.">reset()</a>, move, assignment, or destruction. Invalidated views must not be used.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>A borrowed row view, or an error when no row is available. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01979">1979</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02284">2284</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7db683fa1d1c5e55b45d9ac6130424ff" name="a7db683fa1d1c5e55b45d9ac6130424ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7db683fa1d1c5e55b45d9ac6130424ff">&#9670;&#160;</a></span>execute()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename... Args&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::int64_t &gt; sqlpp::Statement::execute </td>
+          <td>(</td>
+          <td class="paramtype">Args &amp;&amp;...</td>          <td class="paramname"><span class="paramname"><em>args</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Executes this prepared statement with positional or named arguments. </p>
+<p>Rewinds the statement, binds all arguments, steps to completion, and resets the statement so it can be reused cleanly. Statements with result columns are rejected before stepping.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Args</td><td>Parameter value types. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">args</td><td>Values to bind to the statement parameters. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>SQLite's changes64 count, or a bind, row-check, or step error. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01274">1274</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -555,12 +497,12 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Returns the underlying prepared-statement handle. </p>
 <dl class="section return"><dt>Returns</dt><dd>A borrowed handle valid until this object is destroyed, moved from, or move-assigned. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01148">1148</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01327">1327</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a52b3a7daec586851c18d7c2cdacc5d8f" name="a52b3a7daec586851c18d7c2cdacc5d8f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a52b3a7daec586851c18d7c2cdacc5d8f">&#9670;&#160;</a></span>operator=()</h2>
+<a id="aa8d9df10aaa33d5a55605ffd34ab832b" name="aa8d9df10aaa33d5a55605ffd34ab832b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8d9df10aaa33d5a55605ffd34ab832b">&#9670;&#160;</a></span>operator=()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -577,7 +519,7 @@ requires (!bindable&lt;T&gt;)</div>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel default">default</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -590,8 +532,6 @@ requires (!bindable&lt;T&gt;)</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>This object. </dd></dl>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01828">1828</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -621,12 +561,12 @@ requires (!bindable&lt;T&gt;)</div>
 <p>Returns the number of bind parameters in the statement. Sparse numbered placeholders such as <span class="tt">?5</span> use SQLite's highest-index count. </p>
 <dl class="section return"><dt>Returns</dt><dd>SQLite bind parameter count. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01871">1871</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02148">2148</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a671e9ba2cbf217af428649420fe4f487" name="a671e9ba2cbf217af428649420fe4f487"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a671e9ba2cbf217af428649420fe4f487">&#9670;&#160;</a></span>reset()</h2>
+<a id="ac7ce2457ca66875901f9880c9ab8ee0d" name="ac7ce2457ca66875901f9880c9ab8ee0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7ce2457ca66875901f9880c9ab8ee0d">&#9670;&#160;</a></span>reset()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -637,7 +577,7 @@ requires (!bindable&lt;T&gt;)</div>
         <tr>
           <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; void &gt; sqlpp::Statement::reset </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span></td><td>)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -649,14 +589,20 @@ requires (!bindable&lt;T&gt;)</div>
 </div><div class="memdoc">
 
 <p>Rewinds the statement while preserving existing bindings. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>Success, or details of the SQLite reset error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01893">1893</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02164">2164</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a27b16cab584e411f2628305044dcf174" name="a27b16cab584e411f2628305044dcf174"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a27b16cab584e411f2628305044dcf174">&#9670;&#160;</a></span>step()</h2>
+<a id="a3f14e48618e43ae653ca2e29bdd6a1b9" name="a3f14e48618e43ae653ca2e29bdd6a1b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f14e48618e43ae653ca2e29bdd6a1b9">&#9670;&#160;</a></span>step()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -667,7 +613,7 @@ requires (!bindable&lt;T&gt;)</div>
         <tr>
           <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; bool &gt; sqlpp::Statement::step </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structsqlpp_1_1ErrorContext.html">ErrorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{&#160;.location&#160;=&#160;std::source_location::current()}</span></td><td>)</td>
+          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em>location</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -679,9 +625,15 @@ requires (!bindable&lt;T&gt;)</div>
 </div><div class="memdoc">
 
 <p>Advances the statement to its next result. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">location</td><td>Call site to attach to failures. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> when a row is available, <span class="tt">false</span> when execution has completed, or details of the SQLite step error. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01877">1877</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l02154">2154</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -706,7 +658,33 @@ requires (!bindable&lt;T&gt;)</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01154">1154</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01333">1333</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac4631ae0173c324dc84781c944ebb28a" name="ac4631ae0173c324dc84781c944ebb28a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4631ae0173c324dc84781c944ebb28a">&#9670;&#160;</a></span>Query</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class Query</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01335">1335</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

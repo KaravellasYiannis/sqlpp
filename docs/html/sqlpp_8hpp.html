@@ -119,6 +119,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sqlpp_8hpp.htm
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;charconv&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;concepts&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
@@ -127,10 +128,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('sqlpp_8hpp.htm
 <code>#include &lt;format&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;meta&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;ostream&gt;</code><br />
 <code>#include &lt;source_location&gt;</code><br />
+<code>#include &lt;span&gt;</code><br />
 <code>#include &lt;sqlite3.h&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
@@ -172,8 +175,12 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-owning association between a parameter name and bound value.  <a href="structsqlpp_1_1NamedArg.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlpp_3A_3AStatement" id="r_sqlpp_3A_3AStatement"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Statement.html">sqlpp::Statement</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unique owner of a prepared SQLite statement.  <a href="classsqlpp_1_1Statement.html#details">More...</a><br /></td></tr>
+<tr class="memitem:sqlpp_3A_3AQuery_3C_20T_20_3E" id="r_sqlpp_3A_3AQuery_3C_20T_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Query.html">sqlpp::Query&lt; T &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable prepared query with pre-validated reflected column mapping.  <a href="classsqlpp_1_1Query.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlpp_3A_3ASql" id="r_sqlpp_3A_3ASql"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1Sql.html">sqlpp::Sql</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">SQL text paired with the source location of the calling expression.  <a href="structsqlpp_1_1Sql.html#details">More...</a><br /></td></tr>
+<tr class="memitem:sqlpp_3A_3AOpenOptions" id="r_sqlpp_3A_3AOpenOptions"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structsqlpp_1_1OpenOptions.html">sqlpp::OpenOptions</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Options controlling how a SQLite database connection is opened.  <a href="structsqlpp_1_1OpenOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlpp_3A_3ADatabase" id="r_sqlpp_3A_3ADatabase"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Database.html">sqlpp::Database</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unique owner of an SQLite database connection.  <a href="classsqlpp_1_1Database.html#details">More...</a><br /></td></tr>
 <tr class="memitem:sqlpp_3A_3ADatabase_3A_3ARowStream_3C_20T_20_3E" id="r_sqlpp_3A_3ADatabase_3A_3ARowStream_3C_20T_20_3E"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classsqlpp_1_1Database_1_1RowStream.html">sqlpp::Database::RowStream&lt; T &gt;</a></td></tr>
@@ -237,9 +244,10 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaecae13117d6f0584c25a9da6c8f8415e">sqlpp::read</a>
 , <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1b1cc7f086b3f074da452bc3129981eb">sqlpp::query</a>
 , <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa5374034a40c8d6800cb4f449c2ea00a0">sqlpp::fetch</a>
-, <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae">sqlpp::map</a>
+, <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aae222908562db228c11ff9c4d857ead49">sqlpp::fetchOne</a>
 , <br />
-&#160;&#160;<a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b">sqlpp::stream</a>
+&#160;&#160;<a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aa1d78dc8ed51214e518b5114fe24490ae">sqlpp::map</a>
+, <a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8aaf7b44cfafd5c52223d5498196c8a2e7b">sqlpp::stream</a>
 <br />
  }</td></tr>
 <tr class="memdesc:ad12de13880b70c73eb512c1183e7ca8a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8a" title="Operation being performed at the current context.">Operation</a> being performed at the current context.  <a href="namespacesqlpp.html#ad12de13880b70c73eb512c1183e7ca8a">More...</a><br /></td></tr>
@@ -262,6 +270,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a701b0f895ba054d08ab612de0901cebc">sqlpp::resultRowsRequired</a>
 , <a class="el" href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a68361971886a7c8159671fc35d1e310a">sqlpp::missingColumn</a>
 , <a class="el" href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a310c8c95e56b654f6736d28cf5185be5">sqlpp::duplicateColumn</a>
+, <a class="el" href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789a71a72fd07a607f9d9b7e73bf6ce5a471">sqlpp::multipleRows</a>
 <br />
  }</td></tr>
 <tr class="memdesc:a8186c2782b5961eeb9baaed5cafca789"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classifies native SQLite and library validation failures.  <a href="namespacesqlpp.html#a8186c2782b5961eeb9baaed5cafca789">More...</a><br /></td></tr>
@@ -328,11 +337,11 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_function" href="namespacesqlpp.html#a69759a2743a44737d72722d964a0a581">::sqlpp::arg</a>(#x, x)</div>
-<div class="ttc" id="anamespacesqlpp_html_a69759a2743a44737d72722d964a0a581"><div class="ttname"><a href="namespacesqlpp.html#a69759a2743a44737d72722d964a0a581">sqlpp::arg</a></div><div class="ttdeci">NamedArg&lt; T &gt; arg(std::string_view name, const T &amp;value)</div><div class="ttdoc">Creates a named argument for binding to a prepared statement.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l00910">sqlpp.hpp:910</a></div></div>
+<div class="ttc" id="anamespacesqlpp_html_a69759a2743a44737d72722d964a0a581"><div class="ttname"><a href="namespacesqlpp.html#a69759a2743a44737d72722d964a0a581">sqlpp::arg</a></div><div class="ttdeci">NamedArg&lt; T &gt; arg(std::string_view name, const T &amp;value)</div><div class="ttdoc">Creates a named argument for binding to a prepared statement.</div><div class="ttdef"><b>Definition</b> <a href="sqlpp_8hpp_source.html#l01121">sqlpp.hpp:1121</a></div></div>
 </div><!-- fragment -->
 <p>Creates a borrowed named argument using the variable spelling as its name. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00916">916</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l01127">1127</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

@@ -122,13 +122,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classsqlpp_1_1
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:afa018c4ce081ca16473b34f2265d459b" id="r_afa018c4ce081ca16473b34f2265d459b"><td class="memTemplParams" colspan="2">template&lt;readable T&gt; </td></tr>
+<tr class="memitem:afa018c4ce081ca16473b34f2265d459b" id="r_afa018c4ce081ca16473b34f2265d459b"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:afa018c4ce081ca16473b34f2265d459b template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::remove_cvref_t&lt; T &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#afa018c4ce081ca16473b34f2265d459b">get</a> (int column, std::source_location location=std::source_location::current()) const</td></tr>
 <tr class="memdesc:afa018c4ce081ca16473b34f2265d459b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes one current-row column through its value adapter.  <br /></td></tr>
-<tr class="memitem:a1fd5217a6760ae31ad432650c69ad21a" id="r_a1fd5217a6760ae31ad432650c69ad21a"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; <br />
-requires (!readable&lt;T&gt;)</td></tr>
-<tr class="memitem:a1fd5217a6760ae31ad432650c69ad21a template"><td class="memItemLeft"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::remove_cvref_t&lt; T &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a1fd5217a6760ae31ad432650c69ad21a">get</a> (int, std::source_location=std::source_location::current()) const</td></tr>
-<tr class="memdesc:a1fd5217a6760ae31ad432650c69ad21a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Produces a focused diagnostic for unsupported result types.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
@@ -139,15 +135,15 @@ Friends</h2></td></tr>
 <div class="textblock"><p>Borrowed access to a prepared statement's current row. </p>
 <dl class="section warning"><dt>Warning</dt><dd>Do not use a view after its statement steps, resets, moves, is assigned, or is destroyed. A view does not extend the statement's lifetime. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00648">648</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00737">737</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="afa018c4ce081ca16473b34f2265d459b" name="afa018c4ce081ca16473b34f2265d459b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa018c4ce081ca16473b34f2265d459b">&#9670;&#160;</a></span>get() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afa018c4ce081ca16473b34f2265d459b">&#9670;&#160;</a></span>get()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;readable T&gt; </div>
+template&lt;typename T&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -186,43 +182,7 @@ template&lt;readable T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The decoded value, or a state, index, NULL, storage, or conversion error. Built-in strings and blobs own their data. Custom adapters control ownership. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00662">662</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
-
-</div>
-</div>
-<a id="a1fd5217a6760ae31ad432650c69ad21a" name="a1fd5217a6760ae31ad432650c69ad21a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1fd5217a6760ae31ad432650c69ad21a">&#9670;&#160;</a></span>get() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T&gt; <br />
-requires (!readable&lt;T&gt;)</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacesqlpp.html#a9cb9cfbffa33682c4e5a59878805bce4">Result</a>&lt; std::remove_cvref_t&lt; T &gt; &gt; sqlpp::RowView::get </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::source_location</td>          <td class="paramname"><span class="paramname"><em></em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::source_location::current()</span>&#160;) const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Produces a focused diagnostic for unsupported result types. </p>
-
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00721">721</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00751">751</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -247,7 +207,7 @@ requires (!readable&lt;T&gt;)</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00732">732</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00823">823</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -271,7 +231,7 @@ requires (!readable&lt;T&gt;)</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00731">731</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00822">822</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

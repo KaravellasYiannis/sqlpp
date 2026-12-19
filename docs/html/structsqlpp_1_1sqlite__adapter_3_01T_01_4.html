@@ -124,12 +124,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structsqlpp_1_
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a267ad676dc0b0a3a9b525350b57f6f7e" id="r_a267ad676dc0b0a3a9b525350b57f6f7e"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a267ad676dc0b0a3a9b525350b57f6f7e">bind</a> (sqlite3_stmt *statement, int index, T value)</td></tr>
 <tr class="memdesc:a267ad676dc0b0a3a9b525350b57f6f7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds this value at a one-based index; reports conversion or SQLite errors.  <br /></td></tr>
-<tr class="memitem:a3b40dbda544e7a449ab771972ba88f28" id="r_a3b40dbda544e7a449ab771972ba88f28"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3b40dbda544e7a449ab771972ba88f28">read</a> (sqlite3_stmt *statement, int column)</td></tr>
-<tr class="memdesc:a3b40dbda544e7a449ab771972ba88f28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a zero-based column, checking storage class and representable range.  <br /></td></tr>
+<tr class="memitem:ae3b3e7f12f158cc0ddb48a055f56e77b" id="r_ae3b3e7f12f158cc0ddb48a055f56e77b"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae3b3e7f12f158cc0ddb48a055f56e77b">read</a> (sqlite3_stmt *statement, int column, int storageType)</td></tr>
+<tr class="memdesc:ae3b3e7f12f158cc0ddb48a055f56e77b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a zero-based column, checking storage class and representable range.  <br /></td></tr>
 <tr class="memitem:a267ad676dc0b0a3a9b525350b57f6f7e" id="r_a267ad676dc0b0a3a9b525350b57f6f7e"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a267ad676dc0b0a3a9b525350b57f6f7e">bind</a> (sqlite3_stmt *statement, int index, T value)</td></tr>
 <tr class="memdesc:a267ad676dc0b0a3a9b525350b57f6f7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds this value at a one-based index; reports conversion or SQLite errors.  <br /></td></tr>
-<tr class="memitem:a3b40dbda544e7a449ab771972ba88f28" id="r_a3b40dbda544e7a449ab771972ba88f28"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3b40dbda544e7a449ab771972ba88f28">read</a> (sqlite3_stmt *statement, int column)</td></tr>
-<tr class="memdesc:a3b40dbda544e7a449ab771972ba88f28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a zero-based column, checking storage class and representable range.  <br /></td></tr>
+<tr class="memitem:ae3b3e7f12f158cc0ddb48a055f56e77b" id="r_ae3b3e7f12f158cc0ddb48a055f56e77b"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae3b3e7f12f158cc0ddb48a055f56e77b">read</a> (sqlite3_stmt *statement, int column, int storageType)</td></tr>
+<tr class="memdesc:ae3b3e7f12f158cc0ddb48a055f56e77b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a zero-based column, checking storage class and representable range.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;std::integral T&gt;<br />
@@ -137,7 +137,7 @@ requires (!std::same_as&lt;T, bool&gt; &amp;&amp; sizeof(T) &lt;= sizeof(std::in
 struct sqlpp::sqlite_adapter&lt; T &gt;</div><p>INTEGER adapter with signed SQLite binding and checked C++ decoding ranges. </p>
 <p>REAL adapter accepting INTEGER or REAL on read, with checked finite ranges. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00268">268</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00356">356</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a267ad676dc0b0a3a9b525350b57f6f7e" name="a267ad676dc0b0a3a9b525350b57f6f7e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a267ad676dc0b0a3a9b525350b57f6f7e">&#9670;&#160;</a></span>bind() <span class="overload">[1/2]</span></h2>
@@ -175,7 +175,7 @@ template&lt;std::integral T&gt; </div>
 
 <p>Binds this value at a one-based index; reports conversion or SQLite errors. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00321">321</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00407">407</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
@@ -215,12 +215,12 @@ template&lt;std::integral T&gt; </div>
 
 <p>Binds this value at a one-based index; reports conversion or SQLite errors. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00271">271</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00359">359</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a3b40dbda544e7a449ab771972ba88f28" name="a3b40dbda544e7a449ab771972ba88f28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b40dbda544e7a449ab771972ba88f28">&#9670;&#160;</a></span>read() <span class="overload">[1/2]</span></h2>
+<a id="ae3b3e7f12f158cc0ddb48a055f56e77b" name="ae3b3e7f12f158cc0ddb48a055f56e77b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3b3e7f12f158cc0ddb48a055f56e77b">&#9670;&#160;</a></span>read() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -238,7 +238,12 @@ template&lt;std::integral T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>column</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>column</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>storageType</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -250,12 +255,12 @@ template&lt;std::integral T&gt; </div>
 
 <p>Decodes a zero-based column, checking storage class and representable range. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00333">333</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00423">423</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a3b40dbda544e7a449ab771972ba88f28" name="a3b40dbda544e7a449ab771972ba88f28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b40dbda544e7a449ab771972ba88f28">&#9670;&#160;</a></span>read() <span class="overload">[2/2]</span></h2>
+<a id="ae3b3e7f12f158cc0ddb48a055f56e77b" name="ae3b3e7f12f158cc0ddb48a055f56e77b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3b3e7f12f158cc0ddb48a055f56e77b">&#9670;&#160;</a></span>read() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -273,7 +278,12 @@ template&lt;std::integral T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>column</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>column</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>storageType</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -285,7 +295,7 @@ template&lt;std::integral T&gt; </div>
 
 <p>Decodes a zero-based column, checking storage class and representable range. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00289">289</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00376">376</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>

@@ -124,13 +124,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('structsqlpp_1_
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ad33b5d74116782d5346e48e00e9eb4d4" id="r_ad33b5d74116782d5346e48e00e9eb4d4"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad33b5d74116782d5346e48e00e9eb4d4">bind</a> (sqlite3_stmt *statement, int index, bool value) noexcept</td></tr>
 <tr class="memdesc:ad33b5d74116782d5346e48e00e9eb4d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds this value at a one-based index; reports conversion or SQLite errors.  <br /></td></tr>
-<tr class="memitem:a18050045d2a680a9f8fe04a16783e7b7" id="r_a18050045d2a680a9f8fe04a16783e7b7"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a18050045d2a680a9f8fe04a16783e7b7">read</a> (sqlite3_stmt *statement, int column)</td></tr>
-<tr class="memdesc:a18050045d2a680a9f8fe04a16783e7b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a zero-based column, checking storage class and representable range.  <br /></td></tr>
+<tr class="memitem:ab2b580b79378eab8af6490cfabd86cda" id="r_ab2b580b79378eab8af6490cfabd86cda"><td class="memItemLeft">static <a class="el" href="namespacesqlpp.html#ad648664277bca4ab610644de526b0be3">AdapterResult</a>&lt; bool &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab2b580b79378eab8af6490cfabd86cda">read</a> (sqlite3_stmt *statement, int column, int storageType)</td></tr>
+<tr class="memdesc:ab2b580b79378eab8af6490cfabd86cda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a zero-based column, checking storage class and representable range.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Built-in value adapter for bool. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00375">375</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00466">466</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ad33b5d74116782d5346e48e00e9eb4d4" name="ad33b5d74116782d5346e48e00e9eb4d4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad33b5d74116782d5346e48e00e9eb4d4">&#9670;&#160;</a></span>bind()</h2>
@@ -166,12 +166,12 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Binds this value at a one-based index; reports conversion or SQLite errors. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00378">378</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00469">469</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
-<a id="a18050045d2a680a9f8fe04a16783e7b7" name="a18050045d2a680a9f8fe04a16783e7b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a18050045d2a680a9f8fe04a16783e7b7">&#9670;&#160;</a></span>read()</h2>
+<a id="ab2b580b79378eab8af6490cfabd86cda" name="ab2b580b79378eab8af6490cfabd86cda"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2b580b79378eab8af6490cfabd86cda">&#9670;&#160;</a></span>read()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -187,7 +187,12 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>column</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>column</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>storageType</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -199,7 +204,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Decodes a zero-based column, checking storage class and representable range. </p>
 
-<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00384">384</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sqlpp_8hpp_source.html#l00475">475</a> of file <a class="el" href="sqlpp_8hpp_source.html">sqlpp.hpp</a>.</p>
 
 </div>
 </div>
