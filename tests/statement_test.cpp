@@ -87,7 +87,7 @@ TEST(StatementTest, ExecutesRepeatedlyWithReset)
 
     auto duplicate = insert.execute(1);
     ASSERT_FALSE(duplicate);
-    EXPECT_EQ(duplicate.error().kind, sqlpp::ErrorKind::sqliteFailure);
+    EXPECT_EQ(duplicate.error().kind(), sqlpp::ErrorKind::sqliteFailure);
 
     // Statement stays usable after a failed execution.
     ASSERT_SQLPP_OK(third, insert.execute(3));
@@ -96,7 +96,7 @@ TEST(StatementTest, ExecutesRepeatedlyWithReset)
     ASSERT_SQLPP_OK(select, database.prepare("SELECT id FROM items"));
     auto rejected = select.execute();
     ASSERT_FALSE(rejected);
-    EXPECT_EQ(rejected.error().kind, sqlpp::ErrorKind::resultRowsNotAllowed);
+    EXPECT_EQ(rejected.error().kind(), sqlpp::ErrorKind::resultRowsNotAllowed);
 }
 
 static_assert(!std::is_default_constructible_v<sqlpp::Statement>);

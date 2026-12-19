@@ -16,7 +16,7 @@ addUsers(sqlpp::Database& db, std::string_view first, std::string_view second)
     {
         auto rolledBack = db.execute("ROLLBACK");
         if (!rolledBack)
-            error.message += "\nRollback also failed: " + rolledBack.error().toString();
+            error.message() += "\nRollback also failed: " + rolledBack.error().toString();
         return std::unexpected(std::move(error));
     };
 

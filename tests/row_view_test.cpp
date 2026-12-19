@@ -22,7 +22,7 @@ TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 
     auto beforeStep = statement.currentRow();
     ASSERT_FALSE(beforeStep);
-    EXPECT_EQ(beforeStep.error().kind, sqlpp::ErrorKind::noCurrentRow);
+    EXPECT_EQ(beforeStep.error().kind(), sqlpp::ErrorKind::noCurrentRow);
 
     ASSERT_SQLPP_OK(hasRow, statement.step());
     ASSERT_TRUE(hasRow);
@@ -39,11 +39,11 @@ TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 
     auto nullText = row.get<std::string>(4);
     ASSERT_FALSE(nullText);
-    EXPECT_EQ(nullText.error().kind, sqlpp::ErrorKind::unexpectedNull);
+    EXPECT_EQ(nullText.error().kind(), sqlpp::ErrorKind::unexpectedNull);
 
     auto invalidColumn = row.get<std::int64_t>(5);
     ASSERT_FALSE(invalidColumn);
-    EXPECT_EQ(invalidColumn.error().kind,
+    EXPECT_EQ(invalidColumn.error().kind(),
               sqlpp::ErrorKind::columnOutOfRange);
 
     ASSERT_SQLPP_OK(completed, statement.step());
@@ -52,7 +52,7 @@ TEST(RowViewTest, ProvidesTypedAccessAndErrors)
 
     auto unavailable = row.get<std::string>(3);
     ASSERT_FALSE(unavailable);
-    EXPECT_EQ(unavailable.error().kind, sqlpp::ErrorKind::noCurrentRow);
+    EXPECT_EQ(unavailable.error().kind(), sqlpp::ErrorKind::noCurrentRow);
 }
 
 // Verifies that optional values map bidirectionally between C++ and SQL NULL.
@@ -158,13 +158,13 @@ TEST(RowViewTest, ChecksSignedIntegerRanges)
     const auto LOCATION = std::source_location::current();
     auto positiveOverflow = row.get<std::int16_t>( 1, LOCATION);
     ASSERT_FALSE(positiveOverflow);
-    EXPECT_EQ(positiveOverflow.error().kind,
+    EXPECT_EQ(positiveOverflow.error().kind(),
               sqlpp::ErrorKind::adapterConversion);
-    EXPECT_FALSE(positiveOverflow.error().sqliteCode);
-    EXPECT_EQ(positiveOverflow.error().context.location.line(),
+    EXPECT_FALSE(positiveOverflow.error().sqliteCode());
+    EXPECT_EQ(positiveOverflow.error().context().location.line(),
               LOCATION.line());
-    EXPECT_EQ(positiveOverflow.error().context.column, 1);
-    EXPECT_EQ(positiveOverflow.error().message,
+    EXPECT_EQ(positiveOverflow.error().context().column, 1);
+    EXPECT_EQ(positiveOverflow.error().message(),
               "Integer value 32768 cannot be represented as short int");
 
     const auto FORMATTED = sqlpp::formatError(positiveOverflow.error());
@@ -176,7 +176,7 @@ TEST(RowViewTest, ChecksSignedIntegerRanges)
 
     auto negativeOverflow = row.get<std::int16_t>(2);
     ASSERT_FALSE(negativeOverflow);
-    EXPECT_EQ(negativeOverflow.error().kind,
+    EXPECT_EQ(negativeOverflow.error().kind(),
               sqlpp::ErrorKind::adapterConversion);
 }
 
@@ -195,9 +195,9 @@ TEST(RowViewTest, ChecksFloatingPointRanges)
 
     auto overflow = row.get<float>(1);
     ASSERT_FALSE(overflow);
-    EXPECT_EQ(overflow.error().kind, sqlpp::ErrorKind::adapterConversion);
-    EXPECT_TRUE(overflow.error().message.contains("float"));
-    EXPECT_FALSE(overflow.error().message.contains("unknown"));
+    EXPECT_EQ(overflow.error().kind(), sqlpp::ErrorKind::adapterConversion);
+    EXPECT_TRUE(overflow.error().message().contains("float"));
+    EXPECT_FALSE(overflow.error().message().contains("unknown"));
 }
 
 } // namespace

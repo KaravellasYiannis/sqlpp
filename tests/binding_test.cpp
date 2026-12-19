@@ -66,9 +66,9 @@ TEST(BindingTest, RejectsUnknownNamedParameter)
 
     auto result = statement.bind("missing", 1);
     ASSERT_FALSE(result);
-    EXPECT_EQ(result.error().kind, sqlpp::ErrorKind::unknownParameter);
-    EXPECT_FALSE(result.error().sqliteCode);
-    EXPECT_EQ(result.error().message, "Unknown SQL parameter ':missing'");
+    EXPECT_EQ(result.error().kind(), sqlpp::ErrorKind::unknownParameter);
+    EXPECT_FALSE(result.error().sqliteCode());
+    EXPECT_EQ(result.error().message(), "Unknown SQL parameter ':missing'");
 }
 
 // Verifies that supported text views are copied and empty text remains SQL TEXT.
@@ -122,11 +122,11 @@ TEST(BindingTest, ChecksUnsignedIntegerBoundaries)
     const auto LOCATION = std::source_location::current();
     auto overflow = statement.bind(1, MAXIMUM + 1, LOCATION);
     ASSERT_FALSE(overflow);
-    EXPECT_EQ(overflow.error().kind, sqlpp::ErrorKind::adapterConversion);
-    EXPECT_FALSE(overflow.error().sqliteCode);
-    EXPECT_EQ(overflow.error().context.location.line(), LOCATION.line());
-    EXPECT_EQ(overflow.error().context.parameter, 1);
-    EXPECT_TRUE(overflow.error().message.contains(std::to_string(MAXIMUM + 1)));
+    EXPECT_EQ(overflow.error().kind(), sqlpp::ErrorKind::adapterConversion);
+    EXPECT_FALSE(overflow.error().sqliteCode());
+    EXPECT_EQ(overflow.error().context().location.line(), LOCATION.line());
+    EXPECT_EQ(overflow.error().context().parameter, 1);
+    EXPECT_TRUE(overflow.error().message().contains(std::to_string(MAXIMUM + 1)));
 }
 
 // Verifies the high-level positional execute/query APIs from binding through read.
@@ -158,15 +158,15 @@ TEST(BindingTest, ValidatesArgumentCount)
 
     auto tooFew = database.query("SELECT ?, ?", 1);
     ASSERT_FALSE(tooFew);
-    EXPECT_EQ(tooFew.error().kind,
+    EXPECT_EQ(tooFew.error().kind(),
               sqlpp::ErrorKind::parameterCountMismatch);
-    EXPECT_FALSE(tooFew.error().sqliteCode);
-    EXPECT_EQ(tooFew.error().message,
+    EXPECT_FALSE(tooFew.error().sqliteCode());
+    EXPECT_EQ(tooFew.error().message(),
               "Expected 2 SQL parameters, but received 1");
 
     auto tooMany = database.query("SELECT ?", 1, 2);
     ASSERT_FALSE(tooMany);
-    EXPECT_EQ(tooMany.error().kind,
+    EXPECT_EQ(tooMany.error().kind(),
               sqlpp::ErrorKind::parameterCountMismatch);
 }
 

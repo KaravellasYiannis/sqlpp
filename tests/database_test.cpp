@@ -32,17 +32,17 @@ TEST(DatabaseTest, PreparesExactlyOneStatement)
     EXPECT_TRUE(database.prepare("SELECT 1; -- trailing comment"));
     auto empty = database.prepare("");
     ASSERT_FALSE(empty);
-    EXPECT_EQ(empty.error().kind, sqlpp::ErrorKind::noStatement);
+    EXPECT_EQ(empty.error().kind(), sqlpp::ErrorKind::noStatement);
 
     auto whitespace = database.prepare("  \n\t");
     ASSERT_FALSE(whitespace);
-    EXPECT_EQ(whitespace.error().kind, sqlpp::ErrorKind::noStatement);
+    EXPECT_EQ(whitespace.error().kind(), sqlpp::ErrorKind::noStatement);
 
     auto multiple = database.prepare("SELECT 1; SELECT 2");
     ASSERT_FALSE(multiple);
-    EXPECT_EQ(multiple.error().kind, sqlpp::ErrorKind::multipleStatements);
-    EXPECT_FALSE(multiple.error().sqliteCode);
-    EXPECT_EQ(multiple.error().message, "Expected exactly one SQL statement");
+    EXPECT_EQ(multiple.error().kind(), sqlpp::ErrorKind::multipleStatements);
+    EXPECT_FALSE(multiple.error().sqliteCode());
+    EXPECT_EQ(multiple.error().message(), "Expected exactly one SQL statement");
 }
 
 // Verifies direct DML counts, including skipped inserts and unchanged updates.
@@ -90,12 +90,12 @@ TEST(DatabaseTest, ReportsSqlErrors)
 
     auto invalid = database.execute("not valid sql");
     ASSERT_FALSE(invalid);
-    EXPECT_EQ(invalid.error().kind, sqlpp::ErrorKind::sqliteFailure);
-    ASSERT_TRUE(invalid.error().sqliteCode);
-    EXPECT_NE(*invalid.error().sqliteCode, SQLITE_OK);
-    EXPECT_FALSE(invalid.error().message.empty());
-    EXPECT_EQ(invalid.error().context.operation, sqlpp::Operation::prepare);
-    EXPECT_EQ(invalid.error().context.caller, sqlpp::Operation::execute);
+    EXPECT_EQ(invalid.error().kind(), sqlpp::ErrorKind::sqliteFailure);
+    ASSERT_TRUE(invalid.error().sqliteCode());
+    EXPECT_NE(*invalid.error().sqliteCode(), SQLITE_OK);
+    EXPECT_FALSE(invalid.error().message().empty());
+    EXPECT_EQ(invalid.error().context().operation, sqlpp::Operation::prepare);
+    EXPECT_EQ(invalid.error().context().caller, sqlpp::Operation::execute);
 
     const auto FORMATTED = sqlpp::formatError(invalid.error());
     EXPECT_TRUE(FORMATTED.contains("sqlpp: execute failed during prepare"));
@@ -111,10 +111,10 @@ TEST(DatabaseTest, ExecuteRequiresAllParameters)
     auto result = database.execute("SELECT ?");
 
     ASSERT_FALSE(result);
-    EXPECT_EQ(result.error().kind,
+    EXPECT_EQ(result.error().kind(),
               sqlpp::ErrorKind::parameterCountMismatch);
-    EXPECT_FALSE(result.error().sqliteCode);
-    EXPECT_EQ(result.error().context.operation, sqlpp::Operation::bind);
+    EXPECT_FALSE(result.error().sqliteCode());
+    EXPECT_EQ(result.error().context().operation, sqlpp::Operation::bind);
 }
 
 // Verifies that execute rejects row-producing SQL before applying its side effects.
@@ -128,11 +128,11 @@ TEST(DatabaseTest, ExecuteRejectsRowsBeforeStepping)
         "INSERT INTO users(name) VALUES ('Alice') RETURNING id");
 
     ASSERT_FALSE(returning);
-    EXPECT_EQ(returning.error().kind,
+    EXPECT_EQ(returning.error().kind(),
               sqlpp::ErrorKind::resultRowsNotAllowed);
-    EXPECT_FALSE(returning.error().sqliteCode);
-    EXPECT_EQ(returning.error().context.operation, sqlpp::Operation::execute);
-    EXPECT_TRUE(returning.error().message.contains("use fetch<T>()"));
+    EXPECT_FALSE(returning.error().sqliteCode());
+    EXPECT_EQ(returning.error().context().operation, sqlpp::Operation::execute);
+    EXPECT_TRUE(returning.error().message().contains("use fetch<T>()"));
 
     ASSERT_SQLPP_OK(countQuery,
                     database.query("SELECT COUNT(*) FROM users"));
@@ -152,9 +152,9 @@ TEST(DatabaseTest, VariadicQueryCapturesCallerLocation)
     auto result = database.query("SELECT ?");
 
     ASSERT_FALSE(result);
-    EXPECT_EQ(result.error().context.location.file_name(),
+    EXPECT_EQ(result.error().context().location.file_name(),
               std::source_location::current().file_name());
-    EXPECT_EQ(result.error().context.location.line(), EXPECTED_LINE);
+    EXPECT_EQ(result.error().context().location.line(), EXPECTED_LINE);
 }
 
 TEST(DatabaseTest, SupportsOpenOptions)
@@ -165,12 +165,12 @@ TEST(DatabaseTest, SupportsOpenOptions)
     auto missing =
         sqlpp::Database::open("/nonexistent_sqlpp_dir/test.db", {.create = false});
     ASSERT_FALSE(missing);
-    EXPECT_EQ(missing.error().kind, sqlpp::ErrorKind::sqliteFailure);
+    EXPECT_EQ(missing.error().kind(), sqlpp::ErrorKind::sqliteFailure);
 
     ASSERT_SQLPP_OK(readOnly, sqlpp::Database::open(":memory:", {.readOnly = true}));
     auto write = readOnly.execute("CREATE TABLE items (id INTEGER)");
     ASSERT_FALSE(write);
-    EXPECT_EQ(write.error().kind, sqlpp::ErrorKind::sqliteFailure);
+    EXPECT_EQ(write.error().kind(), sqlpp::ErrorKind::sqliteFailure);
 }
 
 static_assert(!std::is_default_constructible_v<sqlpp::Database>);

@@ -100,16 +100,91 @@ struct ErrorContext
     std::string parameterName{};             ///< SQL parameter name, when available.
 };
 
-/** @brief Diagnostic information for a failed SQLite or sqlpp operation. */
-struct Error
+/** @brief Stored diagnostic payload owned by Error on the cold failure path. */
+struct ErrorData
 {
     ErrorKind kind{};                 ///< Structured error classification.
     std::optional<int> sqliteCode{};  ///< Native SQLite result code; absent for library validation errors.
     std::string message{};            ///< Human-readable explanation of the failure.
     ErrorContext context{};           ///< SQL, source location, and available value context.
+};
+
+/** @brief Compact owning handle to diagnostic information for a failed operation. */
+class Error
+{
+public:
+    Error() = default;
+
+    /** @brief Allocates error details on the cold failure path. */
+    [[gnu::cold, gnu::noinline]] Error(ErrorData data)
+        : data_(std::make_unique<ErrorData>(std::move(data))) { }
+
+    Error(const Error& other)
+        : data_(other.data_ ? std::make_unique<ErrorData>(*other.data_) : nullptr) { }
+
+    Error& operator=(const Error& other)
+    {
+        if (this != &other)
+        {
+            data_ = other.data_ ? std::make_unique<ErrorData>(*other.data_) : nullptr;
+        }
+        return *this;
+    }
+
+    Error(Error&&) noexcept = default;
+    Error& operator=(Error&&) noexcept = default;
+    ~Error() = default;
+
+    /** @brief Returns the structured error classification. */
+    [[nodiscard]] ErrorKind kind() const noexcept { return data_ ? data_->kind : ErrorKind{}; }
+
+    /** @brief Returns the native SQLite result code, when present. */
+    [[nodiscard]] std::optional<int> sqliteCode() const noexcept
+    {
+        return data_ ? data_->sqliteCode : std::nullopt;
+    }
+
+    /** @brief Returns the human-readable explanation of the failure. */
+    [[nodiscard]] const std::string& message() const noexcept
+    {
+        return data_ ? data_->message : emptyString();
+    }
+
+    /** @brief Returns a mutable reference to the explanation message. */
+    [[nodiscard]] std::string& message() { return ensureData().message; }
+
+    /** @brief Returns the SQL, source location, and value context. */
+    [[nodiscard]] const ErrorContext& context() const noexcept
+    {
+        return data_ ? data_->context : emptyContext();
+    }
+
+    /** @brief Returns a mutable reference to the diagnostic context. */
+    [[nodiscard]] ErrorContext& context() { return ensureData().context; }
 
     /** @brief Formats all available diagnostic fields for display. */
     [[nodiscard]] std::string toString() const;
+
+private:
+    static const std::string& emptyString() noexcept
+    {
+        static const std::string EMPTY{};
+        return EMPTY;
+    }
+
+    static const ErrorContext& emptyContext() noexcept
+    {
+        static const ErrorContext EMPTY{};
+        return EMPTY;
+    }
+
+    ErrorData& ensureData()
+    {
+        if (!data_) data_ = std::make_unique<ErrorData>();
+        return *data_;
+    }
+
+    std::unique_ptr<ErrorData> data_{};
 };
 
 /** @brief Returns a display name for an operation. */
@@ -170,30 +245,84 @@ enum class AdapterErrorKind
 };
 
 /** @brief Adapter failure before SQL and call-site context is attached. */
-struct AdapterError
+class AdapterError
 {
-    AdapterErrorKind kind{};          ///< Whether SQLite failed or value conversion failed.
-    std::optional<int> sqliteCode{};  ///< Native SQLite code for sqliteFailure; otherwise absent.
-    std::string message{};            ///< Human-readable explanation of the failure.
+public:
+    struct Data
+    {
+        AdapterErrorKind kind{};         ///< Whether SQLite failed or value conversion failed.
+        std::optional<int> sqliteCode{}; ///< Native SQLite code for sqliteFailure; otherwise absent.
+        std::string message{};           ///< Human-readable explanation of the failure.
+    };
+
+    AdapterError() = default;
+
+    AdapterError(const AdapterError& other)
+        : data_(other.data_ ? std::make_unique<Data>(*other.data_) : nullptr) { }
+
+    AdapterError& operator=(const AdapterError& other)
+    {
+        if (this != &other)
+        {
+            data_ = other.data_ ? std::make_unique<Data>(*other.data_) : nullptr;
+        }
+        return *this;
+    }
+
+    AdapterError(AdapterError&&) noexcept = default;
+    AdapterError& operator=(AdapterError&&) noexcept = default;
+    ~AdapterError() = default;
+
+    [[nodiscard]] AdapterErrorKind kind() const noexcept
+    {
+        return data_ ? data_->kind : AdapterErrorKind{};
+    }
+
+    [[nodiscard]] std::optional<int> sqliteCode() const noexcept
+    {
+        return data_ ? data_->sqliteCode : std::nullopt;
+    }
+
+    [[nodiscard]] const std::string& message() const noexcept
+    {
+        return data_ ? data_->message : emptyString();
+    }
+
+    [[nodiscard]] std::string takeMessage() noexcept
+    {
+        return data_ ? std::move(data_->message) : std::string{};
+    }
 
     /** @brief Creates an adapter error from a native SQLite failure code. */
-    static AdapterError sqliteFailure(int code)
+    [[gnu::cold, gnu::noinline]] static AdapterError sqliteFailure(int code)
     {
-        return {
+        return AdapterError{Data{
             .kind = AdapterErrorKind::sqliteFailure,
             .sqliteCode = code,
             .message = {},
-        };
+        }};
     }
+
     /** @brief Creates an adapter error explaining a rejected value conversion. */
-    static AdapterError conversionFailure(std::string message)
+    [[gnu::cold, gnu::noinline]] static AdapterError conversionFailure(std::string message)
     {
-        return {
+        return AdapterError{Data{
             .kind = AdapterErrorKind::conversionFailure,
             .sqliteCode = std::nullopt,
             .message = std::move(message),
-        };
+        }};
     }
+
+private:
+    explicit AdapterError(Data data) : data_(std::make_unique<Data>(std::move(data))) {}
+
+    static const std::string& emptyString() noexcept
+    {
+        static const std::string EMPTY{};
+        return EMPTY;
+    }
+
+    std::unique_ptr<Data> data_{};
 };
 
 /** @brief Adapter value or conversion/native failure, before public context is added. */
@@ -201,13 +330,12 @@ template <typename T>
 using AdapterResult = std::expected<T, AdapterError>;
 
 /** @brief Converts SQLITE_OK to success and any other code to an adapter error. */
-inline AdapterResult<void> sqliteResult(int code) noexcept
+inline AdapterResult<void> sqliteResult(int code)
 {
-    if (code == SQLITE_OK)
+    if (code == SQLITE_OK) [[likely]]
         return {};
 
-    return std::unexpected(
-        AdapterError::sqliteFailure(code));
+    return std::unexpected(AdapterError::sqliteFailure(code));
 }
 
 namespace detail
@@ -239,10 +367,10 @@ struct CallSite
     }
 };
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 sqliteError(sqlite3* database, int code, Operation operation, CallSite site, std::string_view sql = {})
 {
-    return {
+    return ErrorData{
         .kind = ErrorKind::sqliteFailure,
         .sqliteCode = code,
         .message = database ? sqlite3_errmsg(database) : sqlite3_errstr(code),
@@ -250,7 +378,7 @@ sqliteError(sqlite3* database, int code, Operation operation, CallSite site, std
     };
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 statementError(sqlite3_stmt* statement, int code, Operation operation, CallSite site)
 {
     const char* sql = statement ? sqlite3_sql(statement) : nullptr;
@@ -258,7 +386,7 @@ statementError(sqlite3_stmt* statement, int code, Operation operation, CallSite 
         statement ? sqlite3_db_handle(statement) : nullptr, code, operation, site, sql ? sql : "");
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 adapterError(sqlite3_stmt* statement,
              AdapterError error,
              Operation operation,
@@ -267,25 +395,25 @@ adapterError(sqlite3_stmt* statement,
     const char* sql = statement ? sqlite3_sql(statement) : nullptr;
     context.operation = operation;
     context.sql = sql ? sql : "";
-    if (error.kind == AdapterErrorKind::sqliteFailure)
+    if (error.kind() == AdapterErrorKind::sqliteFailure)
     {
         sqlite3* database = statement ? sqlite3_db_handle(statement) : nullptr;
-        const int CODE = error.sqliteCode.value_or(SQLITE_ERROR);
-        return {
+        const int CODE = error.sqliteCode().value_or(SQLITE_ERROR);
+        return ErrorData{
             .kind = ErrorKind::sqliteFailure,
             .sqliteCode = CODE,
             .message = database ? sqlite3_errmsg(database) : sqlite3_errstr(CODE),
             .context = std::move(context),
         };
     }
-    return {
+    return ErrorData{
         .kind = ErrorKind::adapterConversion,
-        .message = std::move(error.message),
+        .message = error.takeMessage(),
         .context = std::move(context),
     };
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 bindAdapterError(sqlite3_stmt* statement,
                  AdapterError error,
                  int parameter,
@@ -313,15 +441,19 @@ storageName(int type)
     }
 }
 
+[[gnu::cold, gnu::noinline]] inline AdapterError
+storageMismatchError(int actual, int expected)
+{
+    return AdapterError::conversionFailure(
+        std::format("Expected SQLite {}, got {}", storageName(expected), storageName(actual)));
+}
+
 inline AdapterResult<void>
 requireStorage(int actual, int expected)
 {
-    if (actual == expected || (expected == SQLITE_FLOAT && actual == SQLITE_INTEGER))
-    {
+    if (actual == expected || (expected == SQLITE_FLOAT && actual == SQLITE_INTEGER)) [[likely]]
         return {};
-    }
-    return std::unexpected(AdapterError::conversionFailure(
-        std::format("Expected SQLite {}, got {}", storageName(expected), storageName(actual))));
+    return std::unexpected(storageMismatchError(actual, expected));
 }
 } // namespace detail
 
@@ -344,7 +476,7 @@ template<>
 struct sqlite_adapter<std::nullptr_t>
 {
     /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullptr_t) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullptr_t)
     {
         return sqliteResult(sqlite3_bind_null(statement, index));
     }
@@ -361,7 +493,7 @@ struct sqlite_adapter<T>
         if constexpr (std::is_unsigned_v<T> && sizeof(T) == sizeof(std::int64_t))
         {
             if (static_cast<std::uint64_t>(value) >
-                static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) [[unlikely]]
+                static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()))
             {
                 return std::unexpected(AdapterError::conversionFailure(
                     std::format("Integer value {} cannot be represented as SQLite INTEGER", static_cast<std::uint64_t>(value))));
@@ -388,7 +520,7 @@ struct sqlite_adapter<T>
                 else
                     return VALUE >= 0 && static_cast<std::uint64_t>(VALUE) <= static_cast<std::uint64_t>(std::numeric_limits<T>::max());
             }();
-            if (!FITS) [[unlikely]]
+            if (!FITS)
             {
                 return std::unexpected(AdapterError::conversionFailure(
                     std::format("Integer value {} cannot be represented as {}", VALUE, sqlpp::utils::typeName<T>())));
@@ -410,7 +542,7 @@ struct sqlite_adapter<T>
                       static_cast<long double>(std::numeric_limits<double>::max()))
         {
             if (std::isfinite(value) && (value < -std::numeric_limits<double>::max() ||
-                                         value > std::numeric_limits<double>::max())) [[unlikely]]
+                                         value > std::numeric_limits<double>::max()))
             {
                 return std::unexpected(AdapterError::conversionFailure(
                     "Floating-point value cannot be represented as SQLite REAL"));
@@ -434,7 +566,7 @@ struct sqlite_adapter<T>
                 const auto MINIMUM = static_cast<long double>(std::numeric_limits<T>::lowest());
                 const auto MAXIMUM = static_cast<long double>(std::numeric_limits<T>::max());
 
-                if (EXTENDED < MINIMUM || EXTENDED > MAXIMUM) [[unlikely]]
+                if (EXTENDED < MINIMUM || EXTENDED > MAXIMUM)
                 {
                     return std::unexpected(AdapterError::conversionFailure(
                         std::format("Floating-point value {} cannot be represented as {}", VALUE, sqlpp::utils::typeName<T>())));
@@ -466,7 +598,7 @@ template<>
 struct sqlite_adapter<bool>
 {
     /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, bool value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, bool value)
     {
         return sqliteResult(sqlite3_bind_int(statement, index, value ? 1 : 0));
     }
@@ -518,7 +650,7 @@ template<>
 struct sqlite_adapter<Blob>
 {
     /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, const Blob& value) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, const Blob& value)
     {
         // SQLite interprets a null pointer as SQL NULL regardless of size.
         static constexpr std::byte EMPTY{};
@@ -716,7 +848,7 @@ template<>
 struct sqlite_adapter<std::nullopt_t>
 {
     /** @brief Binds this value at a one-based index; reports conversion or SQLite errors. */
-    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullopt_t) noexcept
+    static AdapterResult<void> bind(sqlite3_stmt* statement, int index, std::nullopt_t)
     {
         return sqliteResult(sqlite3_bind_null(statement, index));
     }
@@ -777,35 +909,35 @@ public:
 
             if (!statement_ || sqlite3_data_count(statement_) == 0)
             {
-                return std::unexpected(Error{
+                return std::unexpected(Error{ErrorData{
                     .kind = ErrorKind::noCurrentRow,
                     .message = "The row is no longer available",
                     .context = context(),
-                });
+                }});
             }
 
             const int COUNT = sqlite3_column_count(statement_);
             if (column < 0 || column >= COUNT)
             {
-                return std::unexpected(Error{
+                return std::unexpected(Error{ErrorData{
                     .kind = ErrorKind::columnOutOfRange,
                     .message = std::format(
                         "Column index {} is out of range; valid indexes are [0, {})", column, COUNT),
                     .context = context(),
-                });
+                }});
             }
 
             const int STORAGE = sqlite3_column_type(statement_, column);
             if constexpr (!IS_OPTIONAL_V<std::remove_cvref_t<T>>)
             {
-                if (STORAGE == SQLITE_NULL) [[unlikely]]
+                if (STORAGE == SQLITE_NULL)
                 {
-                    return std::unexpected(Error{
+                    return std::unexpected(Error{ErrorData{
                         .kind = ErrorKind::unexpectedNull,
                         .message = "Cannot read SQL NULL into a non-nullable C++ type; use "
                                    "std::optional<T> for nullable columns",
                         .context = context(),
-                    });
+                    }});
                 }
             }
 
@@ -890,7 +1022,7 @@ checkRowType()
     }
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 columnMappingError(sqlite3_stmt* statement, std::string_view field, ErrorContext context, int first, int duplicate)
 {
     context.operation = Operation::map;
@@ -898,7 +1030,7 @@ columnMappingError(sqlite3_stmt* statement, std::string_view field, ErrorContext
     context.field = field;
     if (duplicate != -1)
     {
-        return {
+        return ErrorData{
             .kind = ErrorKind::duplicateColumn,
             .message = std::format("Result columns at indexes {} and {} (zero-based) both "
                                    "match field '{}'; use distinct SQL aliases",
@@ -917,7 +1049,7 @@ columnMappingError(sqlite3_stmt* statement, std::string_view field, ErrorContext
         const char* name = sqlite3_column_name(statement, column);
         names += "\"" + std::string(name ? name : "") + "\"";
     }
-    return {
+    return ErrorData{
         .kind = ErrorKind::missingColumn,
         .message = "No result column matches field '" + std::string(field) +
                    "'. Returned columns: " + names +
@@ -947,13 +1079,13 @@ mapColumns(sqlite3_stmt* statement,
            std::span<int> duplicates)
 {
     const int COUNT = sqlite3_column_count(statement);
-    if (COUNT == 0) [[unlikely]]
+    if (COUNT == 0)
     {
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::resultRowsRequired,
             .message = std::format("{}<T>() requires result columns; use execute() for commands", toString(site.caller)),
             .context = site.toContext(Operation::read, sql),
-        });
+        }});
     }
 
     std::ranges::fill(columns, -1);
@@ -976,7 +1108,7 @@ mapColumns(sqlite3_stmt* statement,
     {
         const int FIRST = columns[index];
         const int DUPLICATE = duplicates[index];
-        if (FIRST == -1 || DUPLICATE != -1) [[unlikely]]
+        if (FIRST == -1 || DUPLICATE != -1)
         {
             ErrorContext context = site.toContext(Operation::map);
             context.cppType = std::string(fields[index].cppType);
@@ -987,28 +1119,28 @@ mapColumns(sqlite3_stmt* statement,
     return {};
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 rowStepError(sqlite3_stmt* statement, int code, CallSite site, std::size_t row)
 {
     Error error = statementError(statement, code, Operation::step, site);
-    error.context.row = row;
+    error.context().row = row;
     return error;
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 multipleRowsError(sqlite3_stmt* statement, CallSite site)
 {
     const char* sql = statement ? sqlite3_sql(statement) : nullptr;
     ErrorContext context = site.toContext(Operation::read, sql ? sql : "");
     context.row = 2;
-    return {
+    return ErrorData{
         .kind = ErrorKind::multipleRows,
         .message = "fetchOne<T>() expected at most one result row, but received more than one",
         .context = std::move(context),
     };
 }
 
-inline Error
+[[gnu::cold, gnu::noinline]] inline Error
 rowReadError(sqlite3_stmt* statement,
              CallSite site,
              std::size_t row,
@@ -1026,7 +1158,7 @@ rowReadError(sqlite3_stmt* statement,
     context.columnName = colName ? colName : "";
     if (adapterErr)
         return adapterError(statement, std::move(*adapterErr), Operation::read, std::move(context));
-    return {
+    return ErrorData{
         .kind = ErrorKind::unexpectedNull,
         .message = "Cannot read SQL NULL into a non-nullable C++ type; use std::optional<T> for nullable columns",
         .context = std::move(context),
@@ -1277,7 +1409,7 @@ public:
         {
             const detail::CallSite SITE{.location = location_, .caller = Operation::execute};
             sqlite3_reset(statement_.get());
-            if (auto bound = bindAll(SITE, std::forward<Args>(args)...); !bound) [[unlikely]]
+            if (auto bound = bindAll(SITE, std::forward<Args>(args)...); !bound)
                 return std::unexpected(std::move(bound.error()));
 
             return stepExecute(SITE, true);
@@ -1335,14 +1467,19 @@ private:
     friend class Query;
 
     explicit Statement(sqlite3_stmt* statement, std::source_location location = {}) noexcept
-        : statement_(statement), location_(location) { }
+        : statement_(statement)
+        , db_(statement ? sqlite3_db_handle(statement) : nullptr)
+        , location_(location)
+        , parameterCount_(statement ? sqlite3_bind_parameter_count(statement) : 0)
+        , columnCount_(statement ? sqlite3_column_count(statement) : 0)
+    {}
 
     template <typename T>
     [[nodiscard]] Result<void> bindValue(int index, T&& value, detail::CallSite site)
     {
         using value_type = adapter_value_t<T>;
         auto result = sqlite_adapter<value_type>::bind(statement_.get(), index, std::forward<T>(value));
-        if (!result) [[unlikely]]
+        if (!result)
         {
             return std::unexpected(detail::bindAdapterError(statement_.get(),
                                                             std::move(result.error()),
@@ -1359,7 +1496,7 @@ private:
     [[nodiscard]] Result<void> bindAll(detail::CallSite site, Args&&... args)
     {
         auto result = validateParameterCount(sizeof...(Args), site);
-        if (!result) [[unlikely]] return result;
+        if (!result) return result;
 
         if constexpr (sizeof...(Args) > 0)
         {
@@ -1371,23 +1508,23 @@ private:
                 if constexpr (NAMED)
                 {
                     auto index = parameterIndex(argument.name, site);
-                    if (!index) [[unlikely]]
+                    if (!index)
                     {
                         result = std::unexpected(std::move(index.error()));
                         return false;
                     }
                     // The count check makes every resolved SQLite index fit in seen.
-                    if (std::exchange(seen[*index - 1], true)) [[unlikely]]
+                    if (std::exchange(seen[*index - 1], true))
                     {
                         const char* sql = sqlite3_sql(statement_.get());
                         ErrorContext context = site.toContext(Operation::bind, sql ? sql : "");
                         context.parameter = *index;
                         context.parameterName = argument.name;
-                        result = std::unexpected(Error{
+                        result = std::unexpected(Error{ErrorData{
                             .kind = ErrorKind::duplicateParameter,
                             .message = "SQL parameter '" + std::string(argument.name) + "' was supplied more than once",
                             .context = std::move(context),
-                        });
+                        }});
                         return false;
                     }
                     result = bindValue(*index, argument.value, site);
@@ -1404,14 +1541,23 @@ private:
         return result;
     }
 
-    [[nodiscard]] Result<void> validateParameterCount(
+    [[nodiscard]] Result<void> validateParameterCount( std::size_t supplied, detail::CallSite site) const
+    {
+        if (supplied == static_cast<std::size_t>(parameterCount_)) [[likely]] return {};
+        return std::unexpected(parameterCountError(supplied, site));
+    }
+
+    [[nodiscard]] Error parameterCountError(
         std::size_t supplied,
         detail::CallSite site) const;
 
     [[nodiscard]] Result<std::int64_t> stepExecute(detail::CallSite site, bool resetAfter);
 
     detail::StatementHandle statement_{};
+    sqlite3* db_{};
     std::source_location location_{};
+    int parameterCount_{0};
+    int columnCount_{0};
 };
 
 /**
@@ -1463,7 +1609,7 @@ public:
                 .rowType = utils::typeName<T>(),
             };
             sqlite3_reset(statement_.nativeHandle());
-            if (auto bound = statement_.bindAll(SITE, std::forward<Args>(args)...); !bound) [[unlikely]]
+            if (auto bound = statement_.bindAll(SITE, std::forward<Args>(args)...); !bound)
                 return std::unexpected(std::move(bound.error()));
 
             return fetchAll(SITE, true);
@@ -1493,7 +1639,6 @@ public:
             };
             sqlite3_reset(statement_.nativeHandle());
             if (auto bound = statement_.bindAll(SITE, std::forward<Args>(args)...); !bound)
-                [[unlikely]]
                 return std::unexpected(std::move(bound.error()));
 
             return fetchSingle(SITE, true);
@@ -1528,13 +1673,13 @@ private:
                 if (resetAfter) sqlite3_reset(handle);
                 return rows;
             }
-            if (STEP != SQLITE_ROW) [[unlikely]]
+            if (STEP != SQLITE_ROW)
             {
                 Error error = detail::rowStepError(handle, STEP, site, row);
                 if (resetAfter) sqlite3_reset(handle);
                 return std::unexpected(std::move(error));
             }
-            if (auto decoded = mapping_.decode(handle, site, row, rows.emplace_back()); !decoded) [[unlikely]]
+            if (auto decoded = mapping_.decode(handle, site, row, rows.emplace_back()); !decoded)
             {
                 if (resetAfter) sqlite3_reset(handle);
                 return std::unexpected(std::move(decoded.error()));
@@ -1551,7 +1696,7 @@ private:
             if (resetAfter) sqlite3_reset(handle);
             return std::nullopt;
         }
-        if (FIRST != SQLITE_ROW) [[unlikely]]
+        if (FIRST != SQLITE_ROW)
         {
             Error error = detail::rowStepError(handle, FIRST, site, 1);
             if (resetAfter) sqlite3_reset(handle);
@@ -1559,7 +1704,7 @@ private:
         }
 
         Result<std::optional<T>> result{std::in_place, std::in_place};
-        if (auto decoded = mapping_.decode(handle, site, 1, **result); !decoded) [[unlikely]]
+        if (auto decoded = mapping_.decode(handle, site, 1, **result); !decoded)
         {
             if (resetAfter) sqlite3_reset(handle);
             return std::unexpected(std::move(decoded.error()));
@@ -1571,7 +1716,7 @@ private:
             if (resetAfter) sqlite3_reset(handle);
             return result;
         }
-        if (SECOND == SQLITE_ROW) [[unlikely]]
+        if (SECOND == SQLITE_ROW)
         {
             Error error = detail::multipleRowsError(handle, site);
             if (resetAfter) sqlite3_reset(handle);
@@ -1818,14 +1963,13 @@ public:
             {
                 auto& value = current_.emplace(std::in_place);
                 if (auto decoded = mapping_.decode(handle, SITE, row_, *value); !decoded)
-                    [[unlikely]]
                 {
                     current_.emplace(std::unexpected(std::move(decoded.error())));
                     statement_.statement_.reset();
                 }
                 return;
             }
-            if (STEP != SQLITE_DONE) [[unlikely]]
+            if (STEP != SQLITE_DONE)
             {
                 current_.emplace(std::unexpected(detail::rowStepError(handle, STEP, SITE, row_)));
             }
@@ -2083,7 +2227,7 @@ toString(ErrorKind kind) noexcept
 inline std::string
 Error::toString() const
 {
-    const auto& ctx = this->context;
+    const auto& ctx = this->context();
     const auto CALLER = ctx.caller == Operation::unknown ? ctx.operation : ctx.caller;
     std::string output;
     auto out = std::back_inserter(output);
@@ -2096,7 +2240,7 @@ Error::toString() const
     output += " failed";
     if (CALLER != ctx.operation)
         std::format_to(out, " during {}", sqlpp::toString(ctx.operation));
-    std::format_to(out, ": {}\nKind: {}", this->message, sqlpp::toString(this->kind));
+    std::format_to(out, ": {}\nKind: {}", this->message(), sqlpp::toString(this->kind()));
 
     if (ctx.row)
         std::format_to(out,
@@ -2107,9 +2251,9 @@ Error::toString() const
         std::format_to(
             out, "\nField: {}{}{}", ctx.rowType, ctx.rowType.empty() ? "" : "::", ctx.field);
     if (!ctx.cppType.empty()) std::format_to(out, "\nC++ type: {}", ctx.cppType);
-    if (this->kind == ErrorKind::sqliteFailure && this->sqliteCode)
+    if (this->kind() == ErrorKind::sqliteFailure && this->sqliteCode())
         std::format_to(
-            out, "\nSQLite code: {} ({})", *this->sqliteCode, sqlite3_errstr(*this->sqliteCode));
+            out, "\nSQLite code: {} ({})", *this->sqliteCode(), sqlite3_errstr(*this->sqliteCode()));
     if (*ctx.location.file_name() != '\0')
         std::format_to(out, "\nLocation: {}:{}", ctx.location.file_name(), ctx.location.line());
     if (!ctx.sql.empty()) std::format_to(out, "\nSQL: {}", ctx.sql);
@@ -2147,7 +2291,7 @@ namespace sqlpp
 inline int
 Statement::parameterCount() const noexcept
 {
-    return sqlite3_bind_parameter_count(statement_.get());
+    return parameterCount_;
 }
 
 inline Result<bool>
@@ -2164,7 +2308,7 @@ inline Result<void>
 Statement::reset(std::source_location location)
 {
     const int RESULT = sqlite3_reset(statement_.get());
-    if (RESULT != SQLITE_OK) [[unlikely]]
+    if (RESULT != SQLITE_OK)
         return std::unexpected(detail::statementError(
             statement_.get(), RESULT, Operation::reset, {.location = location}));
     return {};
@@ -2174,7 +2318,7 @@ inline Result<void>
 Statement::clearBindings(std::source_location location)
 {
     const int RESULT = sqlite3_clear_bindings(statement_.get());
-    if (RESULT != SQLITE_OK) [[unlikely]]
+    if (RESULT != SQLITE_OK)
         return std::unexpected(detail::statementError(
             statement_.get(), RESULT, Operation::clearBindings, {.location = location}));
     return {};
@@ -2206,7 +2350,7 @@ Statement::parameterIndex(std::string_view name, detail::CallSite site) const
         index = sqlite3_bind_parameter_index(statement_.get(), parameter.c_str());
     }
 
-    if (index == 0) [[unlikely]]
+    if (index == 0)
     {
         std::string parameter;
         parameter.reserve(SIZE);
@@ -2216,63 +2360,61 @@ Statement::parameterIndex(std::string_view name, detail::CallSite site) const
         const char* sql = sqlite3_sql(statement_.get());
         ErrorContext context = site.toContext(Operation::bind, sql ? sql : "");
         context.parameterName = parameter;
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::unknownParameter,
             .message = "Unknown SQL parameter '" + parameter + "'",
             .context = std::move(context),
-        });
+        }});
     }
     return index;
 }
 
-inline Result<void>
-Statement::validateParameterCount(std::size_t supplied, detail::CallSite site) const
+[[gnu::cold, gnu::noinline]] inline Error
+Statement::parameterCountError(std::size_t supplied, detail::CallSite site) const
 {
-    const auto EXPECTED = static_cast<std::size_t>(parameterCount());
-    if (supplied == EXPECTED) return {};
-
+    const auto EXPECTED = static_cast<std::size_t>(parameterCount_);
     const char* sql = sqlite3_sql(statement_.get());
-    return std::unexpected(Error{
+    return ErrorData{
         .kind = ErrorKind::parameterCountMismatch,
         .message = std::format("Expected {} SQL {}, but received {}",
                                EXPECTED,
                                EXPECTED == 1 ? "parameter" : "parameters",
                                supplied),
         .context = site.toContext(Operation::bind, sql ? sql : ""),
-    });
+    };
 }
 
 inline Result<std::int64_t>
 Statement::stepExecute(detail::CallSite site, bool resetAfter)
 {
     sqlite3_stmt* handle = statement_.get();
-    if (sqlite3_column_count(handle) != 0) [[unlikely]]
+    if (columnCount_ != 0) [[unlikely]]
     {
         const char* sql = sqlite3_sql(handle);
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::resultRowsNotAllowed,
             .message = "execute() cannot be used with a statement that "
                        "produces rows; use fetch<T>()",
             .context = site.toContext(Operation::execute, sql ? sql : ""),
-        });
+        }});
     }
 
     const int STEP = sqlite3_step(handle);
     if (STEP == SQLITE_DONE)
     {
-        const std::int64_t CHANGES = sqlite3_changes64(sqlite3_db_handle(handle));
+        const std::int64_t CHANGES = sqlite3_changes64(db_);
         if (resetAfter) sqlite3_reset(handle);
         return CHANGES;
     }
-    if (STEP == SQLITE_ROW) [[unlikely]]
+    if (STEP == SQLITE_ROW)
     {
         const char* sql = sqlite3_sql(handle);
         if (resetAfter) sqlite3_reset(handle);
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::resultRowsNotAllowed,
             .message = "execute() unexpectedly produced a row; use fetch<T>()",
             .context = site.toContext(Operation::execute, sql ? sql : ""),
-        });
+        }});
     }
 
     Error error = detail::statementError(handle, STEP, Operation::step, site);
@@ -2283,10 +2425,10 @@ Statement::stepExecute(detail::CallSite site, bool resetAfter)
 inline Result<RowView>
 Statement::currentRow(std::source_location location) const
 {
-    if (sqlite3_data_count(statement_.get()) == 0) [[unlikely]]
+    if (sqlite3_data_count(statement_.get()) == 0)
     {
         const char* sql = sqlite3_sql(statement_.get());
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::noCurrentRow,
             .message = "No current row is available; call step() and check "
                        "that it returned true",
@@ -2296,7 +2438,7 @@ Statement::currentRow(std::source_location location) const
                     .sql = sql ? sql : "",
                     .location = location,
                 },
-        });
+        }});
     }
 
     return RowView{statement_.get()};
@@ -2323,7 +2465,7 @@ Database::open(std::string_view path, OpenOptions options, std::source_location 
     const int RESULT = sqlite3_open_v2(NULL_TERMINATED_PATH.c_str(), &raw, flags, nullptr);
     detail::DatabaseHandle handle{raw};
 
-    if (RESULT != SQLITE_OK) [[unlikely]]
+    if (RESULT != SQLITE_OK)
         return std::unexpected(
             detail::sqliteError(handle.get(), RESULT, Operation::open, {.location = location}));
 
@@ -2340,13 +2482,13 @@ Database::prepare(std::string_view sql, std::source_location location)
 inline Result<Statement>
 Database::prepareStatement(std::string_view sql, unsigned int prepareFlags, detail::CallSite site)
 {
-    if (sql.size() > static_cast<std::size_t>(std::numeric_limits<int>::max())) [[unlikely]]
+    if (sql.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
     {
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::sqlTooLarge,
             .message = "SQL text is too large to prepare",
             .context = site.toContext(Operation::prepare, sql),
-        });
+        }});
     }
 
     sqlite3_stmt* raw = nullptr;
@@ -2354,17 +2496,17 @@ Database::prepareStatement(std::string_view sql, unsigned int prepareFlags, deta
     const int RESULT = sqlite3_prepare_v3(
         handle_.get(), sql.data(), static_cast<int>(sql.size()), prepareFlags, &raw, &tail);
 
-    if (RESULT != SQLITE_OK) [[unlikely]]
+    if (RESULT != SQLITE_OK)
         return std::unexpected(
             detail::sqliteError(handle_.get(), RESULT, Operation::prepare, site, sql));
 
-    if (!raw) [[unlikely]]
+    if (!raw)
     {
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::noStatement,
             .message = "SQL contains no executable statement",
             .context = site.toContext(Operation::prepare, sql),
-        });
+        }});
     }
 
     Statement prepared{raw, site.location};
@@ -2381,17 +2523,17 @@ Database::prepareStatement(std::string_view sql, unsigned int prepareFlags, deta
         handle_.get(), tail, static_cast<int>(end - tail), 0, &trailingRaw, nullptr);
     detail::StatementHandle trailing{trailingRaw};
 
-    if (TRAILING_RESULT != SQLITE_OK) [[unlikely]]
+    if (TRAILING_RESULT != SQLITE_OK)
         return std::unexpected(
             detail::sqliteError(handle_.get(), TRAILING_RESULT, Operation::prepare, site, sql));
 
-    if (trailing) [[unlikely]]
+    if (trailing)
     {
-        return std::unexpected(Error{
+        return std::unexpected(Error{ErrorData{
             .kind = ErrorKind::multipleStatements,
             .message = "Expected exactly one SQL statement",
             .context = site.toContext(Operation::prepare, sql),
-        });
+        }});
     }
 
     return prepared;
